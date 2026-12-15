@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uraan Network</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>.hide{display:none!important}</style>
+</head>
+<body class="bg-gray-100 text-gray-800 pb-16">
+  <header class="bg-emerald-700 text-white p-4 flex justify-between items-center sticky top-0 z-30">
+    <div><h1 class="font-bold text-lg">🚀 Uraan Network</h1><p class="text-xs">Learn • Resell • Earn</p></div>
+    <div class="flex gap-2">
+      <button onclick="openAdmin()" class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">Admin</button>
+      <button id="logoutBtn" onclick="logout()" class="hide bg-red-500 px-3 py-1 rounded-full text-xs font-bold">Logout</button>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto p-4 space-y-4">
+    <!-- AUTH -->
+    <section id="authBox" class="bg-white p-5 rounded-2xl shadow space-y-4">
+      <div class="flex gap-2 border-b pb-2">
+        <button onclick="toggleAuth(true)" class="w-1/2 font-bold text-emerald-700">Login</button>
+        <button onclick="toggleAuth(false)" class="w-1/2 font-bold text-gray-500">Register</button>
+      </div>
+      <form id="loginF" onsubmit="doLogin(event)" class="space-y-3">
+        <input id="lPhone" type="tel" required placeholder="Mobile (03XXXXXXXXX)" class="w-full p-3 border rounded-xl" />
+        <input id="lPass" type="password" required placeholder="Password" class="w-full p-3 border rounded-xl" />
+        <button class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl">Login</button>
+      </form>
+      <form id="regF" onsubmit="doReg(event)" class="hide space-y-3">
+        <input id="rName" required placeholder="Full Name" class="w-full p-3 border rounded-xl" />
+        <input id="rPhone" type="tel" required placeholder="Mobile (03XXXXXXXXX)" class="w-full p-3 border rounded-xl" />
+        <input id="rPass" type="password" required placeholder="Password" class="w-full p-3 border rounded-xl" />
+        <input id="rRef" placeholder="Referral Code (Optional)" class="w-full p-3 border rounded-xl" />
+        <button class="w-full bg-teal-600 text-white font-bold py-3 rounded-xl">Create Account</button>
+      </form>
+    </section>
+
+    <!-- USER DASHBOARD -->
+    <section id="userBox" class="hide space-y-4">
+      <div class="bg-gray-900 text-white p-4 rounded-2xl flex justify-between items-center">
+        <div>
+          <h2 id="uName" class="font-bold text-base">User</h2>
+          <p id="uPlan" class="text-xs text-amber-400">No Plan</p>
+          <p class="text-xs text-emerald-400 mt-1">Balance: Rs. <span id="uBal">0</span></p>
+        </div>
+        <div class="text-right">
+          <p class="text-[11px] text-gray-400">Ref Code: <b id="uRef">-</b></p>
+          <button onclick="copyRef()" class="mt-1 bg-emerald-600 px-3 py-1 rounded text-xs font-bold">Copy Ref Link</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="setPlan('Basic',500)" class="bg-white p-3 rounded-xl border text-center"><b>Basic</b><div class="text-emerald-700 font-bold">500 PKR</div></button>
+        <button onclick="setPlan('Standard',1000)" class="bg-white p-3 rounded-xl border-2 border-emerald-500 text-center"><b>Standard</b><div class="text-emerald-700 font-bold">1,000 PKR</div></button>
+        <button onclick="setPlan('Pro',1500)" class="bg-white p-3 rounded-xl border text-center"><b>Pro</b><div class="text-emerald-700 font-bold">1,500 PKR</div></button>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-300 p-4 rounded-2xl text-xs space-y-1">
+        <p class="font-bold text-amber-900">JazzCash Deposit Account</p>
+        <p>Title: <b>Shagufta Parveen</b> | Number: <b class="text-red-600">03709209740</b></p>
+      </div>
+
+      <form onsubmit="sendDep(event)" class="bg-white p-4 rounded-2xl shadow space-y-2.5">
+        <h3 class="font-bold text-sm">Submit Payment Proof</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="dPlan" readonly value="Standard" class="p-2.5 bg-gray-100 border rounded-xl text-sm font-bold" />
+          <input id="dAmt" readonly value="1000" class="p-2.5 bg-gray-100 border rounded-xl text-sm font-bold" />
+        </div>
+        <input id="dSender" required placeholder="Sender Name & Number" class="w-full p-2.5 border rounded-xl text-sm" />
+        <input id="dTid" required placeholder="Transaction ID (TID)" class="w-full p-2.5 border rounded-xl text-sm" />
+        <input id="dImg" type="file" accept="image/*" required class="w-full p-2 border rounded-xl text-xs" />
+        <button id="dBtn" class="w-full bg-emerald-600 text-white font-bold py-2.5 rounded-xl">Submit Proof</button>
+      </form>
+
+      <div class="bg-white p-4 rounded-2xl shadow space-y-2">
+        <h3 class="font-bold text-sm">My Deposits</h3>
+        <div id="myDeps" class="text-xs space-y-1.5">Loading...</div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl shadow space-y-2">
+        <h3 class="font-bold text-sm">Reselling Products & Training</h3>
+        <div id="catalogBox" class="text-xs space-y-2">Loading...</div>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="adminBox" class="hide space-y-4">
+      <div class="bg-gray-900 text-white p-4 rounded-2xl flex justify-between items-center">
+        <h2 class="font-bold">🛡️ Admin Panel</h2>
+        <button onclick="exitAdmin()" class="bg-gray-700 px-3 py-1 rounded text-xs">Exit</button>
+      </div>
+      <div id="admDeps" class="space-y-2">Loading...</div>
+      <form onsubmit="addProd(event)" class="bg-white p-4 rounded-2xl shadow space-y-2">
+        <h3 class="font-bold text-sm">+ Add Product / Training</h3>
+        <input id="pTitle" required placeholder="Title" class="w-full p-2.5 border rounded-xl text-sm" />
+        <input id="pPrice" type="number" required placeholder="Price (PKR) or 0 for Training" class="w-full p-2.5 border rounded-xl text-sm" />
+        <input id="pDesc" required placeholder="Details or Link" class="w-full p-2.5 border rounded-xl text-sm" />
+        <button class="w-full bg-teal-600 text-white font-bold py-2.5 rounded-xl">Save Item</button>
+      </form>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const db = getFirestore(initializeApp({
+      apiKey: "AIzaSyCEVPyXI6Y965wEd8zZnRDag6bm2SLFkoo",
+      authDomain: "uraan-network.firebaseapp.com",
+      projectId: "uraan-network",
+      storageBucket: "uraan-network.firebasestorage.app",
+      messagingSenderId: "707178526883",
+      appId: "1:707178526883:web:7222c497c48fea61d4aea6"
+    }));
+
+    const ADMIN_PIN = "7860";
+    let me = null;
+    const refParam = new URLSearchParams(location.search).get("ref");
+    if (refParam) document.getElementById("rRef").value = refParam;
+
+    window.toggleAuth = (isLogin) => {
+      document.getElementById("loginF").classList.toggle("hide", !isLogin);
+      document.getElementById("regF").classList.toggle("hide", isLogin);
+    };
+
+    window.doReg = async (e) => {
+      e.preventDefault();
+      const phone = rPhone.value.trim(), ref = doc(db, "users", phone);
+      if ((await getDoc(ref)).exists()) return alert("Number already registered!");
+      await setDoc(ref, { name: rName.value.trim(), phone, pass: rPass.value.trim(), plan: "None", bal: 0, code: "URN" + phone.slice(-4), by: rRef.value.trim().toUpperCase() });
+      localStorage.setItem("urn_p", phone); loadUser(phone);
+    };
+
+    window.doLogin = async (e) => {
+      e.preventDefault();
+      const s = await getDoc(doc(db, "users", lPhone.value.trim()));
+      if (!s.exists() || s.data().pass !== lPass.value.trim()) return alert("Invalid login!");
+      localStorage.setItem("urn_p", lPhone.value.trim()); loadUser(lPhone.value.trim());
+    };
+
+    async function loadUser(phone) {
+      const s = await getDoc(doc(db, "users", phone));
+      if (!s.exists()) return;
+      me = s.data();
+      authBox.classList.add("hide"); adminBox.classList.add("hide"); userBox.classList.remove("hide"); logoutBtn.classList.remove("hide");
+      uName.innerText = me.name; uPlan.innerText = "Plan: " + me.plan; uBal.innerText = me.bal || 0; uRef.innerText = me.code;
+      loadMyDeps(); loadCatalog();
+    }
+
+    window.logout = () => { localStorage.removeItem("urn_p"); location.reload(); };
+    window.setPlan = (p, a) => { dPlan.value = p; dAmt.value = a; alert(p + " (" + a + " PKR) selected!"); };
+    window.copyRef = () => { navigator.clipboard.writeText(location.origin + location.pathname + "?ref=" + me.code); alert("Referral link copied!"); };
+
+    function toSmallBase64(file) {
+      return new Promise(res => {
+        const r = new FileReader(); r.readAsDataURL(file);
+        r.onload = () => {
+          const img = new Image(); img.src = r.result;
+          img.onload = () => {
+            const c = document.createElement("canvas"); c.width = 450; c.height = img.height * (450 / img.width);
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            res(c.toDataURL("image/jpeg", 0.55));
+          };
+        };
+      });
+    }
+
+    window.sendDep = async (e) => {
+      e.preventDefault(); dBtn.disabled = true;
+      const img = await toSmallBase64(dImg.files[0]);
+      await addDoc(collection(db, "deposits"), { phone: me.phone, name: me.name, plan: dPlan.value, amt: +dAmt.value, sender: dSender.value.trim(), tid: dTid.value.trim(), img, status: "Pending" });
+      alert("Submitted!"); e.target.reset(); dBtn.disabled = false; loadMyDeps();
+    };
+
+    async function loadMyDeps() {
+      const s = await getDocs(query(collection(db, "deposits"), where("phone", "==", me.phone)));
+      myDeps.innerHTML = s.empty ? "No deposits yet." : "";
+      s.forEach(d => { const x = d.data(); myDeps.innerHTML += `<div class="p-2 border rounded flex justify-between"><span>${x.plan} (Rs.${x.amt}) - ${x.tid}</span><b>${x.status}</b></div>`; });
+    }
+
+    async function loadCatalog() {
+      const s = await getDocs(collection(db, "products"));
+      catalogBox.innerHTML = s.empty ? "Coming soon..." : "";
+      s.forEach(d => { const x = d.data(); catalogBox.innerHTML += `<div class="p-2.5 border rounded-xl"><b>${x.title}</b> — Rs. ${x.price}<p class="text-gray-600">${x.desc}</p></div>`; });
+    }
+
+    window.openAdmin = () => {
+      if (prompt("Admin PIN:") === ADMIN_PIN) { authBox.classList.add("hide"); userBox.classList.add("hide"); adminBox.classList.remove("hide"); loadAdmDeps(); }
+    };
+    window.exitAdmin = () => { adminBox.classList.add("hide"); (me ? userBox : authBox).classList.remove("hide"); };
+
+    async function loadAdmDeps() {
+      const s = await getDocs(collection(db, "deposits"));
+      admDeps.innerHTML = s.empty ? "<p class='text-xs'>No deposits.</p>" : "";
+      s.forEach(docSnap => {
+        const x = docSnap.data(), id = docSnap.id;
+        admDeps.innerHTML += `<div class="bg-white p-3 rounded-xl border text-xs space-y-1">
+          <b>${x.name} (${x.phone})</b> — ${x.plan} (Rs.${x.amt}) | TID: <b>${x.tid}</b> | Status: <b>${x.status}</b>
+          <div>Sender: ${x.sender}</div>
+          ${x.img ? `<img src="${x.img}" class="w-28 rounded border mt-1" />` : ""}
+          ${x.status === "Pending" ? `<div class="flex gap-2 pt-1">
+            <button onclick="updDep('${id}','${x.phone}','${x.plan}','Approved')" class="bg-emerald-600 text-white px-3 py-1 rounded font-bold">Approve</button>
+            <button onclick="updDep('${id}','${x.phone}','${x.plan}','Rejected')" class="bg-red-500 text-white px-3 py-1 rounded font-bold">Reject</button>
+          </div>` : ""}
+        </div>`;
+      });
+    }
+
+    window.updDep = async (id, phone, plan, status) => {
+      await updateDoc(doc(db, "deposits", id), { status });
+      if (status === "Approved") {
+        const uRef = doc(db, "users", phone), uSnap = await getDoc(uRef);
+        if (uSnap.exists()) {
+          await updateDoc(uRef, { plan });
+          const by = uSnap.data().by;
+          if (by) {
+            const rS = await getDocs(query(collection(db, "users"), where("code", "==", by)));
+            const bonus = plan === "Pro" ? 400 : plan === "Standard" ? 250 : 100;
+            rS.forEach(async r => await updateDoc(doc(db, "users", r.id), { bal: (r.data().bal || 0) + bonus }));
+          }
+        }
+      }
+      alert("Updated: " + status); loadAdmDeps();
+    };
+
+    window.addProd = async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, "products"), { title: pTitle.value.trim(), price: +pPrice.value, desc: pDesc.value.trim() });
+      alert("Saved!"); e.target.reset(); loadCatalog();
+    };
+
+    if (localStorage.getItem("urn_p")) loadUser(localStorage.getItem("urn_p"));
+  </script>
+</body>
+</html>
