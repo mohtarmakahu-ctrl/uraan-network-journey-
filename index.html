@@ -7,9 +7,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>.hide{display:none!important}</style>
 </head>
-<body class="bg-gray-100 text-gray-800 pb-16">
-  <header class="bg-emerald-700 text-white p-4 flex justify-between items-center sticky top-0 z-30">
-    <div><h1 class="font-bold text-lg">🚀 Uraan Network</h1><p class="text-xs">Learn • Resell • Earn</p></div>
+<body class="bg-slate-100 text-gray-800 pb-16">
+  <header class="bg-gradient-to-r from-indigo-700 via-purple-700 to-teal-600 text-white p-4 flex justify-between items-center sticky top-0 z-30 shadow">
+    <div><h1 class="font-bold text-lg">🚀 Uraan Network</h1><p class="text-[11px] text-indigo-100">Learn • Resell • Earn</p></div>
     <div class="flex gap-2">
       <button onclick="openAdmin()" class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">Admin</button>
       <button id="logoutBtn" onclick="logout()" class="hide bg-red-500 px-3 py-1 rounded-full text-xs font-bold">Logout</button>
@@ -20,13 +20,13 @@
     <!-- AUTH -->
     <section id="authBox" class="bg-white p-5 rounded-2xl shadow space-y-4">
       <div class="flex gap-2 border-b pb-2">
-        <button onclick="toggleAuth(true)" class="w-1/2 font-bold text-emerald-700">Login</button>
+        <button onclick="toggleAuth(true)" class="w-1/2 font-bold text-indigo-700">Login</button>
         <button onclick="toggleAuth(false)" class="w-1/2 font-bold text-gray-500">Register</button>
       </div>
       <form id="loginF" onsubmit="doLogin(event)" class="space-y-3">
         <input id="lPhone" type="tel" required placeholder="Mobile (03XXXXXXXXX)" class="w-full p-3 border rounded-xl" />
         <input id="lPass" type="password" required placeholder="Password" class="w-full p-3 border rounded-xl" />
-        <button class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl">Login</button>
+        <button class="w-full bg-indigo-600 text-white font-bold py-3 rounded-xl">Login</button>
       </form>
       <form id="regF" onsubmit="doReg(event)" class="hide space-y-3">
         <input id="rName" required placeholder="Full Name" class="w-full p-3 border rounded-xl" />
@@ -39,52 +39,89 @@
 
     <!-- USER DASHBOARD -->
     <section id="userBox" class="hide space-y-4">
-      <div class="bg-gray-900 text-white p-4 rounded-2xl flex justify-between items-center">
-        <div>
-          <h2 id="uName" class="font-bold text-base">User</h2>
-          <p id="uPlan" class="text-xs text-amber-400">No Plan</p>
-          <p class="text-xs text-emerald-400 mt-1">Balance: Rs. <span id="uBal">0</span></p>
+      <div class="bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-500 p-4 rounded-2xl shadow text-center">
+        <button onclick="copyRef()" class="bg-white/95 text-indigo-900 font-bold text-sm px-6 py-2.5 rounded-full shadow">
+          📋 Copy Refer Link
+        </button>
+        <p class="text-[11px] text-white/90 mt-2">Code: <b id="uRef">-</b> • User: <b id="uName">User</b></p>
+      </div>
+
+      <div class="bg-purple-600 text-white py-2.5 px-4 rounded-xl font-bold text-sm text-center shadow">
+        ⊞ DASHBOARD
+      </div>
+
+      <!-- 3x6 ICON GRID -->
+      <div class="grid grid-cols-3 gap-3">
+        <button onclick="openTile('withdraw')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
+          <span class="text-2xl">💳</span><span class="text-xs font-bold">Withdraw</span>
+        </button>
+        <button onclick="openTile('team')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
+          <span class="text-2xl">👥</span><span class="text-xs font-bold">Team</span>
+        </button>
+        <button onclick="openTile('upgrade')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
+          <span class="text-2xl">⬆️</span><span class="text-xs font-bold">Upgrade Plan</span>
+        </button>
+
+        <button onclick="openTile('wallet')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
+          <span class="text-2xl">👛</span><span class="text-xs font-bold">Wallet</span>
+        </button>
+        <button onclick="openTile('rewards')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
+          <span class="text-2xl">🎁</span><span class="text-xs font-bold">Rewards</span>
+        </button>
+        <button onclick="openTile('work')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
+          <span class="text-2xl">📋</span><span class="text-xs font-bold">Work</span>
+        </button>
+
+        <button onclick="openTile('leaderboard')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
+          <span class="text-2xl">🏆</span><span class="text-xs font-bold">Leaderboard</span>
+        </button>
+        <button onclick="openTile('complaint')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
+          <span class="text-2xl">✉️</span><span class="text-xs font-bold text-center">Complaint Box</span>
+        </button>
+        <button onclick="openTile('contact')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
+          <span class="text-2xl">🎧</span><span class="text-xs font-bold">Contact Us</span>
+        </button>
+
+        <button onclick="openTile('channel')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
+          <span class="text-2xl">✈️</span><span class="text-xs font-bold text-center">Official Channel</span>
+        </button>
+        <button onclick="openTile('fbr')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
+          <span class="text-2xl">🏛️</span><span class="text-xs font-bold">FBR</span>
+        </button>
+        <button onclick="openTile('guide')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
+          <span class="text-2xl">📘</span><span class="text-xs font-bold">Guide</span>
+        </button>
+
+        <button onclick="openTile('refund')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
+          <span class="text-2xl">💸</span><span class="text-xs font-bold">Refund</span>
+        </button>
+        <button onclick="openTile('terms')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
+          <span class="text-2xl">📄</span><span class="text-xs font-bold">Terms</span>
+        </button>
+        <button onclick="openTile('about')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
+          <span class="text-2xl">ℹ️</span><span class="text-xs font-bold">About Us</span>
+        </button>
+
+        <button onclick="openTile('games')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
+          <span class="text-2xl">🎮</span><span class="text-xs font-bold text-center">Games Corner</span>
+        </button>
+        <button onclick="openTile('soon')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
+          <span class="text-2xl">⏳</span><span class="text-xs font-bold text-center">Coming Soon</span>
+        </button>
+        <button onclick="openTile('work')" class="bg-emerald-50 p-4 rounded-2xl shadow-sm border border-emerald-200 flex flex-col items-center gap-1.5">
+          <span class="text-2xl">🛍️</span><span class="text-xs font-bold text-emerald-800 text-center">Training & Resell</span>
+        </button>
+      </div>
+
+      <!-- DYNAMIC DETAIL VIEW -->
+      <div id="tileDetailBox" class="hide bg-white p-4 rounded-2xl shadow border space-y-3">
+        <div class="flex justify-between items-center border-b pb-2">
+          <h3 id="tileTitle" class="font-bold text-base text-indigo-900">Details</h3>
+          <button onclick="tileDetailBox.classList.add('hide')" class="text-xs bg-gray-200 px-2.5 py-1 rounded font-bold">Close</button>
         </div>
-        <div class="text-right">
-          <p class="text-[11px] text-gray-400">Ref Code: <b id="uRef">-</b></p>
-          <button onclick="copyRef()" class="mt-1 bg-emerald-600 px-3 py-1 rounded text-xs font-bold">Copy Ref Link</button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-3 gap-2">
-        <button onclick="setPlan('Basic',500)" class="bg-white p-3 rounded-xl border text-center"><b>Basic</b><div class="text-emerald-700 font-bold">500 PKR</div></button>
-        <button onclick="setPlan('Standard',1000)" class="bg-white p-3 rounded-xl border-2 border-emerald-500 text-center"><b>Standard</b><div class="text-emerald-700 font-bold">1,000 PKR</div></button>
-        <button onclick="setPlan('Pro',1500)" class="bg-white p-3 rounded-xl border text-center"><b>Pro</b><div class="text-emerald-700 font-bold">1,500 PKR</div></button>
-      </div>
-
-      <div class="bg-amber-50 border border-amber-300 p-4 rounded-2xl text-xs space-y-1">
-        <p class="font-bold text-amber-900">JazzCash Deposit Account</p>
-        <p>Title: <b>Shagufta Parveen</b> | Number: <b class="text-red-600">03709209740</b></p>
-      </div>
-
-      <form onsubmit="sendDep(event)" class="bg-white p-4 rounded-2xl shadow space-y-2.5">
-        <h3 class="font-bold text-sm">Submit Payment Proof</h3>
-        <div class="grid grid-cols-2 gap-2">
-          <input id="dPlan" readonly value="Standard" class="p-2.5 bg-gray-100 border rounded-xl text-sm font-bold" />
-          <input id="dAmt" readonly value="1000" class="p-2.5 bg-gray-100 border rounded-xl text-sm font-bold" />
-        </div>
-        <input id="dSender" required placeholder="Sender Name & Number" class="w-full p-2.5 border rounded-xl text-sm" />
-        <input id="dTid" required placeholder="Transaction ID (TID)" class="w-full p-2.5 border rounded-xl text-sm" />
-        <input id="dImg" type="file" accept="image/*" required class="w-full p-2 border rounded-xl text-xs" />
-        <button id="dBtn" class="w-full bg-emerald-600 text-white font-bold py-2.5 rounded-xl">Submit Proof</button>
-      </form>
-
-      <div class="bg-white p-4 rounded-2xl shadow space-y-2">
-        <h3 class="font-bold text-sm">My Deposits</h3>
-        <div id="myDeps" class="text-xs space-y-1.5">Loading...</div>
-      </div>
-
-      <div class="bg-white p-4 rounded-2xl shadow space-y-2">
-        <h3 class="font-bold text-sm">Reselling Products & Training</h3>
-        <div id="catalogBox" class="text-xs space-y-2">Loading...</div>
+        <div id="tileBody" class="text-xs space-y-3"></div>
       </div>
     </section>
-
     <!-- ADMIN -->
     <section id="adminBox" class="hide space-y-4">
       <div class="bg-gray-900 text-white p-4 rounded-2xl flex justify-between items-center">
@@ -116,13 +153,13 @@
     }));
 
     const ADMIN_PIN = "7860";
-    let me = null;
+    let me = null, catalogCache = [], myDepsCache = [];
     const refParam = new URLSearchParams(location.search).get("ref");
     if (refParam) document.getElementById("rRef").value = refParam;
 
     window.toggleAuth = (isLogin) => {
-      document.getElementById("loginF").classList.toggle("hide", !isLogin);
-      document.getElementById("regF").classList.toggle("hide", isLogin);
+      loginF.classList.toggle("hide", !isLogin);
+      regF.classList.toggle("hide", isLogin);
     };
 
     window.doReg = async (e) => {
@@ -145,13 +182,22 @@
       if (!s.exists()) return;
       me = s.data();
       authBox.classList.add("hide"); adminBox.classList.add("hide"); userBox.classList.remove("hide"); logoutBtn.classList.remove("hide");
-      uName.innerText = me.name; uPlan.innerText = "Plan: " + me.plan; uBal.innerText = me.bal || 0; uRef.innerText = me.code;
-      loadMyDeps(); loadCatalog();
+      uName.innerText = me.name; uRef.innerText = me.code;
+      await Promise.all([loadMyDeps(), loadCatalog()]);
     }
 
     window.logout = () => { localStorage.removeItem("urn_p"); location.reload(); };
-    window.setPlan = (p, a) => { dPlan.value = p; dAmt.value = a; alert(p + " (" + a + " PKR) selected!"); };
     window.copyRef = () => { navigator.clipboard.writeText(location.origin + location.pathname + "?ref=" + me.code); alert("Referral link copied!"); };
+
+    async function loadMyDeps() {
+      const s = await getDocs(query(collection(db, "deposits"), where("phone", "==", me.phone)));
+      myDepsCache = s.docs.map(d => d.data());
+    }
+
+    async function loadCatalog() {
+      const s = await getDocs(collection(db, "products"));
+      catalogCache = s.docs.map(d => d.data());
+    }
 
     function toSmallBase64(file) {
       return new Promise(res => {
@@ -168,23 +214,86 @@
     }
 
     window.sendDep = async (e) => {
-      e.preventDefault(); dBtn.disabled = true;
+      e.preventDefault();
       const img = await toSmallBase64(dImg.files[0]);
       await addDoc(collection(db, "deposits"), { phone: me.phone, name: me.name, plan: dPlan.value, amt: +dAmt.value, sender: dSender.value.trim(), tid: dTid.value.trim(), img, status: "Pending" });
-      alert("Submitted!"); e.target.reset(); dBtn.disabled = false; loadMyDeps();
+      alert("Payment proof submitted!"); e.target.reset(); await loadMyDeps(); openTile("upgrade");
     };
 
-    async function loadMyDeps() {
-      const s = await getDocs(query(collection(db, "deposits"), where("phone", "==", me.phone)));
-      myDeps.innerHTML = s.empty ? "No deposits yet." : "";
-      s.forEach(d => { const x = d.data(); myDeps.innerHTML += `<div class="p-2 border rounded flex justify-between"><span>${x.plan} (Rs.${x.amt}) - ${x.tid}</span><b>${x.status}</b></div>`; });
-    }
-
-    async function loadCatalog() {
-      const s = await getDocs(collection(db, "products"));
-      catalogBox.innerHTML = s.empty ? "Coming soon..." : "";
-      s.forEach(d => { const x = d.data(); catalogBox.innerHTML += `<div class="p-2.5 border rounded-xl"><b>${x.title}</b> — Rs. ${x.price}<p class="text-gray-600">${x.desc}</p></div>`; });
-    }
+    window.openTile = (key) => {
+      tileDetailBox.classList.remove("hide");
+      if (key === "wallet") {
+        tileTitle.innerText = "👛 Wallet";
+        tileBody.innerHTML = `<p>Active Plan: <b>${me.plan}</b></p><p class="text-base font-bold text-emerald-700">Balance: Rs. ${me.bal || 0}</p>`;
+      } else if (key === "withdraw") {
+        tileTitle.innerText = "💳 Withdraw";
+        tileBody.innerHTML = `<p>Current Balance: <b>Rs. ${me.bal || 0}</b></p><p class="text-gray-600">Withdrawals are processed via JazzCash (03709209740 — Shagufta Parveen) after admin approval.</p>`;
+      } else if (key === "team") {
+        tileTitle.innerText = "👥 Team & Referral";
+        tileBody.innerHTML = `<p>Your Referral Code: <b>${me.code}</b></p><p>Invited By: <b>${me.by || "Direct"}</b></p>`;
+      } else if (key === "upgrade") {
+        tileTitle.innerText = "⬆️ Upgrade Plan & Payment";
+        const depHtml = myDepsCache.length ? myDepsCache.map(x => `<div class="p-2 border rounded flex justify-between"><span>${x.plan} (Rs.${x.amt}) - ${x.tid}</span><b>${x.status}</b></div>`).join("") : "<p class='text-gray-400'>No deposits yet.</p>";
+        tileBody.innerHTML = `
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="dPlan.value='Basic';dAmt.value=500" class="p-2 border rounded font-bold">Basic<br>500</button>
+            <button onclick="dPlan.value='Standard';dAmt.value=1000" class="p-2 border rounded font-bold">Standard<br>1000</button>
+            <button onclick="dPlan.value='Pro';dAmt.value=1500" class="p-2 border rounded font-bold">Pro<br>1500</button>
+          </div>
+          <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl">JazzCash: <b>Shagufta Parveen</b> — <b class="text-red-600">03709209740</b></div>
+          <form onsubmit="sendDep(event)" class="space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <input id="dPlan" readonly value="Basic" class="p-2 bg-gray-100 border rounded font-bold" />
+              <input id="dAmt" readonly value="500" class="p-2 bg-gray-100 border rounded font-bold" />
+            </div>
+            <input id="dSender" required placeholder="Sender Name & Number" class="w-full p-2 border rounded" />
+            <input id="dTid" required placeholder="Transaction ID (TID)" class="w-full p-2 border rounded" />
+            <input id="dImg" type="file" accept="image/*" required class="w-full p-2 border rounded" />
+            <button class="w-full bg-emerald-600 text-white font-bold py-2 rounded-xl">Submit Proof</button>
+          </form>
+          <div class="space-y-1">${depHtml}</div>
+        `;
+      } else if (key === "work") {
+        tileTitle.innerText = "📋 Working Details, Training & Reselling";
+        tileBody.innerHTML = catalogCache.length ? catalogCache.map(x => `<div class="p-2.5 border rounded-xl"><b>${x.title}</b> — Rs. ${x.price}<p class="text-gray-600">${x.desc}</p></div>`).join("") : "<p class='text-gray-400'>No work items added yet.</p>";
+      } else if (key === "rewards") {
+        tileTitle.innerText = "🎁 Rewards";
+        tileBody.innerHTML = `<p>Earn referral bonuses when your invited members get their plans approved.</p>`;
+      } else if (key === "leaderboard") {
+        tileTitle.innerText = "🏆 Leaderboard";
+        tileBody.innerHTML = `<p>Top performers and active resellers will appear here.</p>`;
+      } else if (key === "complaint") {
+        tileTitle.innerText = "✉️ Complaint Box";
+        tileBody.innerHTML = `<p>For deposit, plan, or account complaints, share your TID and phone number with support.</p>`;
+      } else if (key === "contact") {
+        tileTitle.innerText = "🎧 Contact Us";
+        tileBody.innerHTML = `<p>Support Account: <b>Shagufta Parveen</b> (03709209740)</p>`;
+      } else if (key === "channel") {
+        tileTitle.innerText = "✈️ Official Channel";
+        tileBody.innerHTML = `<p>Official announcements and training updates are shared here.</p>`;
+      } else if (key === "fbr") {
+        tileTitle.innerText = "🏛️ FBR";
+        tileBody.innerHTML = `<p>Tax & business compliance information section.</p>`;
+      } else if (key === "guide") {
+        tileTitle.innerText = "📘 Guide";
+        tileBody.innerHTML = `<p>1. Choose a plan & pay via JazzCash. 2. Submit TID & screenshot. 3. Start training & reselling after approval.</p>`;
+      } else if (key === "refund") {
+        tileTitle.innerText = "💸 Refund";
+        tileBody.innerHTML = `<p>Verified & approved plan activations follow platform policy; contact support for disputes.</p>`;
+      } else if (key === "terms") {
+        tileTitle.innerText = "📄 Terms";
+        tileBody.innerHTML = `<p>Use valid payment proofs and follow community rules across Uraan Network.</p>`;
+      } else if (key === "about") {
+        tileTitle.innerText = "ℹ️ About Us";
+        tileBody.innerHTML = `<p>Uraan Network provides skill training, product reselling, and earning opportunities.</p>`;
+      } else if (key === "games") {
+        tileTitle.innerText = "🎮 Games Corner";
+        tileBody.innerHTML = `<p>Games and interactive activities corner.</p>`;
+      } else {
+        tileTitle.innerText = "⏳ Coming Soon";
+        tileBody.innerHTML = `<p>More features and updates are coming soon!</p>`;
+      }
+    };
 
     window.openAdmin = () => {
       if (prompt("Admin PIN:") === ADMIN_PIN) { authBox.classList.add("hide"); userBox.classList.add("hide"); adminBox.classList.remove("hide"); loadAdmDeps(); }
