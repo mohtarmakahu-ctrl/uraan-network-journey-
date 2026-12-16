@@ -17,7 +17,7 @@
   <section id="depositGateBox" class="hide bg-white p-4 rounded-2xl shadow space-y-2.5 border-t-4 border-amber-500 text-xs">
     <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 space-y-1">
       <p class="font-bold text-amber-900 text-sm">🔒 Deposit Required</p>
-      <p>Hi <b id="gName">-</b>! Approve ke baad dashboard khulega.</p>
+      <p>Hi <b id="gName">-</b>! Plan select karke payment proof bhejein, approve hone ke baad dashboard khulega.</p>
       <p>JazzCash: <b>Shagufta Parveen — <span class="text-red-600">03709209740</span></b></p>
     </div>
     <div class="grid grid-cols-3 gap-2 font-bold">
@@ -59,19 +59,19 @@
     <div id="admWds" class="bg-white p-3 rounded-2xl shadow space-y-2"></div>
 
     <form onsubmit="addUserBonus(event)" class="bg-white p-3.5 rounded-2xl shadow space-y-2">
-      <b class="text-emerald-800 block">🎁 Add Bonus / Earning</b>
-      <input id="bPhone" type="tel" required placeholder="User Mobile (03XXXXXXXXX)" class="w-full p-2 border rounded-xl text-sm"/><input id="bAmt" type="number" required placeholder="Amount (PKR)" class="w-full p-2 border rounded-xl text-sm"/><button class="w-full bg-emerald-600 text-white font-bold py-2 rounded-xl text-sm">Add Bonus</button>
+      <b class="text-emerald-800 block">🎁 Add Bonus / Game or Work Earning</b>
+      <input id="bPhone" type="tel" required placeholder="User Mobile (03XXXXXXXXX)" class="w-full p-2 border rounded-xl text-sm"/><input id="bAmt" type="number" required placeholder="Amount (PKR)" class="w-full p-2 border rounded-xl text-sm"/><button class="w-full bg-emerald-600 text-white font-bold py-2 rounded-xl text-sm">Add Earning / Bonus</button>
     </form>
 
     <form onsubmit="addProd(event)" class="bg-white p-3.5 rounded-2xl shadow space-y-2">
       <b class="text-teal-800 block">🛍️ + Add Product / Task (With Image)</b>
-      <input id="pTitle" required placeholder="Title" class="w-full p-2 border rounded-xl text-sm"/><input id="pPrice" type="number" required placeholder="Price or 0" class="w-full p-2 border rounded-xl text-sm"/><input id="pImg" required placeholder="Image URL (https://...)" class="w-full p-2 border rounded-xl text-sm"/><input id="pDesc" required placeholder="Details, Video or Link" class="w-full p-2 border rounded-xl text-sm"/><button class="w-full bg-teal-600 text-white font-bold py-2 rounded-xl text-sm">Save Item</button>
+      <input id="pTitle" required placeholder="Title" class="w-full p-2 border rounded-xl text-sm"/><input id="pPrice" type="number" required placeholder="Price or 0" class="w-full p-2 border rounded-xl text-sm"/><input id="pImg" required placeholder="Image URL (https://...)" class="w-full p-2 border rounded-xl text-sm"/><input id="pDesc" required placeholder="Details, Video Link or Link" class="w-full p-2 border rounded-xl text-sm"/><button class="w-full bg-teal-600 text-white font-bold py-2 rounded-xl text-sm">Save Item</button>
     </form>
 
     <form onsubmit="saveTileCfg(event)" class="bg-white p-3.5 rounded-2xl shadow space-y-2">
-      <b class="text-indigo-900 block">🎨 Edit Icon / Image / Video or Link / Reward</b>
+      <b class="text-indigo-900 block">🎨 Customize Icon / Image / Video or Review Link / Reward</b>
       <select id="cfgKey" onchange="fillTileCfg()" class="w-full p-2 border rounded-xl text-sm"></select>
-      <input id="cfgLabel" required placeholder="Icon Title" class="w-full p-2 border rounded-xl text-sm"/><input id="cfgEmoji" placeholder="Emoji (e.g. 🎮, ⭐)" class="w-full p-2 border rounded-xl text-sm"/><input id="cfgImg" placeholder="Icon Image URL (Optional)" class="w-full p-2 border rounded-xl text-sm"/><input id="cfgReward" type="number" placeholder="Reward PKR (Optional)" class="w-full p-2 border rounded-xl text-sm"/><input id="cfgText" placeholder="Link / Video URL or Text" class="w-full p-2 border rounded-xl text-sm"/>
+      <input id="cfgLabel" required placeholder="Icon Title" class="w-full p-2 border rounded-xl text-sm"/><input id="cfgEmoji" placeholder="Emoji (e.g. 🎮, ⭐)" class="w-full p-2 border rounded-xl text-sm"/><input id="cfgImg" placeholder="Icon Image URL (Optional)" class="w-full p-2 border rounded-xl text-sm"/><input id="cfgReward" type="number" placeholder="Claim Reward PKR (Optional)" class="w-full p-2 border rounded-xl text-sm"/><input id="cfgText" placeholder="Video / Review Link (https://...) or Details" class="w-full p-2 border rounded-xl text-sm"/>
       <button class="w-full bg-indigo-600 text-white font-bold py-2 rounded-xl text-sm">Save Icon</button>
     </form>
   </section>
@@ -181,3 +181,4 @@ window.addProd = async (e) => { e.preventDefault(); await addDoc(collection(db,"
 
 if(localStorage.getItem("urn_p")) loadUser(localStorage.getItem("urn_p"));
 </script></body></html>
+
