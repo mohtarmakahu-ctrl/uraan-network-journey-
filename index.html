@@ -7,9 +7,12 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>.hide{display:none!important}</style>
 </head>
-<body class="bg-slate-100 text-gray-800 pb-16">
+<body class="bg-slate-100 text-gray-800 pb-20">
   <header class="bg-gradient-to-r from-indigo-700 via-purple-700 to-teal-600 text-white p-4 flex justify-between items-center sticky top-0 z-30 shadow">
-    <div><h1 class="font-bold text-lg">🚀 Uraan Network</h1><p class="text-[11px] text-indigo-100">Learn • Resell • Earn</p></div>
+    <div>
+      <h1 id="hdrBrand" class="font-bold text-lg">Uraan Network</h1>
+      <p id="hdrTag" class="text-[11px] text-indigo-100">Learn • Resell • Earn</p>
+    </div>
     <div class="flex gap-2">
       <button onclick="openAdmin()" class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">Admin</button>
       <button id="logoutBtn" onclick="logout()" class="hide bg-red-500 px-3 py-1 rounded-full text-xs font-bold">Logout</button>
@@ -17,7 +20,6 @@
   </header>
 
   <main class="max-w-2xl mx-auto p-4 space-y-4">
-    <!-- AUTH -->
     <section id="authBox" class="bg-white p-5 rounded-2xl shadow space-y-4">
       <div class="flex gap-2 border-b pb-2">
         <button onclick="toggleAuth(true)" class="w-1/2 font-bold text-indigo-700">Login</button>
@@ -37,83 +39,99 @@
       </form>
     </section>
 
-    <!-- USER DASHBOARD -->
     <section id="userBox" class="hide space-y-4">
-      <div class="bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-500 p-4 rounded-2xl shadow text-center">
-        <button onclick="copyRef()" class="bg-white/95 text-indigo-900 font-bold text-sm px-6 py-2.5 rounded-full shadow">
-          📋 Copy Refer Link
-        </button>
-        <p class="text-[11px] text-white/90 mt-2">Code: <b id="uRef">-</b> • User: <b id="uName">User</b></p>
+      <div class="bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-500 p-4 rounded-2xl shadow text-white space-y-2">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <p class="text-xs opacity-90">User: <b id="uName">-</b> • Plan: <b id="uPlan">None</b></p>
+            <p class="text-xs opacity-90">Ref Code: <b id="uRef">-</b></p>
+          </div>
+          <button onclick="toggleWalletBanner()" class="bg-white/20 px-3 py-1.5 rounded-full text-xs font-bold">
+            Show Wallet
+          </button>
+        </div>
+        <div id="walletBanner" class="hide bg-black/20 p-2.5 rounded-xl text-xs flex justify-between items-center">
+          <span>Available Balance:</span>
+          <b class="text-sm">Rs. <span id="uBal">0</span></b>
+        </div>
+        <div class="text-center pt-1">
+          <button onclick="copyRef()" class="bg-white text-indigo-900 font-bold text-xs px-5 py-2 rounded-full shadow">
+            Copy Refer Link
+          </button>
+        </div>
       </div>
 
       <div class="bg-purple-600 text-white py-2.5 px-4 rounded-xl font-bold text-sm text-center shadow">
-        ⊞ DASHBOARD
+        DASHBOARD
       </div>
 
-      <!-- 3x6 ICON GRID -->
-      <div class="grid grid-cols-3 gap-3">
+      <div id="iconGrid" class="grid grid-cols-3 gap-3">
         <button onclick="openTile('withdraw')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
-          <span class="text-2xl">💳</span><span class="text-xs font-bold">Withdraw</span>
+          <span class="text-lg font-extrabold text-indigo-700">WD</span>
+          <span data-lbl="withdraw" class="text-xs font-bold text-center">Withdraw</span>
         </button>
         <button onclick="openTile('team')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
-          <span class="text-2xl">👥</span><span class="text-xs font-bold">Team</span>
+          <span class="text-lg font-extrabold text-indigo-700">TM</span>
+          <span data-lbl="team" class="text-xs font-bold text-center">Team</span>
         </button>
         <button onclick="openTile('upgrade')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
-          <span class="text-2xl">⬆️</span><span class="text-xs font-bold">Upgrade Plan</span>
+          <span class="text-lg font-extrabold text-indigo-700">UP</span>
+          <span data-lbl="upgrade" class="text-xs font-bold text-center">Upgrade Plan</span>
         </button>
 
         <button onclick="openTile('wallet')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
-          <span class="text-2xl">👛</span><span class="text-xs font-bold">Wallet</span>
+          <span class="text-lg font-extrabold text-emerald-700">WL</span>
+          <span data-lbl="wallet" class="text-xs font-bold text-center">Wallet</span>
         </button>
         <button onclick="openTile('rewards')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
-          <span class="text-2xl">🎁</span><span class="text-xs font-bold">Rewards</span>
+          <span class="text-lg font-extrabold text-emerald-700">RW</span>
+          <span data-lbl="rewards" class="text-xs font-bold text-center">Rewards</span>
         </button>
         <button onclick="openTile('work')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
-          <span class="text-2xl">📋</span><span class="text-xs font-bold">Work</span>
+          <span class="text-lg font-extrabold text-emerald-700">WK</span>
+          <span data-lbl="work" class="text-xs font-bold text-center">Work</span>
         </button>
 
         <button onclick="openTile('leaderboard')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
-          <span class="text-2xl">🏆</span><span class="text-xs font-bold">Leaderboard</span>
+          <span class="text-lg font-extrabold text-amber-600">LB</span>
+          <span data-lbl="leaderboard" class="text-xs font-bold text-center">Leaderboard</span>
         </button>
         <button onclick="openTile('complaint')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
-          <span class="text-2xl">✉️</span><span class="text-xs font-bold text-center">Complaint Box</span>
+          <span class="text-lg font-extrabold text-amber-600">CB</span>
+          <span data-lbl="complaint" class="text-xs font-bold text-center">Complaint Box</span>
         </button>
         <button onclick="openTile('contact')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
-          <span class="text-2xl">🎧</span><span class="text-xs font-bold">Contact Us</span>
+          <span class="text-lg font-extrabold text-amber-600">CU</span>
+          <span data-lbl="contact" class="text-xs font-bold text-center">Contact Us</span>
         </button>
 
         <button onclick="openTile('channel')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
-          <span class="text-2xl">✈️</span><span class="text-xs font-bold text-center">Official Channel</span>
+          <span class="text-lg font-extrabold text-blue-600">CH</span>
+          <span data-lbl="channel" class="text-xs font-bold text-center">Official Channels</span>
         </button>
-        <button onclick="openTile('fbr')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
-          <span class="text-2xl">🏛️</span><span class="text-xs font-bold">FBR</span>
+        <button onclick="openTile('games')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
+          <span class="text-lg font-extrabold text-purple-700">GM</span>
+          <span data-lbl="games" class="text-xs font-bold text-center">Games Section</span>
         </button>
-        <button onclick="openTile('guide')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
-          <span class="text-2xl">📘</span><span class="text-xs font-bold">Guide</span>
+        <button onclick="openTile('reviews')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
+          <span class="text-lg font-extrabold text-teal-700">RV</span>
+          <span data-lbl="reviews" class="text-xs font-bold text-center">Review Work</span>
         </button>
 
-        <button onclick="openTile('refund')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
-          <span class="text-2xl">💸</span><span class="text-xs font-bold">Refund</span>
+        <button onclick="openTile('guide')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
+          <span class="text-lg font-extrabold text-blue-600">GD</span>
+          <span data-lbl="guide" class="text-xs font-bold text-center">Guide</span>
         </button>
         <button onclick="openTile('terms')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
-          <span class="text-2xl">📄</span><span class="text-xs font-bold">Terms</span>
+          <span class="text-lg font-extrabold text-rose-600">TR</span>
+          <span data-lbl="terms" class="text-xs font-bold text-center">Terms</span>
         </button>
         <button onclick="openTile('about')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
-          <span class="text-2xl">ℹ️</span><span class="text-xs font-bold">About Us</span>
-        </button>
-
-        <button onclick="openTile('games')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
-          <span class="text-2xl">🎮</span><span class="text-xs font-bold text-center">Games Corner</span>
-        </button>
-        <button onclick="openTile('soon')" class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col items-center gap-1.5">
-          <span class="text-2xl">⏳</span><span class="text-xs font-bold text-center">Coming Soon</span>
-        </button>
-        <button onclick="openTile('work')" class="bg-emerald-50 p-4 rounded-2xl shadow-sm border border-emerald-200 flex flex-col items-center gap-1.5">
-          <span class="text-2xl">🛍️</span><span class="text-xs font-bold text-emerald-800 text-center">Training & Resell</span>
+          <span class="text-lg font-extrabold text-rose-600">AB</span>
+          <span data-lbl="about" class="text-xs font-bold text-center">About Us</span>
         </button>
       </div>
 
-      <!-- DYNAMIC DETAIL VIEW -->
       <div id="tileDetailBox" class="hide bg-white p-4 rounded-2xl shadow border space-y-3">
         <div class="flex justify-between items-center border-b pb-2">
           <h3 id="tileTitle" class="font-bold text-base text-indigo-900">Details</h3>
@@ -121,20 +139,69 @@
         </div>
         <div id="tileBody" class="text-xs space-y-3"></div>
       </div>
+
+      <div class="bg-white p-4 rounded-2xl shadow border space-y-2">
+        <div class="flex justify-between items-center">
+          <h3 class="font-bold text-sm text-indigo-900">Your Invites / Team Members</h3>
+          <span id="inviteCount" class="text-xs font-bold text-emerald-700">0</span>
+        </div>
+        <div id="invitesList" class="text-xs space-y-1.5">Loading invites...</div>
+      </div>
+
+      <nav class="fixed bottom-0 left-0 right-0 bg-white border-t shadow-lg z-30">
+        <div class="max-w-2xl mx-auto grid grid-cols-4 text-center py-2 text-xs font-bold">
+          <button onclick="tileDetailBox.classList.add('hide');window.scrollTo({top:0,behavior:'smooth'})" class="text-indigo-700">Home</button>
+          <button onclick="openTile('work')" class="text-gray-700">Tasks</button>
+          <button onclick="openTile('wallet')" class="text-gray-700">Wallet</button>
+          <button onclick="openTile('team')" class="text-gray-700">Account</button>
+        </div>
+      </nav>
     </section>
-    <!-- ADMIN -->
     <section id="adminBox" class="hide space-y-4">
       <div class="bg-gray-900 text-white p-4 rounded-2xl flex justify-between items-center">
-        <h2 class="font-bold">🛡️ Admin Panel</h2>
+        <h2 class="font-bold">Admin Panel — Full Control</h2>
         <button onclick="exitAdmin()" class="bg-gray-700 px-3 py-1 rounded text-xs">Exit</button>
       </div>
-      <div id="admDeps" class="space-y-2">Loading...</div>
-      <form onsubmit="addProd(event)" class="bg-white p-4 rounded-2xl shadow space-y-2">
-        <h3 class="font-bold text-sm">+ Add Product / Training</h3>
+
+      <div class="bg-white p-4 rounded-2xl shadow space-y-2">
+        <h3 class="font-bold text-sm text-indigo-900">Pending & All Deposits</h3>
+        <div id="admDeps" class="space-y-2">Loading...</div>
+      </div>
+
+      <form onsubmit="addProd(event)" class="bg-white p-4 rounded-2xl shadow space-y-2.5">
+        <h3 class="font-bold text-sm text-teal-800">+ Add Product / Task (With Image)</h3>
         <input id="pTitle" required placeholder="Title" class="w-full p-2.5 border rounded-xl text-sm" />
-        <input id="pPrice" type="number" required placeholder="Price (PKR) or 0 for Training" class="w-full p-2.5 border rounded-xl text-sm" />
-        <input id="pDesc" required placeholder="Details or Link" class="w-full p-2.5 border rounded-xl text-sm" />
-        <button class="w-full bg-teal-600 text-white font-bold py-2.5 rounded-xl">Save Item</button>
+        <input id="pPrice" type="number" required placeholder="Price (PKR) or 0 for Task" class="w-full p-2.5 border rounded-xl text-sm" />
+        <input id="pImgUrl" placeholder="Image URL (Optional)" class="w-full p-2.5 border rounded-xl text-sm" />
+        <input id="pImgFile" type="file" accept="image/*" class="w-full p-2 border rounded-xl text-xs" />
+        <textarea id="pDesc" required placeholder="Details or Link" class="w-full p-2.5 border rounded-xl text-sm"></textarea>
+        <button id="pBtn" class="w-full bg-teal-600 text-white font-bold py-2.5 rounded-xl">Save Item</button>
+      </form>
+
+      <form onsubmit="saveFullSettings(event)" class="bg-white p-4 rounded-2xl shadow space-y-2.5">
+        <h3 class="font-bold text-sm text-indigo-900">Customize All Icons, Links & Sections</h3>
+        <p class="text-[11px] text-gray-500">Yahan se kisi bhi button ka naam, link ya text change karein:</p>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="lbl_withdraw" placeholder="Withdraw Label" class="p-2 border rounded-lg text-xs" />
+          <input id="lbl_team" placeholder="Team Label" class="p-2 border rounded-lg text-xs" />
+          <input id="lbl_upgrade" placeholder="Upgrade Label" class="p-2 border rounded-lg text-xs" />
+          <input id="lbl_wallet" placeholder="Wallet Label" class="p-2 border rounded-lg text-xs" />
+          <input id="lbl_rewards" placeholder="Rewards Label" class="p-2 border rounded-lg text-xs" />
+          <input id="lbl_work" placeholder="Work Label" class="p-2 border rounded-lg text-xs" />
+          <input id="lbl_leaderboard" placeholder="Leaderboard Label" class="p-2 border rounded-lg text-xs" />
+          <input id="lbl_complaint" placeholder="Complaint Box Label" class="p-2 border rounded-lg text-xs" />
+          <input id="lbl_contact" placeholder="Contact Us Label" class="p-2 border rounded-lg text-xs" />
+          <input id="lbl_channel" placeholder="Official Channels Label" class="p-2 border rounded-lg text-xs" />
+          <input id="lbl_games" placeholder="Games Section Label" class="p-2 border rounded-lg text-xs" />
+          <input id="lbl_reviews" placeholder="Review Work Label" class="p-2 border rounded-lg text-xs" />
+        </div>
+        <input id="sChannel" placeholder="Official Channel Link (https://...)" class="w-full p-2.5 border rounded-xl text-sm" />
+        <input id="sGamesLink" placeholder="Games Section Link or Note" class="w-full p-2.5 border rounded-xl text-sm" />
+        <input id="sReviewsLink" placeholder="Google Reviews / Review Work Link or Note" class="w-full p-2.5 border rounded-xl text-sm" />
+        <input id="sContact" placeholder="Contact / Support Details" class="w-full p-2.5 border rounded-xl text-sm" />
+        <textarea id="sGuide" placeholder="Guide & Rewards Details" class="w-full p-2.5 border rounded-xl text-sm"></textarea>
+        <textarea id="sTerms" placeholder="Terms, Leaderboard & About Us Details" class="w-full p-2.5 border rounded-xl text-sm"></textarea>
+        <button class="w-full bg-indigo-600 text-white font-bold py-2.5 rounded-xl">Save All Changes</button>
       </form>
     </section>
   </main>
@@ -153,7 +220,22 @@
     }));
 
     const ADMIN_PIN = "7860";
-    let me = null, catalogCache = [], myDepsCache = [];
+    let me = null, catalogCache = [], myDepsCache = [], invitesCache = [];
+    let cfg = {
+      labels: {
+        withdraw: "Withdraw", team: "Team", upgrade: "Upgrade Plan", wallet: "Wallet",
+        rewards: "Rewards", work: "Work", leaderboard: "Leaderboard", complaint: "Complaint Box",
+        contact: "Contact Us", channel: "Official Channels", games: "Games Section",
+        reviews: "Review Work", guide: "Guide", terms: "Terms", about: "About Us"
+      },
+      channel: "",
+      gamesLink: "Games section details coming soon.",
+      reviewsLink: "Google Reviews / Review work instructions will appear here.",
+      contact: "Shagufta Parveen (03709209740)",
+      guide: "Select Basic (500), Standard (1000), or Pro (1500), pay via JazzCash, submit TID & screenshot, and start earning.",
+      terms: "Uraan Network rules, community terms, and platform info."
+    };
+
     const refParam = new URLSearchParams(location.search).get("ref");
     if (refParam) document.getElementById("rRef").value = refParam;
 
@@ -161,6 +243,8 @@
       loginF.classList.toggle("hide", !isLogin);
       regF.classList.toggle("hide", isLogin);
     };
+
+    window.toggleWalletBanner = () => walletBanner.classList.toggle("hide");
 
     window.doReg = async (e) => {
       e.preventDefault();
@@ -182,12 +266,68 @@
       if (!s.exists()) return;
       me = s.data();
       authBox.classList.add("hide"); adminBox.classList.add("hide"); userBox.classList.remove("hide"); logoutBtn.classList.remove("hide");
-      uName.innerText = me.name; uRef.innerText = me.code;
-      await Promise.all([loadMyDeps(), loadCatalog()]);
+      uName.innerText = me.name; uPlan.innerText = me.plan || "None"; uBal.innerText = me.bal || 0; uRef.innerText = me.code;
+      await Promise.all([loadSettings(), loadMyDeps(), loadCatalog(), loadInvites()]);
     }
 
     window.logout = () => { localStorage.removeItem("urn_p"); location.reload(); };
     window.copyRef = () => { navigator.clipboard.writeText(location.origin + location.pathname + "?ref=" + me.code); alert("Referral link copied!"); };
+
+    async function loadSettings() {
+      const snap = await getDoc(doc(db, "settings", "config"));
+      if (snap.exists()) {
+        const d = snap.data();
+        cfg = { ...cfg, ...d, labels: { ...cfg.labels, ...(d.labels || {}) } };
+      }
+      applyLabelsToGrid();
+      fillAdminSettings();
+    }
+
+    function applyLabelsToGrid() {
+      document.querySelectorAll("[data-lbl]").forEach(el => {
+        const k = el.getAttribute("data-lbl");
+        if (cfg.labels[k]) el.innerText = cfg.labels[k];
+      });
+    }
+
+    function fillAdminSettings() {
+      Object.keys(cfg.labels).forEach(k => {
+        const inp = document.getElementById("lbl_" + k);
+        if (inp) inp.value = cfg.labels[k] || "";
+      });
+      sChannel.value = cfg.channel || "";
+      sGamesLink.value = cfg.gamesLink || "";
+      sReviewsLink.value = cfg.reviewsLink || "";
+      sContact.value = cfg.contact || "";
+      sGuide.value = cfg.guide || "";
+      sTerms.value = cfg.terms || "";
+    }
+
+    window.saveFullSettings = async (e) => {
+      e.preventDefault();
+      Object.keys(cfg.labels).forEach(k => {
+        const inp = document.getElementById("lbl_" + k);
+        if (inp && inp.value.trim()) cfg.labels[k] = inp.value.trim();
+      });
+      cfg.channel = sChannel.value.trim();
+      cfg.gamesLink = sGamesLink.value.trim();
+      cfg.reviewsLink = sReviewsLink.value.trim();
+      cfg.contact = sContact.value.trim();
+      cfg.guide = sGuide.value.trim();
+      cfg.terms = sTerms.value.trim();
+      await setDoc(doc(db, "settings", "config"), cfg);
+      applyLabelsToGrid();
+      alert("All settings saved!");
+    };
+
+    async function loadInvites() {
+      const s = await getDocs(query(collection(db, "users"), where("by", "==", me.code)));
+      invitesCache = s.docs.map(d => d.data());
+      inviteCount.innerText = invitesCache.length;
+      invitesList.innerHTML = invitesCache.length
+        ? invitesCache.map(u => `<div class="p-2 border rounded-lg flex justify-between"><span><b>${u.name}</b> (${u.phone})</span><b>${u.plan || "None"}</b></div>`).join("")
+        : "<p class='text-gray-400'>Abhi tak koi invite show nahi hua.</p>";
+    }
 
     async function loadMyDeps() {
       const s = await getDocs(query(collection(db, "deposits"), where("phone", "==", me.phone)));
@@ -199,15 +339,15 @@
       catalogCache = s.docs.map(d => d.data());
     }
 
-    function toSmallBase64(file) {
+    function compressImg(file, maxW = 480, q = 0.55) {
       return new Promise(res => {
         const r = new FileReader(); r.readAsDataURL(file);
         r.onload = () => {
           const img = new Image(); img.src = r.result;
           img.onload = () => {
-            const c = document.createElement("canvas"); c.width = 450; c.height = img.height * (450 / img.width);
+            const c = document.createElement("canvas"); c.width = maxW; c.height = img.height * (maxW / img.width);
             c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-            res(c.toDataURL("image/jpeg", 0.55));
+            res(c.toDataURL("image/jpeg", q));
           };
         };
       });
@@ -215,24 +355,35 @@
 
     window.sendDep = async (e) => {
       e.preventDefault();
-      const img = await toSmallBase64(dImg.files[0]);
+      const img = await compressImg(dImg.files[0], 450, 0.55);
       await addDoc(collection(db, "deposits"), { phone: me.phone, name: me.name, plan: dPlan.value, amt: +dAmt.value, sender: dSender.value.trim(), tid: dTid.value.trim(), img, status: "Pending" });
       alert("Payment proof submitted!"); e.target.reset(); await loadMyDeps(); openTile("upgrade");
     };
 
+    function linkOrTextBox(val, btnText) {
+      if (!val) return "<p class='text-gray-400'>Not set yet.</p>";
+      const isUrl = /^https?:\/\//i.test(val);
+      return isUrl
+        ? `<p class="break-all"><a href="${val}" target="_blank" class="text-blue-600 underline font-bold">${val}</a></p>
+           <div class="flex gap-2">
+             <a href="${val}" target="_blank" class="bg-indigo-600 text-white px-4 py-2 rounded-lg font-bold">${btnText}</a>
+             <button onclick="navigator.clipboard.writeText('${val}');alert('Link copied!')" class="bg-gray-200 px-3 py-2 rounded-lg font-bold">Copy</button>
+           </div>`
+        : `<p class="text-gray-700">${val}</p>`;
+    }
+
     window.openTile = (key) => {
       tileDetailBox.classList.remove("hide");
+      const title = cfg.labels[key] || key.toUpperCase();
+      tileTitle.innerText = title;
+
       if (key === "wallet") {
-        tileTitle.innerText = "👛 Wallet";
-        tileBody.innerHTML = `<p>Active Plan: <b>${me.plan}</b></p><p class="text-base font-bold text-emerald-700">Balance: Rs. ${me.bal || 0}</p>`;
+        tileBody.innerHTML = `<p>Plan: <b>${me.plan}</b></p><p class="text-base font-bold text-emerald-700">Balance: Rs. ${me.bal || 0}</p>`;
       } else if (key === "withdraw") {
-        tileTitle.innerText = "💳 Withdraw";
-        tileBody.innerHTML = `<p>Current Balance: <b>Rs. ${me.bal || 0}</b></p><p class="text-gray-600">Withdrawals are processed via JazzCash (03709209740 — Shagufta Parveen) after admin approval.</p>`;
+        tileBody.innerHTML = `<p>Balance: <b>Rs. ${me.bal || 0}</b></p><p class="text-gray-600">Withdrawals are reviewed and approved by Admin.</p>`;
       } else if (key === "team") {
-        tileTitle.innerText = "👥 Team & Referral";
-        tileBody.innerHTML = `<p>Your Referral Code: <b>${me.code}</b></p><p>Invited By: <b>${me.by || "Direct"}</b></p>`;
+        tileBody.innerHTML = `<p>Referral Code: <b>${me.code}</b></p><p>Total Invites: <b>${invitesCache.length}</b></p>`;
       } else if (key === "upgrade") {
-        tileTitle.innerText = "⬆️ Upgrade Plan & Payment";
         const depHtml = myDepsCache.length ? myDepsCache.map(x => `<div class="p-2 border rounded flex justify-between"><span>${x.plan} (Rs.${x.amt}) - ${x.tid}</span><b>${x.status}</b></div>`).join("") : "<p class='text-gray-400'>No deposits yet.</p>";
         tileBody.innerHTML = `
           <div class="grid grid-cols-3 gap-2">
@@ -254,58 +405,44 @@
           <div class="space-y-1">${depHtml}</div>
         `;
       } else if (key === "work") {
-        tileTitle.innerText = "📋 Working Details, Training & Reselling";
-        tileBody.innerHTML = catalogCache.length ? catalogCache.map(x => `<div class="p-2.5 border rounded-xl"><b>${x.title}</b> — Rs. ${x.price}<p class="text-gray-600">${x.desc}</p></div>`).join("") : "<p class='text-gray-400'>No work items added yet.</p>";
-      } else if (key === "rewards") {
-        tileTitle.innerText = "🎁 Rewards";
-        tileBody.innerHTML = `<p>Earn referral bonuses when your invited members get their plans approved.</p>`;
-      } else if (key === "leaderboard") {
-        tileTitle.innerText = "🏆 Leaderboard";
-        tileBody.innerHTML = `<p>Top performers and active resellers will appear here.</p>`;
-      } else if (key === "complaint") {
-        tileTitle.innerText = "✉️ Complaint Box";
-        tileBody.innerHTML = `<p>For deposit, plan, or account complaints, share your TID and phone number with support.</p>`;
-      } else if (key === "contact") {
-        tileTitle.innerText = "🎧 Contact Us";
-        tileBody.innerHTML = `<p>Support Account: <b>Shagufta Parveen</b> (03709209740)</p>`;
+        tileBody.innerHTML = catalogCache.length
+          ? catalogCache.map(x => `<div class="p-3 border rounded-xl space-y-1.5">
+              ${x.img ? `<img src="${x.img}" class="w-full h-36 object-cover rounded-lg" />` : ""}
+              <div class="font-bold text-sm">${x.title} ${x.price ? `— Rs. ${x.price}` : "(Task)"}</div>
+              <p class="text-gray-600">${x.desc}</p>
+            </div>`).join("")
+          : "<p class='text-gray-400'>No tasks or products added yet.</p>";
       } else if (key === "channel") {
-        tileTitle.innerText = "✈️ Official Channel";
-        tileBody.innerHTML = `<p>Official announcements and training updates are shared here.</p>`;
-      } else if (key === "fbr") {
-        tileTitle.innerText = "🏛️ FBR";
-        tileBody.innerHTML = `<p>Tax & business compliance information section.</p>`;
-      } else if (key === "guide") {
-        tileTitle.innerText = "📘 Guide";
-        tileBody.innerHTML = `<p>1. Choose a plan & pay via JazzCash. 2. Submit TID & screenshot. 3. Start training & reselling after approval.</p>`;
-      } else if (key === "refund") {
-        tileTitle.innerText = "💸 Refund";
-        tileBody.innerHTML = `<p>Verified & approved plan activations follow platform policy; contact support for disputes.</p>`;
-      } else if (key === "terms") {
-        tileTitle.innerText = "📄 Terms";
-        tileBody.innerHTML = `<p>Use valid payment proofs and follow community rules across Uraan Network.</p>`;
-      } else if (key === "about") {
-        tileTitle.innerText = "ℹ️ About Us";
-        tileBody.innerHTML = `<p>Uraan Network provides skill training, product reselling, and earning opportunities.</p>`;
+        tileBody.innerHTML = linkOrTextBox(cfg.channel, "Open Channel");
       } else if (key === "games") {
-        tileTitle.innerText = "🎮 Games Corner";
-        tileBody.innerHTML = `<p>Games and interactive activities corner.</p>`;
+        tileBody.innerHTML = linkOrTextBox(cfg.gamesLink, "Open Games");
+      } else if (key === "reviews") {
+        tileBody.innerHTML = linkOrTextBox(cfg.reviewsLink, "Open Reviews");
+      } else if (key === "contact" || key === "complaint") {
+        tileBody.innerHTML = `<p>${cfg.contact}</p>`;
+      } else if (key === "guide" || key === "rewards") {
+        tileBody.innerHTML = `<p>${cfg.guide}</p>`;
       } else {
-        tileTitle.innerText = "⏳ Coming Soon";
-        tileBody.innerHTML = `<p>More features and updates are coming soon!</p>`;
+        tileBody.innerHTML = `<p>${cfg.terms}</p>`;
       }
+      tileDetailBox.scrollIntoView({ behavior: "smooth" });
     };
 
-    window.openAdmin = () => {
-      if (prompt("Admin PIN:") === ADMIN_PIN) { authBox.classList.add("hide"); userBox.classList.add("hide"); adminBox.classList.remove("hide"); loadAdmDeps(); }
+    window.openAdmin = async () => {
+      if (prompt("Admin PIN:") === ADMIN_PIN) {
+        authBox.classList.add("hide"); userBox.classList.add("hide"); adminBox.classList.remove("hide");
+        await loadSettings();
+        loadAdmDeps();
+      }
     };
     window.exitAdmin = () => { adminBox.classList.add("hide"); (me ? userBox : authBox).classList.remove("hide"); };
 
     async function loadAdmDeps() {
       const s = await getDocs(collection(db, "deposits"));
-      admDeps.innerHTML = s.empty ? "<p class='text-xs'>No deposits.</p>" : "";
+      admDeps.innerHTML = s.empty ? "<p class='text-xs text-gray-400'>No deposits.</p>" : "";
       s.forEach(docSnap => {
         const x = docSnap.data(), id = docSnap.id;
-        admDeps.innerHTML += `<div class="bg-white p-3 rounded-xl border text-xs space-y-1">
+        admDeps.innerHTML += `<div class="bg-slate-50 p-3 rounded-xl border text-xs space-y-1">
           <b>${x.name} (${x.phone})</b> — ${x.plan} (Rs.${x.amt}) | TID: <b>${x.tid}</b> | Status: <b>${x.status}</b>
           <div>Sender: ${x.sender}</div>
           ${x.img ? `<img src="${x.img}" class="w-28 rounded border mt-1" />` : ""}
@@ -336,8 +473,11 @@
 
     window.addProd = async (e) => {
       e.preventDefault();
-      await addDoc(collection(db, "products"), { title: pTitle.value.trim(), price: +pPrice.value, desc: pDesc.value.trim() });
-      alert("Saved!"); e.target.reset(); loadCatalog();
+      pBtn.disabled = true;
+      let img = pImgUrl.value.trim();
+      if (pImgFile.files[0]) img = await compressImg(pImgFile.files[0], 500, 0.6);
+      await addDoc(collection(db, "products"), { title: pTitle.value.trim(), price: +pPrice.value, img, desc: pDesc.value.trim() });
+      alert("Saved!"); e.target.reset(); pBtn.disabled = false; loadCatalog();
     };
 
     if (localStorage.getItem("urn_p")) loadUser(localStorage.getItem("urn_p"));
