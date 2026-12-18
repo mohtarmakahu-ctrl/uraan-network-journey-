@@ -203,7 +203,40 @@ window.updDep = async (id,phone,plan,status) => { await updateDoc(doc(db,"deposi
 window.updWd = async (id,phone,amt,status) => { if(status==="Approved"){ const uRef=doc(db,"users",phone),uSnap=await getDoc(uRef); if(!uSnap.exists()||(uSnap.data().bal||0)<amt) return alert("Low balance!"); await updateDoc(uRef,{bal:(uSnap.data().bal||0)-amt}); } await updateDoc(doc(db,"withdraws",id),{status}); alert("Withdraw "+status); await Promise.all([refreshAlerts(),loadAdmUsers()]); };
 window.addUserBonus = async (e) => { e.preventDefault(); const uRef=doc(db,"users",bPhone.value.trim()),uSnap=await getDoc(uRef); if(!uSnap.exists()) return alert("User not found!"); await updateDoc(uRef,{bal:(uSnap.data().bal||0)+Number(bAmt.value)}); alert("Added!"); e.target.reset(); await loadAdmUsers(); };
 window.addProd = async (e) => { e.preventDefault(); await addDoc(collection(db,"products"),{title:pTitle.value.trim(),price:+pPrice.value,img:pImg.value.trim(),desc:pDesc.value.trim()}); alert("Saved!"); e.target.reset(); await loadCatalog(); };
+function renderWalletSummary(meObj, wdList = []) {
+  let approved = 0, pending = 0, rejected = 0;
+  let historyHtml = "";
 
-if(localStorage.getItem("urn_p")) loadUser(localStorage.getItem("urn_p"));
+  wdList.forEach(d => {
+    const amt = Number(d.amount || d.amt || 0);
+    const status = String(d.status || "pending").toLowerCase();
+
+    if (status === "approved") approved += amt;
+    else if (status === "rejected") rejected += amt;
+    else pending += amt;
+
+    const badgeColor = status === "approved" ? "#16a34a" : status === "rejected" ? "#dc2626" : "#d97706";
+    const method = d.method || d.gateway || "EasyPaisa / JazzCash";
+    const dateStr = d.createdAt?.toDate ? d.createdAt.toDate().toLocaleString() : (d.date || "");
+
+    historyHtml += `<div style="display:flex;justify-content:space-between;align-items:center;background:#fff;padding:10px 12px;border-radius:10px;margin-bottom:8px;box-shadow:0 1px 4px rgba(0,0,0,.06);"><div><div style="font-weight:700;">Rs ${amt.toFixed(2)}</div><div style="font-size:12px;color:#6b7280;">${method}</div></div><div style="text-align:right;"><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;color:#fff;background:${badgeColor};">${status}</span><div style="font-size:11px;color:#6b7280;margin-top:3px;">${dateStr}</div></div></div>`;
+  });
+
+  const bal = Number(meObj?.balance || 0);
+  const totalEarn = bal + approved + pending;
+
+  const setT = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+  setT("balCurrent", `Rs ${bal}`);
+  setT("balTotalEarn", `Rs ${totalEarn}`);
+  setT("wdApproved", `Rs ${approved}`);
+  setT("wdPending", `Rs ${pending}`);
+  setT("wdRejected", `Rs ${rejected}`);
+
+  const listEl = document.getElementById("wdHistoryList");
+  if (listEl) listEl.innerHTML = historyHtml || `<div style="text-align:center;color:#6b7280;font-size:13px;padding:10px;">ابھی کوئی وِڈڈرا ریکارڈ نہیں۔</div>`;
+}
+
+if(localStorage.getItem("urn_p")) loadUser(localStorage.getItem("urn_p"));setTimeout(() => { if (typeof renderWalletSummary === "function" && typeof me !== "undefined") renderWalletSummary(me, typeof wdsCache !== "undefined" ? wdsCache : []); }, 1200);
+  
 </script></body></html>
 
