@@ -1,48 +1,193 @@
-<script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getFirestore,collection,doc,setDoc,getDoc,getDocs,addDoc,updateDoc,query,where,increment}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>Uraan Network</title><script src="https://cdn.tailwindcss.com"></script><style>.hide{display:none!important}</style></head>
+<body class="bg-slate-100 text-gray-800 pb-20">
+<header class="bg-indigo-700 text-white p-3.5 flex justify-between items-center sticky top-0 z-30">
+  <div><h1 class="font-bold text-base">Uraan Network</h1><p class="text-[10px] text-indigo-100">Learn • Resell • Earn</p></div>
+  <div class="flex gap-2">
+    <button onclick="openAdmin()" class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">Admin</button>
+    <button id="logoutBtn" onclick="logout()" class="hide bg-red-500 px-3 py-1 rounded-full text-xs font-bold">Logout</button>
+  </div>
+</header>
+<main class="max-w-2xl mx-auto p-3 space-y-3">
+  <section id="authBox" class="bg-white p-4 rounded-2xl shadow space-y-3">
+    <div class="flex gap-2 border-b pb-2 text-sm font-bold"><button onclick="toggleAuth(true)" class="w-1/2 text-indigo-700">Login</button><button onclick="toggleAuth(false)" class="w-1/2 text-gray-500">Register</button></div>
+    <form id="loginF" onsubmit="doLogin(event)" class="space-y-2.5"><input id="lEmail" type="email" required placeholder="Gmail (example@gmail.com)" class="w-full p-2.5 border rounded-xl"/><input id="lPass" type="password" required placeholder="Password" class="w-full p-2.5 border rounded-xl"/><button class="w-full bg-indigo-600 text-white font-bold py-2.5 rounded-xl">Login</button></form>
+    <form id="regF" onsubmit="doReg(event)" class="hide space-y-2.5"><input id="rEmail" type="email" required placeholder="Gmail (example@gmail.com)" class="w-full p-2.5 border rounded-xl"/><input id="rName" required placeholder="Username" class="w-full p-2.5 border rounded-xl"/><input id="rPass" type="password" required placeholder="Password" class="w-full p-2.5 border rounded-xl"/><input id="rPhone" type="tel" required placeholder="Mobile (03XXXXXXXXX)" class="w-full p-2.5 border rounded-xl"/><input id="rRef" placeholder="Referral Code (Optional)" class="w-full p-2.5 border rounded-xl"/><button class="w-full bg-teal-600 text-white font-bold py-2.5 rounded-xl">Create Account</button></form>
+  </section>
 
-const db=getFirestore(initializeApp({apiKey:"AIzaSyCEVPyXI6Y965wEd8zZnRDag6bm2SLFkoo",authDomain:"uraan-network.firebaseapp.com",projectId:"uraan-network",storageBucket:"uraan-network.firebasestorage.app",messagingSenderId:"707178526883",appId:"1:707178526883:web:7222c497c48fea61d4aea6"}));
-const ADMIN_PIN="7860",MIN_WD=30,CD_MS=864e5,DEFAULTS={withdraw:{label:"Withdraw",emoji:"W",reward:0,text:"Min Rs.30"},team:{label:"Team",emoji:"T",reward:0,text:""},upgrade:{label:"Upgrade",emoji:"U",reward:0,text:""},wallet:{label:"Wallet",emoji:"WL",reward:0,text:""},rewards:{label:"Rewards",emoji:"R",reward:0,text:""},work:{label:"Work",emoji:"WK",reward:0,text:""},leaderboard:{label:"Board",emoji:"L",reward:0,text:""},complaint:{label:"Complaint",emoji:"C",reward:0,text:""},contact:{label:"Contact",emoji:"CT",reward:0,text:"Muhammad Rizwan - Isi account mein payment karni hai."},channel:{label:"Channel",emoji:"CH",reward:0,text:""},games:{label:"Games",emoji:"G",reward:0,text:"Manual review"},reviews:{label:"Reviews",emoji:"RV",reward:0,text:""},guide:{label:"Guide",emoji:"GD",reward:0,text:""},terms:{label:"Terms",emoji:"TM",reward:0,text:""},about:{label:"About",emoji:"AB",reward:0,text:"Uraan Network"}};
-let me=null,catalogCache=[],depsCache=[],wdsCache=[],invitesCache=[],tiles=structuredClone(DEFAULTS),tInt=null;
-const normE=e=>String(e||"").trim().toLowerCase(),refQ=new URLSearchParams(location.search).get("ref");if(refQ)rRef.value=refQ;
-window.toggleAuth=l=>{loginF.classList.toggle("hide",!l);regF.classList.toggle("hide",l)};
-window.logout=()=>{localStorage.removeItem("urn_email");location.reload()};
-window.copyRef=()=>{navigator.clipboard?.writeText(`${location.origin}${location.pathname}?ref=${me.code}`);alert("Copied!")};
-window.backToDash=()=>{iconPageView.classList.add("hide");dashHomeView.classList.remove("hide")};
-window.doReg=async e=>{e.preventDefault();const email=normE(rEmail.value),ref=doc(db,"users",email);if((await getDoc(ref)).exists())return alert("Exists!");await setDoc(ref,{email,name:rUser.value.trim(),phone:rPhone.value.trim(),pass:rPass.value.trim(),plan:"None",bal:0,code:"URN"+rPhone.value.slice(-4)+Math.floor(10+Math.random()*89),by:rRef.value.trim().toUpperCase()});localStorage.setItem("urn_email",email);loadUser(email)};
-window.doLogin=async e=>{e.preventDefault();const email=normE(lEmail.value),s=await getDoc(doc(db,"users",email));if(!s.exists()||s.data().pass!==lPass.value.trim())return alert("Invalid!");localStorage.setItem("urn_email",email);loadUser(email)};
-const cdK=(t,e)=>`urn_${t}_${normE(e)}`,startCd=(t,e)=>{localStorage.setItem(cdK(t,e),Date.now()+CD_MS);updCd(e)};
-const getCd=e=>{const now=Date.now(),d=+localStorage.getItem(cdK("dep",e)||0),w=+localStorage.getItem(cdK("wd",e)||0);return{dep:d>now,wd:w>now,rem:Math.max(0,Math.max(d,w)-now)}};
-const fmt=ms=>{const s=Math.floor(ms/1e3);return`${String(s/3600|0).padStart(2,"0")}:${String(s%3600/60|0).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`};
-function updCd(e){const b=cooldownTimerBox;if(!b||!e)return;const s=getCd(e);b.classList.toggle("hide",!s.dep&&!s.wd);b.textContent=`24h Cooldown: ${fmt(s.rem)}`}
-function canSend(t,e,c){const s=getCd(e);if((t==="dep"&&s.dep)||(t==="wd"&&s.wd))return alert(`24h cooldown (${fmt(s.rem)})`),!1;if((c||[]).some(x=>String(x.status).toLowerCase()==="pending"))return alert("Pending request exists!"),!1;return!0}
-async function loadUser(email){email=normE(email);const s=await getDoc(doc(db,"users",email));if(!s.exists())return;me=s.data();authBox.classList.add("hide");adminBox.classList.add("hide");logoutBtn.classList.remove("hide");depsCache=(await getDocs(query(collection(db,"deposits"),where("email","==",email)))).docs.map(d=>d.data());const ok=(me.plan&&me.plan!=="None")||depsCache.some(d=>d.status==="Approved");if(!ok){userBox.classList.add("hide");depositGateBox.classList.remove("hide");gName.textContent=me.name||email;gateDepsList.innerHTML=depsCache.map(x=>`<div class="p-2 border rounded flex justify-between"><span>${x.plan} Rs.${x.amt}</span><b>${x.status}</b></div>`).join("");return updCd(email)}depositGateBox.classList.add("hide");userBox.classList.remove("hide");backToDash();uName.textContent=me.name;uEmail.textContent=me.email;uPlan.textContent=me.plan;uBal.textContent=me.bal||0;uRef.textContent=me.code;await Promise.all([loadTiles(),loadInvites(),loadCatalog(),loadMyWds()]);renderWallet(me,wdsCache)}
-function renderWallet(m,list){let a=0,p=0,r=0,h="";(list||[]).forEach(d=>{const amt=+d.amt||0,st=String(d.status||"pending").toLowerCase();st==="approved"?a+=amt:st==="rejected"?r+=amt:p+=amt;const c=st==="approved"?"#16a34a":st==="rejected"?"#dc2626":"#d97706";h+=`<div style="display:flex;justify-content:space-between;background:#fff;padding:10px;border-radius:10px;margin-bottom:8px"><b>Rs ${amt}</b><span style="padding:2px 8px;border-radius:999px;font-size:11px;color:#fff;background:${c}">${st}</span></div>`});const b=+m?.bal||0;balCurrent.textContent=`Rs ${b}`;balTotalEarn.textContent=`Rs ${b+a+p}`;wdApproved.textContent=`Rs ${a}`;wdPending.textContent=`Rs ${p}`;wdRejected.textContent=`Rs ${r}`;wdHistoryList.innerHTML=h||`<div class="text-center text-gray-500 text-xs">No history</div>`;updCd(m?.email);clearInterval(tInt);tInt=setInterval(()=>updCd(m?.email),1e3)}
-function renderTiles(){iconGrid.innerHTML=Object.keys(DEFAULTS).map(k=>{const t=tiles[k]||DEFAULTS[k];return`<button onclick="openIconPage('${k}')" class="bg-white p-3 rounded-2xl border flex flex-col items-center gap-1"><div class="w-10 h-10 rounded-xl bg-indigo-50 font-bold flex items-center justify-center">${t.emoji||"U"}</div><span class="text-xs font-bold">${t.label}</span></button>`}).join("");admIconGrid.innerHTML=Object.keys(DEFAULTS).map(k=>`<button type="button" onclick="cfgKey.value='${k}';fillTileCfg()" class="bg-white p-2 rounded-xl border text-[10px] font-bold">${tiles[k]?.label||k}</button>`).join("")}
-function setupSelect(){cfgKey.innerHTML=Object.keys(DEFAULTS).map(k=>`<option value="${k}">${tiles[k]?.label||k}</option>`).join("");fillTileCfg()}
-window.fillTileCfg=()=>{const t=tiles[cfgKey.value]||DEFAULTS[cfgKey.value];cfgLabel.value=t.label||"";cfgEmoji.value=t.emoji||"";cfgImg.value=t.img||"";cfgReward.value=t.reward||0;cfgText.value=t.text||""}
-async function loadTiles(){const s=await getDoc(doc(db,"settings","tiles"));if(s.exists())Object.keys(DEFAULTS).forEach(k=>tiles[k]={...DEFAULTS[k],...(s.data()[k]||{})});renderTiles();setupSelect()}
-window.saveTileCfg=async e=>{e.preventDefault();const k=cfgKey.value;tiles[k]={...DEFAULTS[k],label:cfgLabel.value.trim(),emoji:cfgEmoji.value.trim()||"U",img:cfgImg.value.trim(),reward:+cfgReward.value||0,text:cfgText.value.trim()};await setDoc(doc(db,"settings","tiles"),tiles);renderTiles();alert("Saved!")}
-async function loadInvites(){invitesCache=(await getDocs(query(collection(db,"users"),where("by","==",me.code)))).docs.map(d=>d.data())}
-async function loadMyWds(){wdsCache=(await getDocs(query(collection(db,"withdraws"),where("email","==",me.email)))).docs.map(d=>d.data())}
-async function loadCatalog(){catalogCache=(await getDocs(collection(db,"products"))).docs.map(d=>d.data())}
-const toB64=f=>new Promise(r=>{const fr=new FileReader();fr.readAsDataURL(f);fr.onload=()=>{const i=new Image();i.src=fr.result;i.onload=()=>{const c=document.createElement("canvas");c.width=420;c.height=i.height*(420/i.width);c.getContext("2d").drawImage(i,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",.5))}}});
-window.sendGateDep=async e=>{e.preventDefault();if(!canSend("dep",me.email,depsCache))return;gateBtn.disabled=1;try{const img=await toB64(gImg.files[0]);await addDoc(collection(db,"deposits"),{email:me.email,phone:me.phone,name:me.name,plan:gPlan.value,amt:+gAmt.value,sender:gSender.value.trim(),tid:gTid.value.trim(),img,status:"Pending"});startCd("dep",me.email);alert("Submitted!");e.target.reset();loadUser(me.email)}finally{gateBtn.disabled=0}}
-window.sendDep=async e=>{e.preventDefault();if(!canSend("dep",me.email,depsCache))return;const img=await toB64(dImg.files[0]);await addDoc(collection(db,"deposits"),{email:me.email,phone:me.phone,name:me.name,plan:dPlan.value,amt:+dAmt.value,sender:dSender.value.trim(),tid:dTid.value.trim(),img,status:"Pending"});startCd("dep",me.email);alert("Submitted!");e.target.reset();openIconPage("upgrade")}
-window.sendWd=async e=>{e.preventDefault();const amt=+wAmt.value;if(amt<MIN_WD||amt>(me.bal||0)||!canSend("wd",me.email,wdsCache))return alert("Check balance/cooldown!");await addDoc(collection(db,"withdraws"),{email:me.email,phone:me.phone,name:me.name,method:wMethod.value,amt,acct:wAcct.value.trim(),status:"Pending"});startCd("wd",me.email);alert("Sent!");e.target.reset();await loadMyWds();renderWallet(me,wdsCache);openIconPage("withdraw")}
-window.submitManualTask=async()=>{if(!taskProof.value.trim()||!me)return;await addDoc(collection(db,"tasks"),{email:me.email,name:me.name,proof:taskProof.value.trim(),reward:0,status:"Pending"});taskProof.value="";taskStatusMsg.textContent="Submitted (0 auto-credit)."}
-window.openIconPage=k=>{dashHomeView.classList.add("hide");iconPageView.classList.remove("hide");const t=tiles[k]||DEFAULTS[k];pageTitle.textContent=t.label;pageBody.innerHTML=k==="wallet"?`<p><b>Muhammad Rizwan</b> - Isi account mein payment karni hai.</p><p>Bal: Rs.${me.bal||0}</p>`:k==="withdraw"?`<form onsubmit="sendWd(event)" class="space-y-2"><select id="wMethod" class="w-full p-2 border rounded"><option>EasyPaisa</option><option>JazzCash</option></select><input id="wAmt" type="number" min="30" required placeholder="Amount" class="w-full p-2 border rounded"/><input id="wAcct" required placeholder="Account" class="w-full p-2 border rounded"/><button class="w-full bg-indigo-600 text-white py-2 rounded font-bold">Withdraw</button></form>`:k==="team"?invitesCache.map(u=>`<div class="p-2 border rounded">${u.name} (${u.email})</div>`).join("")||"No invites":k==="work"?catalogCache.map(x=>`<div class="p-2 border rounded"><b>${x.title}</b> Rs.${x.price}</div>`).join("")||"No items":`<p>${t.text||""}</p>`}
-window.openAdmin=async()=>{if(prompt("PIN:")!==ADMIN_PIN)return;authBox.classList.add("hide");depositGateBox.classList.add("hide");userBox.classList.add("hide");adminBox.classList.remove("hide");await Promise.all([loadTiles(),loadAdmUsers(),refreshAlerts(),loadAdmTasks()])}
-window.exitAdmin=()=>{adminBox.classList.add("hide");me?loadUser(me.email):authBox.classList.remove("hide")}
-async function loadAdmUsers(){const s=await getDocs(collection(db,"users"));admUsers.innerHTML=`<b>Members (${s.size})</b>`+[...s.docs].map(d=>{const u=d.data();return`<div class="p-1.5 border rounded flex justify-between"><span>${u.email}</span><b>Rs.${u.bal||0}</b></div>`}).join("")}
-async function loadAdmDeps(){const s=await getDocs(collection(db,"deposits"));let p=0;admDeps.innerHTML="<b>Deposits</b>"+[...s.docs].map(ds=>{const x=ds.data();if(x.status==="Pending")p++;return`<div class="p-2 border rounded flex justify-between"><span>${x.email} Rs.${x.amt} (${x.status})</span>${x.status==="Pending"?`<button onclick="updDep('${ds.id}','${x.email}','${x.plan}',${x.amt},'Approved')" class="bg-emerald-600 text-white px-2 py-1 rounded">Approve</button>`:""}</div>`}).join("");return p}
-async function loadAdmWds(){const s=await getDocs(collection(db,"withdraws"));let p=0;admWds.innerHTML="<b>Withdraws</b>"+[...s.docs].map(ds=>{const x=ds.data();if(x.status==="Pending")p++;return`<div class="p-2 border rounded flex justify-between"><span>${x.email} Rs.${x.amt} (${x.status})</span>${x.status==="Pending"?`<button onclick="updWd('${ds.id}','${x.email}',${x.amt},'Approved')" class="bg-emerald-600 text-white px-2 py-1 rounded">Approve</button>`:""}</div>`}).join("");return p}
-async function loadAdmTasks(){const s=await getDocs(collection(db,"tasks"));admTasks.innerHTML="<b>Tasks</b>"+[...s.docs].map(ds=>{const x=ds.data();return`<div class="p-2 border rounded">${x.email}: ${x.proof} (${x.status})</div>`}).join("")}
-async function refreshAlerts(){const[d,w]=await Promise.all([loadAdmDeps(),loadAdmWds()]);admAlert.textContent=`Pending Dep:${d} • Wd:${w}`}
-window.updDep=async(id,email,plan,amt,status)=>{const r=doc(db,"deposits",id),s=await getDoc(r);if(!s.exists()||s.data().status!=="Pending")return alert("Done!");await updateDoc(r,{status});if(status==="Approved")await updateDoc(doc(db,"users",email),{plan,bal:increment(Math.round(+amt*.2))});refreshAlerts();loadAdmUsers()}
-window.updWd=async(id,email,amt,status)=>{const r=doc(db,"withdraws",id),s=await getDoc(r);if(!s.exists()||s.data().status!=="Pending")return alert("Done!");if(status==="Approved")await updateDoc(doc(db,"users",email),{bal:increment(-amt)});await updateDoc(r,{status});refreshAlerts();loadAdmUsers()}
-window.addUserBonus=async e=>{e.preventDefault();await updateDoc(doc(db,"users",normE(bEmail.value)),{bal:increment(+bAmt.value)});alert("Added!");e.target.reset()}
-window.addProd=async e=>{e.preventDefault();await addDoc(collection(db,"products"),{title:pTitle.value.trim(),price:+pPrice.value,img:pImg.value.trim(),desc:pDesc.value.trim()});alert("Saved!");e.target.reset()}
-const saved=localStorage.getItem("urn_email");if(saved)loadUser(saved);
+  <section id="depositGateBox" class="hide bg-white p-4 rounded-2xl shadow space-y-2.5 border-t-4 border-amber-500 text-xs">
+    <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 space-y-1">
+      <p class="font-bold text-amber-900 text-sm">Deposit Required</p>
+      <p>Hi <b id="gName">-</b>! Plan select karke payment proof bhejein, approve hone ke baad dashboard khulega.</p>
+      <p>Account: <b>Muhammad Rizwan — <span class="text-red-600">Isi account mein payment karni hai.</span></b></p>
+      <div id="cooldownTimerBox" class="hide text-blue-700 font-bold pt-1"></div>
+    </div>
+    <div class="grid grid-cols-3 gap-2 font-bold">
+      <button type="button" onclick="gPlan.value='Basic';gAmt.value=500" class="p-2 border rounded-xl bg-slate-50">Basic 500</button>
+      <button type="button" onclick="gPlan.value='Standard';gAmt.value=1000" class="p-2 border rounded-xl bg-slate-50">Std 1000</button>
+      <button type="button" onclick="gPlan.value='Pro';gAmt.value=1500" class="p-2 border rounded-xl bg-slate-50">Pro 1500</button>
+    </div>
+    <form onsubmit="sendGateDep(event)" class="space-y-2 text-sm">
+      <div class="grid grid-cols-2 gap-2"><input id="gPlan" readonly value="Basic" class="p-2 bg-gray-100 border rounded-xl font-bold"/><input id="gAmt" readonly value="500" class="p-2 bg-gray-100 border rounded-xl font-bold"/></div>
+      <input id="gSender" required placeholder="Sender Name & Number" class="w-full p-2 border rounded-xl"/><input id="gTid" required placeholder="Transaction ID (TID)" class="w-full p-2 border rounded-xl"/><input id="gImg" type="file" accept="image/*" required class="w-full p-1.5 border rounded-xl text-xs"/><button id="gateBtn" class="w-full bg-emerald-600 text-white font-bold py-2 rounded-xl">Submit Proof</button>
+    </form>
+    <div id="gateDepsList" class="space-y-1"></div>
+  </section>
+
+  <section id="userBox" class="hide space-y-3">
+    <div id="dashHomeView" class="space-y-3">
+      <div class="bg-gradient-to-r from-purple-600 to-indigo-600 p-3.5 rounded-2xl shadow text-white space-y-2 text-xs">
+        <div class="flex justify-between items-center"><span><b id="uName">-</b> (<span id="uEmail">-</span>) • <b id="uPlan">-</b></span><button onclick="walletBanner.classList.toggle('hide')" class="bg-white/20 px-2.5 py-1 rounded-full font-bold">Show Wallet</button></div>
+        <div id="walletBanner" class="hide bg-black/25 p-2 rounded-xl flex justify-between"><span>Balance:</span><b>Rs. <span id="uBal">0</span></b></div>
+        <div class="flex justify-between items-center"><span><b id="uRef">-</b></span><button onclick="copyRef()" class="bg-white text-indigo-900 font-bold px-3.5 py-1 rounded-full">Copy Refer Link</button></div>
+      </div>
+      <div class="bg-purple-600 text-white py-1.5 px-3 rounded-xl font-bold text-xs text-center">DASHBOARD</div>
+      <div id="wallet-summary" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+        <div style="background:#5b5ce6;color:#fff;padding:12px;border-radius:12px;text-align:center;"><div id="balCurrent" style="font-weight:700;">Rs 0</div><div style="font-size:11px;">Current Balance</div></div>
+        <div style="background:#7c3aed;color:#fff;padding:12px;border-radius:12px;text-align:center;"><div id="balTotalEarn" style="font-weight:700;">Rs 0</div><div style="font-size:11px;">Total Earning</div></div>
+        <div style="background:#1f2937;color:#fff;padding:12px;border-radius:12px;text-align:center;"><div id="wdApproved" style="font-weight:700;">Rs 0</div><div style="font-size:11px;">Approved Withdraw</div></div>
+        <div style="background:#f59e0b;color:#fff;padding:12px;border-radius:12px;text-align:center;"><div id="wdPending" style="font-weight:700;">Rs 0</div><div style="font-size:11px;">Pending Withdraw</div></div>
+        <div style="background:#ef4444;color:#fff;padding:12px;border-radius:12px;text-align:center;grid-column:span 2;"><div id="wdRejected" style="font-weight:700;">Rs 0</div><div style="font-size:11px;">Rejected Withdraw</div></div>
+      </div>
+      <div id="wdHistoryList" class="space-y-1.5"></div>
+      <div class="bg-white p-3 rounded-2xl shadow space-y-1.5 text-xs">
+        <div class="font-bold">Manual Task / Game Proof (0 Auto-Credit)</div>
+        <div class="flex gap-2"><input id="taskProof" placeholder="Proof link / note" class="flex-1 p-2 border rounded-xl"/><button onclick="submitManualTask()" class="bg-slate-800 text-white px-3 rounded-xl font-bold">Submit</button></div>
+        <div id="taskStatusMsg" class="text-indigo-700 font-semibold"></div>
+      </div>
+      <div id="iconGrid" class="grid grid-cols-3 gap-2"></div>
+    </div>
+    <div id="iconPageView" class="hide bg-white p-4 rounded-2xl shadow border space-y-2.5">
+      <div class="flex justify-between items-center border-b pb-2"><h3 id="pageTitle" class="font-bold text-sm text-indigo-900">Page</h3><button onclick="backToDash()" class="bg-indigo-600 text-white text-xs px-3 py-1 rounded-lg font-bold">Dashboard</button></div>
+      <div id="pageBody" class="text-xs space-y-2"></div>
+    </div>
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t z-30"><div class="max-w-2xl mx-auto grid grid-cols-4 text-center py-2 text-xs font-bold"><button onclick="backToDash()" class="text-indigo-700">Home</button><button onclick="openIconPage('work')">Tasks</button><button onclick="openIconPage('wallet')">Wallet</button><button onclick="openIconPage('team')">Team</button></div></nav>
+  </section>
+
+  <section id="adminBox" class="hide space-y-3 text-xs">
+    <div class="bg-gray-900 text-white p-3.5 rounded-2xl flex justify-between items-center">
+      <div><h2 class="font-bold text-sm">Admin Dashboard</h2><p id="admAlert" class="text-[11px] text-amber-300">Loading...</p></div>
+      <button onclick="exitAdmin()" class="bg-gray-700 px-3 py-1 rounded">Exit</button>
+    </div>
+    <div id="admIconGrid" class="grid grid-cols-3 gap-1.5"></div>
+    <div id="admUsers" class="bg-white p-3 rounded-2xl shadow space-y-1"></div>
+    <div id="admDeps" class="bg-white p-3 rounded-2xl shadow space-y-2"></div>
+    <div id="admWds" class="bg-white p-3 rounded-2xl shadow space-y-2"></div>
+    <form onsubmit="addUserBonus(event)" class="bg-white p-3.5 rounded-2xl shadow space-y-2">
+      <b class="text-emerald-800 block">Add Bonus / Game or Work Earning</b>
+      <input id="bEmail" type="email" required placeholder="User Gmail" class="w-full p-2 border rounded-xl text-sm"/><input id="bAmt" type="number" required placeholder="Amount (PKR)" class="w-full p-2 border rounded-xl text-sm"/><button class="w-full bg-emerald-600 text-white font-bold py-2 rounded-xl text-sm">Add Earning / Bonus</button>
+    </form>
+    <form onsubmit="addProd(event)" class="bg-white p-3.5 rounded-2xl shadow space-y-2">
+      <b class="text-teal-800 block">Add Product / Task (With Image)</b>
+      <input id="pTitle" required placeholder="Title" class="w-full p-2 border rounded-xl text-sm"/><input id="pPrice" type="number" required placeholder="Price or 0" class="w-full p-2 border rounded-xl text-sm"/><input id="pImg" required placeholder="Image URL (https://...)" class="w-full p-2 border rounded-xl text-sm"/><input id="pDesc" required placeholder="Details, Video Link or Link" class="w-full p-2 border rounded-xl text-sm"/><button class="w-full bg-teal-600 text-white font-bold py-2 rounded-xl text-sm">Save Item</button>
+    </form>
+    <form onsubmit="saveTileCfg(event)" class="bg-white p-3.5 rounded-2xl shadow space-y-2">
+      <b class="text-indigo-900 block">Customize Icon / Image / Video or Review Link / Reward</b>
+      <select id="cfgKey" onchange="fillTileCfg()" class="w-full p-2 border rounded-xl text-sm"></select>
+      <input id="cfgLabel" required placeholder="Icon Title" class="w-full p-2 border rounded-xl text-sm"/><input id="cfgEmoji" placeholder="Emoji" class="w-full p-2 border rounded-xl text-sm"/><input id="cfgImg" placeholder="Icon Image URL" class="w-full p-2 border rounded-xl text-sm"/><input id="cfgReward" type="number" placeholder="Claim Reward PKR" class="w-full p-2 border rounded-xl text-sm"/><input id="cfgText" placeholder="Video / Review Link or Details" class="w-full p-2 border rounded-xl text-sm"/>
+      <button class="w-full bg-indigo-600 text-white font-bold py-2 rounded-xl text-sm">Save Icon</button>
+    </form>
+  </section>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, query, where, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const db = getFirestore(initializeApp({ apiKey:"AIzaSyCEVPyXI6Y965wEd8zZnRDag6bm2SLFkoo", authDomain:"uraan-network.firebaseapp.com", projectId:"uraan-network", storageBucket:"uraan-network.firebasestorage.app", messagingSenderId:"707178526883", appId:"1:707178526883:web:7222c497c48fea61d4aea6" }));
+const ADMIN_PIN = "7860", MIN_WD = 30, CD_MS = 86400000;
+let me = null, catalogCache = [], depsCache = [], wdsCache = [], invitesCache = [], tInt = null;
+const DEFAULTS = {
+  withdraw:{label:"Withdraw",emoji:"W",img:"",reward:0,text:"Min withdraw Rs. 30 via EasyPaisa or JazzCash."},
+  team:{label:"Team",emoji:"T",img:"",reward:0,text:""},
+  upgrade:{label:"Upgrade Plan",emoji:"U",img:"",reward:0,text:""},
+  wallet:{label:"Wallet",emoji:"WL",img:"",reward:0,text:""},
+  rewards:{label:"Rewards",emoji:"R",img:"",reward:0,text:"Bonuses & earnings show in wallet."},
+  work:{label:"Work",emoji:"WK",img:"",reward:0,text:""},
+  leaderboard:{label:"Leaderboard",emoji:"L",img:"",reward:0,text:"Top resellers & team builders."},
+  complaint:{label:"Complaint Box",emoji:"C",img:"",reward:0,text:"Share TID & mobile with support."},
+  contact:{label:"Contact Us",emoji:"CT",img:"",reward:0,text:"Muhammad Rizwan — Isi account mein payment karni hai."},
+  channel:{label:"Official Channels",emoji:"CH",img:"",reward:0,text:""},
+  games:{label:"Games Section",emoji:"G",img:"",reward:0,text:"Manual verification only (0 auto-credit)."},
+  reviews:{label:"Review Work",emoji:"RV",img:"",reward:0,text:"Add review link or video from Admin."},
+  guide:{label:"Guide",emoji:"GD",img:"",reward:0,text:"Select plan, pay Muhammad Rizwan, submit TID & screenshot."},
+  terms:{label:"Terms",emoji:"TM",img:"",reward:0,text:"Follow Uraan Network platform rules."},
+  about:{label:"About Us",emoji:"AB",img:"",reward:0,text:"Uraan Network — Learn, Resell & Earn."}
+};
+let tiles = JSON.parse(JSON.stringify(DEFAULTS));
+const normE = e => String(e||"").trim().toLowerCase();
+const refQ = new URLSearchParams(location.search).get("ref"); if (refQ) rRef.value = refQ;
+
+window.toggleAuth = l => { loginF.classList.toggle("hide",!l); regF.classList.toggle("hide",l); };
+window.logout = () => { localStorage.removeItem("urn_email"); location.reload(); };
+window.copyRef = () => { navigator.clipboard?.writeText(location.origin+location.pathname+"?ref="+me.code); alert("Referral link copied!"); };
+window.backToDash = () => { iconPageView.classList.add("hide"); dashHomeView.classList.remove("hide"); scrollTo({top:0,behavior:"smooth"}); };
+
+window.doReg = async e => { e.preventDefault(); const email=normE(rEmail.value), ref=doc(db,"users",email); if((await getDoc(ref)).exists()) return alert("Already registered!"); await setDoc(ref,{email,name:rName.value.trim(),phone:rPhone.value.trim(),pass:rPass.value.trim(),plan:"None",bal:0,code:"URN"+rPhone.value.slice(-4)+Math.floor(10+Math.random()*89),by:rRef.value.trim().toUpperCase()}); localStorage.setItem("urn_email",email); loadUser(email); };
+window.doLogin = async e => { e.preventDefault(); const email=normE(lEmail.value), s=await getDoc(doc(db,"users",email)); if(!s.exists()||s.data().pass!==lPass.value.trim()) return alert("Invalid login!"); localStorage.setItem("urn_email",email); loadUser(email); };
+
+const cdK = (t,e) => `urn_cd_${t}_${normE(e)}`;
+const startCd = (t,e) => { localStorage.setItem(cdK(t,e),String(Date.now()+CD_MS)); updCd(e); };
+const getCd = e => { const now=Date.now(), d=+localStorage.getItem(cdK("dep",e)||0), w=+localStorage.getItem(cdK("wd",e)||0); return {dep:d>now,wd:w>now,rem:Math.max(0,Math.max(d,w)-now)}; };
+const fmtHMS = ms => { const s=Math.floor(ms/1e3); return `${String(s/3600|0).padStart(2,"0")}:${String(s%3600/60|0).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; };
+function updCd(e){ const b=document.getElementById("cooldownTimerBox"); if(!b||!e)return; const s=getCd(e); b.classList.toggle("hide",!s.dep&&!s.wd); b.textContent=`24h Cooldown Active: ${fmtHMS(s.rem)}`; }
+function canSend(t,e,c){ const s=getCd(e); if((t==="dep"&&s.dep)||(t==="wd"&&s.wd)) return alert(`24h cooldown (${fmtHMS(s.rem)})`),!1; if((c||[]).some(x=>String(x.status).toLowerCase()==="pending")) return alert("Pending request already exists!"),!1; return!0; }
+
+async function loadUser(email) {
+  email=normE(email); const s=await getDoc(doc(db,"users",email)); if(!s.exists()) return; me=s.data();
+  authBox.classList.add("hide"); adminBox.classList.add("hide"); logoutBtn.classList.remove("hide");
+  await loadMyDeps();
+  const ok=(me.plan&&me.plan!=="None")||depsCache.some(d=>d.status==="Approved");
+  if(!ok){ userBox.classList.add("hide"); depositGateBox.classList.remove("hide"); gName.innerText=me.name||email; gateDepsList.innerHTML=depsCache.map(x=>`<div class="p-2 border rounded flex justify-between"><span>${x.plan} (Rs.${x.amt}) • ${x.tid}</span><b>${x.status}</b></div>`).join(""); updCd(email); return; }
+  depositGateBox.classList.add("hide"); userBox.classList.remove("hide"); backToDash();
+  uName.innerText=me.name; uEmail.innerText=me.email; uPlan.innerText=me.plan||"Approved"; uBal.innerText=me.bal||0; uRef.innerText=me.code;
+  await Promise.all([loadTiles(),loadInvites(),loadCatalog(),loadMyWds()]);
+  renderWallet(me,wdsCache);
+}
+
+function renderWallet(m,list){ let a=0,p=0,r=0,h=""; (list||[]).forEach(d=>{ const amt=+d.amt||0, st=String(d.status||"pending").toLowerCase(); st==="approved"?a+=amt:st==="rejected"?r+=amt:p+=amt; const c=st==="approved"?"#16a34a":st==="rejected"?"#dc2626":"#d97706"; h+=`<div class="p-2 border rounded bg-white flex justify-between"><span>${d.method||""} Rs.${amt}</span><span style="padding:2px 8px;border-radius:999px;color:#fff;background:${c}">${st}</span></div>`; }); const b=+m?.bal||0; balCurrent.textContent=`Rs ${b}`; balTotalEarn.textContent=`Rs ${b+a+p}`; wdApproved.textContent=`Rs ${a}`; wdPending.textContent=`Rs ${p}`; wdRejected.textContent=`Rs ${r}`; wdHistoryList.innerHTML=h||`<div class="text-center text-gray-400">No history yet.</div>`; updCd(m?.email); clearInterval(tInt); tInt=setInterval(()=>updCd(m?.email),1e3); }
+
+function renderTiles(){ iconGrid.innerHTML=Object.keys(DEFAULTS).map(k=>{const t=tiles[k]||DEFAULTS[k]; const v=t.img?`<img src="${t.img}" class="w-11 h-11 object-cover rounded-2xl border"/>`:`<div class="w-11 h-11 rounded-2xl bg-indigo-50 font-bold flex items-center justify-center">${t.emoji||"U"}</div>`; return `<button onclick="openIconPage('${k}')" class="bg-white p-3 rounded-2xl border shadow-sm flex flex-col items-center gap-1.5">${v}<span class="text-xs font-bold text-center">${t.label}</span></button>`; }).join(""); admIconGrid.innerHTML=Object.keys(DEFAULTS).map(k=>{const t=tiles[k]||DEFAULTS[k]; return `<button type="button" onclick="adminJump('${k}')" class="bg-white p-2 rounded-xl border flex flex-col items-center gap-0.5"><span class="font-bold">${t.emoji||"U"}</span><span class="text-[10px] font-bold text-center">${t.label}</span></button>`; }).join(""); }
+window.adminJump = k => { cfgKey.value=k; fillTileCfg(); (k==="withdraw"?admWds:k==="upgrade"?admDeps:k==="team"?admUsers:cfgKey).scrollIntoView({behavior:"smooth"}); };
+function setupSelect(){ cfgKey.innerHTML=Object.keys(DEFAULTS).map(k=>`<option value="${k}">${tiles[k]?.label||DEFAULTS[k].label}</option>`).join(""); fillTileCfg(); }
+window.fillTileCfg = () => { const t=tiles[cfgKey.value]||DEFAULTS[cfgKey.value]; cfgLabel.value=t.label||""; cfgEmoji.value=t.emoji||""; cfgImg.value=t.img||""; cfgReward.value=t.reward||0; cfgText.value=t.text||""; };
+async function loadTiles(){ const s=await getDoc(doc(db,"settings","tiles")); if(s.exists()) Object.keys(DEFAULTS).forEach(k=>tiles[k]={...DEFAULTS[k],...(s.data()[k]||{})}); renderTiles(); setupSelect(); }
+window.saveTileCfg = async e => { e.preventDefault(); const k=cfgKey.value; tiles[k]={...DEFAULTS[k],...tiles[k],label:cfgLabel.value.trim(),emoji:cfgEmoji.value.trim()||"U",img:cfgImg.value.trim(),reward:Number(cfgReward.value)||0,text:cfgText.value.trim()}; await setDoc(doc(db,"settings","tiles"),tiles); renderTiles(); setupSelect(); cfgKey.value=k; fillTileCfg(); alert("Saved!"); };
+
+async function loadInvites(){ const s=await getDocs(query(collection(db,"users"),where("by","==",me.code))); invitesCache=s.docs.map(d=>d.data()); }
+async function loadMyDeps(){ const s=await getDocs(query(collection(db,"deposits"),where("email","==",me.email))); depsCache=s.docs.map(d=>d.data()); }
+async function loadMyWds(){ const s=await getDocs(query(collection(db,"withdraws"),where("email","==",me.email))); wdsCache=s.docs.map(d=>d.data()); }
+async function loadCatalog(){ const s=await getDocs(collection(db,"products")); catalogCache=s.docs.map(d=>d.data()); }
+
+function toSmallB64(file){ return new Promise(res=>{ const r=new FileReader(); r.readAsDataURL(file); r.onload=()=>{ const img=new Image(); img.src=r.result; img.onload=()=>{ const c=document.createElement("canvas"); c.width=420; c.height=img.height*(420/img.width); c.getContext("2d").drawImage(img,0,0,c.width,c.height); res(c.toDataURL("image/jpeg",0.5)); }; }; }); }
+window.sendGateDep = async e => { e.preventDefault(); if(!canSend("dep",me.email,depsCache))return; gateBtn.disabled=true; try{ const img=await toSmallB64(gImg.files[0]); await addDoc(collection(db,"deposits"),{email:me.email,phone:me.phone,name:me.name,plan:gPlan.value,amt:+gAmt.value,sender:gSender.value.trim(),tid:gTid.value.trim(),img,status:"Pending"}); startCd("dep",me.email); alert("Submitted!"); e.target.reset(); await loadUser(me.email); }finally{ gateBtn.disabled=false; } };
+window.sendDep = async e => { e.preventDefault(); if(!canSend("dep",me.email,depsCache))return; const img=await toSmallB64(dImg.files[0]); await addDoc(collection(db,"deposits"),{email:me.email,phone:me.phone,name:me.name,plan:dPlan.value,amt:+dAmt.value,sender:dSender.value.trim(),tid:dTid.value.trim(),img,status:"Pending"}); startCd("dep",me.email); alert("Submitted!"); e.target.reset(); await loadMyDeps(); openIconPage("upgrade"); };
+window.sendWd = async e => { e.preventDefault(); const amt=Number(wAmt.value); if(amt<MIN_WD)return alert("Min withdraw Rs. "+MIN_WD); if(amt>(me.bal||0))return alert("Low balance!"); if(!canSend("wd",me.email,wdsCache))return; await addDoc(collection(db,"withdraws"),{email:me.email,phone:me.phone,name:me.name,method:wMethod.value,amt,acct:wAcct.value.trim(),status:"Pending"}); startCd("wd",me.email); alert("Sent!"); e.target.reset(); await loadMyWds(); renderWallet(me,wdsCache); openIconPage("withdraw"); };
+window.submitManualTask = async () => { if(!taskProof.value.trim()||!me)return; await addDoc(collection(db,"tasks"),{email:me.email,name:me.name,proof:taskProof.value.trim(),reward:0,status:"Pending"}); taskProof.value=""; taskStatusMsg.textContent="Submitted for manual verification (0 auto-credit)."; };
+
+function renderMediaOrText(val){ if(!val)return"<p class='text-gray-400'>No details yet.</p>"; const yt=val.match(/(?:youtu\.be\/|v=)([A-Za-z0-9_-]{6,})/); const vid=yt?`<iframe class="w-full h-44 rounded-xl" src="https://www.youtube.com/embed/${yt[1]}" allowfullscreen></iframe>`:""; const isL=/^https?:\/\//i.test(val); return `${vid}${isL?`<a href="${val}" target="_blank" class="inline-block bg-indigo-600 text-white px-3.5 py-1.5 rounded-lg font-bold">Open Link</a>`:`<p>${val}</p>`}`; }
+
+window.openIconPage = k => {
+  dashHomeView.classList.add("hide"); iconPageView.classList.remove("hide"); scrollTo({top:0,behavior:"smooth"});
+  const t=tiles[k]||DEFAULTS[k]; pageTitle.innerText=`${t.emoji||"U"} ${t.label}`;
+  if(k==="wallet") pageBody.innerHTML=`<p><b>Muhammad Rizwan</b> — Isi account mein payment karni hai.</p><p>Plan: <b>${me.plan}</b> • Balance: <b>Rs. ${me.bal||0}</b></p>`;
+  else if(k==="withdraw"){ const wList=wdsCache.map(x=>`<div class="p-2 border rounded flex justify-between"><span>${x.method||""} Rs.${x.amt} — ${x.acct}</span><b>${x.status}</b></div>`).join(""); pageBody.innerHTML=`<p>Balance: <b>Rs. ${me.bal||0}</b> • Min: <b>Rs. ${MIN_WD}</b></p><form onsubmit="sendWd(event)" class="space-y-2"><select id="wMethod" class="w-full p-2 border rounded font-bold"><option>EasyPaisa</option><option>JazzCash</option></select><input id="wAmt" type="number" min="30" required placeholder="Amount (Min Rs. 30)" class="w-full p-2 border rounded"/><input id="wAcct" required placeholder="Name & Mobile Number" class="w-full p-2 border rounded"/><button class="w-full bg-indigo-600 text-white font-bold py-2 rounded-xl">Request Withdraw</button></form><div class="space-y-1">${wList}</div>`; }
+  else if(k==="team"){ const rows=invitesCache.length?invitesCache.map(u=>`<div class="p-2 border rounded flex justify-between"><span><b>${u.name}</b> (${u.email})</span><b>${u.plan||"None"}</b></div>`).join(""):`<p class='text-gray-400'>No team invites yet.</p>`; pageBody.innerHTML=`<p>Ref Code: <b>${me.code}</b> • Invites: <b>${invitesCache.length}</b></p><div class="space-y-1">${rows}</div>`; }
+  else if(k==="upgrade"){ const list=depsCache.map(x=>`<div class="p-2 border rounded flex justify-between"><span>${x.plan} (Rs.${x.amt}) - ${x.tid}</span><b>${x.status}</b></div>`).join(""); pageBody.innerHTML=`<div class="grid grid-cols-3 gap-2 font-bold"><button onclick="dPlan.value='Basic';dAmt.value=500" class="p-2 border rounded">Basic 500</button><button onclick="dPlan.value='Standard';dAmt.value=1000" class="p-2 border rounded">Std 1000</button><button onclick="dPlan.value='Pro';dAmt.value=1500" class="p-2 border rounded">Pro 1500</button></div><p class="p-2 bg-amber-50 rounded"><b>Muhammad Rizwan</b> — Isi account mein payment karni hai.</p><form onsubmit="sendDep(event)" class="space-y-2"><div class="grid grid-cols-2 gap-2"><input id="dPlan" readonly value="Basic" class="p-2 bg-gray-100 border rounded font-bold"/><input id="dAmt" readonly value="500" class="p-2 bg-gray-100 border rounded font-bold"/></div><input id="dSender" required placeholder="Sender Name & Number" class="w-full p-2 border rounded"/><input id="dTid" required placeholder="TID" class="w-full p-2 border rounded"/><input id="dImg" type="file" accept="image/*" required class="w-full p-2 border rounded"/><button class="w-full bg-emerald-600 text-white font-bold py-2 rounded-xl">Submit Proof</button></form><div class="space-y-1">${list}</div>`; }
+  else if(k==="work") pageBody.innerHTML=catalogCache.length?catalogCache.map(x=>`<div class="p-2.5 border rounded-xl space-y-1">${x.img?`<img src="${x.img}" class="w-full h-32 object-cover rounded"/>`:""}<b>${x.title}</b> ${x.price?`— Rs. ${x.price}`:""}${renderMediaOrText(x.desc)}</div>`).join(""):"<p class='text-gray-400'>No items yet.</p>";
+  else pageBody.innerHTML=renderMediaOrText(t.text);
+};
+
+window.openAdmin = async () => { if(prompt("Admin PIN:")===ADMIN_PIN){ authBox.classList.add("hide"); depositGateBox.classList.add("hide"); userBox.classList.add("hide"); adminBox.classList.remove("hide"); await Promise.all([loadTiles(),loadAdmUsers(),refreshAlerts()]); } };
+window.exitAdmin = () => { adminBox.classList.add("hide"); if(me) loadUser(me.email); else authBox.classList.remove("hide"); };
+
+async function loadAdmUsers(){ const s=await getDocs(collection(db,"users")); admUsers.innerHTML=`<b class='block mb-1'>Members (${s.size}):</b>`; s.forEach(d=>{const u=d.data(); admUsers.innerHTML+=`<div class="p-1.5 border rounded mb-1"><div class="flex justify-between"><b>${u.name}</b><b>${u.plan||"None"} • Rs.${u.bal||0}</b></div><div class="text-gray-600">${u.email} • Mob:${u.phone||"-"} • Code:${u.code||"-"}</div></div>`;}); }
+async function loadAdmDeps(){ const s=await getDocs(collection(db,"deposits")); let p=0; admDeps.innerHTML="<b class='block mb-1'>Deposits:</b>"; s.forEach(ds=>{const x=ds.data(),id=ds.id; if(x.status==="Pending")p++; admDeps.innerHTML+=`<div class="p-2 border rounded space-y-1"><b>${x.name} (${x.email})</b> — ${x.plan} (Rs.${x.amt}) | TID:<b>${x.tid}</b> | <b>${x.status}</b>${x.img?`<img src="${x.img}" class="w-20 rounded border"/>`:""}${x.status==="Pending"?`<div class="flex gap-2"><button onclick="updDep('${id}','${x.email}','${x.plan}',${x.amt},'Approved')" class="bg-emerald-600 text-white px-2.5 py-1 rounded font-bold">Approve</button><button onclick="updDep('${id}','${x.email}','${x.plan}',${x.amt},'Rejected')" class="bg-red-500 text-white px-2.5 py-1 rounded font-bold">Reject</button></div>`:""}</div>`;}); return p; }
+async function loadAdmWds(){ const s=await getDocs(collection(db,"withdraws")); let p=0; admWds.innerHTML="<b class='block mb-1'>Withdraws (Min Rs.30):</b>"; s.forEach(ds=>{const x=ds.data(),id=ds.id; if(x.status==="Pending")p++; admWds.innerHTML+=`<div class="p-2 border rounded space-y-1"><b>${x.name} (${x.email})</b> — ${x.method||""} Rs.<b>${x.amt}</b> | ${x.acct} | <b>${x.status}</b>${x.status==="Pending"?`<div class="flex gap-2"><button onclick="updWd('${id}','${x.email}',${x.amt},'Approved')" class="bg-emerald-600 text-white px-2.5 py-1 rounded font-bold">Approve</button><button onclick="updWd('${id}','${x.email}',${x.amt},'Rejected')" class="bg-red-500 text-white px-2.5 py-1 rounded font-bold">Reject</button></div>`:""}</div>`;}); return p; }
+async function refreshAlerts(){ const [pD,pW]=await Promise.all([loadAdmDeps(),loadAdmWds()]); admAlert.innerText=`Pending Deposits: ${pD} • Pending Withdraws: ${pW}`; }
+
+window.updDep = async (id,email,plan,amt,status) => { const ref=doc(db,"deposits",id), snap=await getDoc(ref); if(!snap.exists()||snap.data().status!=="Pending")return alert("Already processed!"); await updateDoc(ref,{status}); if(status==="Approved"){ const bonus=Math.round(Number(amt||0)*0.2); await updateDoc(doc(db,"users",email),{plan,bal:increment(bonus)}); } alert("Updated: "+status); await Promise.all([refreshAlerts(),loadAdmUsers()]); };
+window.updWd = async (id,email,amt,status) => { const ref=doc(db,"withdraws",id), snap=await getDoc(ref); if(!snap.exists()||snap.data().status!=="Pending")return alert("Already processed!"); if(status==="Approved"){ const uRef=doc(db,"users",email), uSnap=await getDoc(uRef); if(!uSnap.exists()||(uSnap.data().bal||0)<amt)return alert("Low balance!"); await updateDoc(uRef,{bal:increment(-Number(amt))}); } await updateDoc(ref,{status}); alert("Withdraw "+status); await Promise.all([refreshAlerts(),loadAdmUsers()]); };
+window.addUserBonus = async e => { e.preventDefault(); const email=normE(bEmail.value), uRef=doc(db,"users",email), uSnap=await getDoc(uRef); if(!uSnap.exists())return alert("User not found!"); await updateDoc(uRef,{bal:increment(Number(bAmt.value))}); alert("Added!"); e.target.reset(); await loadAdmUsers(); };
+window.addProd = async e => { e.preventDefault(); await addDoc(collection(db,"products"),{title:pTitle.value.trim(),price:+pPrice.value,img:pImg.value.trim(),desc:pDesc.value.trim()}); alert("Saved!"); e.target.reset(); await loadCatalog(); };
+
+const saved = localStorage.getItem("urn_email"); if (saved) loadUser(saved);
 </script></body></html>
