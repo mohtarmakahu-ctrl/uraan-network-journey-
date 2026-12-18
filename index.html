@@ -1,62 +1,9 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>Uraan Network</title><script src="https://cdn.tailwindcss.com"></script><style>.hide{display:none!important}</style></head>
-<body class="bg-slate-100 text-gray-800 pb-20">
-<header class="bg-indigo-700 text-white p-3.5 flex justify-between items-center sticky top-0 z-30">
-  <div><h1 class="font-bold text-base">🚀 Uraan Network</h1><p class="text-[10px] text-indigo-100">Learn • Resell • Earn</p></div>
-  <div class="flex gap-2">
-    <button onclick="openAdmin()" class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">🛡️ Admin</button>
-    <button id="logoutBtn" onclick="logout()" class="hide bg-red-500 px-3 py-1 rounded-full text-xs font-bold">Logout</button>
-  </div>
-</header>
-<main class="max-w-2xl mx-auto p-3 space-y-3">
-  <section id="authBox" class="bg-white p-4 rounded-2xl shadow space-y-3">
-    <div class="flex gap-2 border-b pb-2 text-sm font-bold"><button onclick="toggleAuth(true)" class="w-1/2 text-indigo-700">Login</button><button onclick="toggleAuth(false)" class="w-1/2 text-gray-500">Register</button></div>
-    <form id="loginF" onsubmit="doLogin(event)" class="space-y-2.5"><input id="lPhone" type="tel" required placeholder="Mobile (03XXXXXXXXX)" class="w-full p-2.5 border rounded-xl"/><input id="lPass" type="password" required placeholder="Password" class="w-full p-2.5 border rounded-xl"/><button class="w-full bg-indigo-600 text-white font-bold py-2.5 rounded-xl">Login</button></form>
-    <form id="regF" onsubmit="doReg(event)" class="hide space-y-2.5"><input id="rName" required placeholder="Full Name" class="w-full p-2.5 border rounded-xl"/><input id="rPhone" type="tel" required placeholder="Mobile (03XXXXXXXXX)" class="w-full p-2.5 border rounded-xl"/><input id="rPass" type="password" required placeholder="Password" class="w-full p-2.5 border rounded-xl"/><input id="rRef" placeholder="Referral Code (Optional)" class="w-full p-2.5 border rounded-xl"/><button class="w-full bg-teal-600 text-white font-bold py-2.5 rounded-xl">Create Account</button></form>
-  </section>
+<div id="paymentAccountBox" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:14px;padding:12px;margin:10px 0;">
+  <div style="font-size:13px;font-weight:700;color:#0f172a;">Account Holder: मोहम्मद रिज़वान</div>
+  <div style="font-size:12px;color:#b91c1c;font-weight:600;margin-top:3px;">इसी अकाउंट में पेमेंट करनी है।</div>
+  <div id="cooldownTimerBox" style="margin-top:8px;font-size:12px;font-weight:700;color:#1d4ed8;display:none;"></div>
+</div>
 
-  <section id="depositGateBox" class="hide bg-white p-4 rounded-2xl shadow space-y-2.5 border-t-4 border-amber-500 text-xs">
-    <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 space-y-1">
-      <p class="font-bold text-amber-900 text-sm">🔒 Deposit Required</p>
-      <p>Hi <b id="gName">-</b>! Plan select karke payment proof bhejein, approve hone ke baad dashboard khulega.</p>
-      <p>JazzCash: <b>Shagufta Parveen — <span class="text-red-600">03709209740</span></b></p>
-    </div>
-    <div class="grid grid-cols-3 gap-2 font-bold">
-      <button type="button" onclick="gPlan.value='Basic';gAmt.value=500" class="p-2 border rounded-xl bg-slate-50">💎 Basic 500</button>
-      <button type="button" onclick="gPlan.value='Standard';gAmt.value=1000" class="p-2 border rounded-xl bg-slate-50">⭐ Std 1000</button>
-      <button type="button" onclick="gPlan.value='Pro';gAmt.value=1500" class="p-2 border rounded-xl bg-slate-50">👑 Pro 1500</button>
-    </div>
-    <form onsubmit="sendGateDep(event)" class="space-y-2 text-sm">
-      <div class="grid grid-cols-2 gap-2"><input id="gPlan" readonly value="Basic" class="p-2 bg-gray-100 border rounded-xl font-bold"/><input id="gAmt" readonly value="500" class="p-2 bg-gray-100 border rounded-xl font-bold"/></div>
-      <input id="gSender" required placeholder="Sender Name & Number" class="w-full p-2 border rounded-xl"/><input id="gTid" required placeholder="Transaction ID (TID)" class="w-full p-2 border rounded-xl"/><input id="gImg" type="file" accept="image/*" required class="w-full p-1.5 border rounded-xl text-xs"/><button class="w-full bg-emerald-600 text-white font-bold py-2 rounded-xl">Submit Proof</button>
-    </form>
-    <div id="gateDepsList" class="space-y-1"></div>
-  </section>
-
-  <section id="userBox" class="hide space-y-3">
-    <div id="dashHomeView" class="space-y-3">
-      <div class="bg-gradient-to-r from-purple-600 to-indigo-600 p-3.5 rounded-2xl shadow text-white space-y-2 text-xs">
-        <div class="flex justify-between items-center"><span>👤 <b id="uName">-</b> • 🎖️ <b id="uPlan">-</b></span><button onclick="walletBanner.classList.toggle('hide')" class="bg-white/20 px-2.5 py-1 rounded-full font-bold">👛 Show Wallet</button></div>
-        <div id="walletBanner" class="hide bg-black/25 p-2 rounded-xl flex justify-between"><span>Balance:</span><b>Rs. <span id="uBal">0</span></b></div>
-        <div class="flex justify-between items-center"><span>🔗 <b id="uRef">-</b></span><button onclick="copyRef()" class="bg-white text-indigo-900 font-bold px-3.5 py-1 rounded-full">📋 Copy Refer Link</button></div>
-      </div>
-      <div class="bg-purple-600 text-white py-1.5 px-3 rounded-xl font-bold text-xs text-center">✨ DASHBOARD</div>
-      <div id="iconGrid" class="grid grid-cols-3 gap-2"></div>
-    </div
-    <div id="iconPageView" class="hide bg-white p-4 rounded-2xl shadow border space-y-2.5">
-      <div class="flex justify-between items-center border-b pb-2"><h3 id="pageTitle" class="font-bold text-sm text-indigo-900">Page</h3><button onclick="backToDash()" class="bg-indigo-600 text-white text-xs px-3 py-1 rounded-lg font-bold">← Dashboard</button></div>
-      <div id="pageBody" class="text-xs space-y-2"></div>
-    </div>
-    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t z-30"><div class="max-w-2xl mx-auto grid grid-cols-4 text-center py-2 text-xs font-bold"><button onclick="backToDash()" class="text-indigo-700">🏠 Home</button><button onclick="openIconPage('work')">📋 Tasks</button><button onclick="openIconPage('wallet')">👛 Wallet</button><button onclick="openIconPage('team')">👥 Team</button></div></nav>
-  </section>
-  <section id="adminBox" class="hide space-y-3 text-xs">
-    <div class="bg-gray-900 text-white p-3.5 rounded-2xl flex justify-between items-center">
-      <div><h2 class="font-bold text-sm">🛡️ Admin Dashboard</h2><p id="admAlert" class="text-[11px] text-amber-300">Loading...</p></div>
-      <button onclick="exitAdmin()" class="bg-gray-700 px-3 py-1 rounded">Exit</button>
-    </div>
-    <div id="admIconGrid" class="grid grid-cols-3 gap-1.5"></div>
-    <div id="admUsers" class="bg-white p-3 rounded-2xl shadow space-y-1"></div>
-    <div id="admDeps" class="bg-white p-3 rounded-2xl shadow space-y-2"></div>
-    <div id="admWds" class="bg-white p-3 rounded-2xl shadow space-y-2"></div>
 <div id="wallet-summary" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0;">
   <div style="background:#5b5ce6;color:#fff;padding:14px;border-radius:14px;text-align:center;">
     <div id="balCurrent" style="font-size:18px;font-weight:700;">Rs 0</div>
@@ -82,132 +29,85 @@
 
 <h4 style="margin:14px 0 6px;text-align:center;letter-spacing:1px;">WITHDRAW HISTORY</h4>
 <div id="wdHistoryList"></div>
+const URN_24H_MS = 24 * 60 * 60 * 1000;
+let urnTimerInterval = null;
 
-    <form onsubmit="addUserBonus(event)" class="bg-white p-3.5 rounded-2xl shadow space-y-2">
-      <b class="text-emerald-800 block">🎁 Add Bonus / Game or Work Earning</b>
-      <input id="bPhone" type="tel" required placeholder="User Mobile (03XXXXXXXXX)" class="w-full p-2 border rounded-xl text-sm"/><input id="bAmt" type="number" required placeholder="Amount (PKR)" class="w-full p-2 border rounded-xl text-sm"/><button class="w-full bg-emerald-600 text-white font-bold py-2 rounded-xl text-sm">Add Earning / Bonus</button>
-    </form>
-
-    <form onsubmit="addProd(event)" class="bg-white p-3.5 rounded-2xl shadow space-y-2">
-      <b class="text-teal-800 block">🛍️ + Add Product / Task (With Image)</b>
-      <input id="pTitle" required placeholder="Title" class="w-full p-2 border rounded-xl text-sm"/><input id="pPrice" type="number" required placeholder="Price or 0" class="w-full p-2 border rounded-xl text-sm"/><input id="pImg" required placeholder="Image URL (https://...)" class="w-full p-2 border rounded-xl text-sm"/><input id="pDesc" required placeholder="Details, Video Link or Link" class="w-full p-2 border rounded-xl text-sm"/><button class="w-full bg-teal-600 text-white font-bold py-2 rounded-xl text-sm">Save Item</button>
-    </form>
-
-    <form onsubmit="saveTileCfg(event)" class="bg-white p-3.5 rounded-2xl shadow space-y-2">
-      <b class="text-indigo-900 block">🎨 Customize Icon / Image / Video or Review Link / Reward</b>
-      <select id="cfgKey" onchange="fillTileCfg()" class="w-full p-2 border rounded-xl text-sm"></select>
-      <input id="cfgLabel" required placeholder="Icon Title" class="w-full p-2 border rounded-xl text-sm"/><input id="cfgEmoji" placeholder="Emoji (e.g. 🎮, ⭐)" class="w-full p-2 border rounded-xl text-sm"/><input id="cfgImg" placeholder="Icon Image URL (Optional)" class="w-full p-2 border rounded-xl text-sm"/><input id="cfgReward" type="number" placeholder="Claim Reward PKR (Optional)" class="w-full p-2 border rounded-xl text-sm"/><input id="cfgText" placeholder="Video / Review Link (https://...) or Details" class="w-full p-2 border rounded-xl text-sm"/>
-      <button class="w-full bg-indigo-600 text-white font-bold py-2 rounded-xl text-sm">Save Icon</button>
-    </form>
-  </section>
-</main>
-
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-const db = getFirestore(initializeApp({ apiKey:"AIzaSyCEVPyXI6Y965wEd8zZnRDag6bm2SLFkoo", authDomain:"uraan-network.firebaseapp.com", projectId:"uraan-network", storageBucket:"uraan-network.firebasestorage.app", messagingSenderId:"707178526883", appId:"1:707178526883:web:7222c497c48fea61d4aea6" }));
-const ADMIN_PIN = "7860", MIN_WD = 30;
-let me = null, catalogCache = [], depsCache = [], wdsCache = [], invitesCache = [];
-const DEFAULTS = {
-  withdraw:{label:"Withdraw",emoji:"💳",img:"",reward:0,text:"Min withdraw Rs. 30 via EasyPaisa or JazzCash."},
-  team:{label:"Team",emoji:"👥",img:"",reward:0,text:""},
-  upgrade:{label:"Upgrade Plan",emoji:"⬆️",img:"",reward:0,text:""},
-  wallet:{label:"Wallet",emoji:"👛",img:"",reward:0,text:""},
-  rewards:{label:"Rewards",emoji:"🎁",img:"",reward:0,text:"Bonuses & earnings show in wallet."},
-  work:{label:"Work",emoji:"📋",img:"",reward:0,text:""},
-  leaderboard:{label:"Leaderboard",emoji:"🏆",img:"",reward:0,text:"Top resellers & team builders."},
-  complaint:{label:"Complaint Box",emoji:"✉️",img:"",reward:0,text:"Share TID & mobile with support."},
-  contact:{label:"Contact Us",emoji:"🎧",img:"",reward:0,text:"Shagufta Parveen — 03709209740"},
-  channel:{label:"Official Channels",emoji:"📢",img:"",reward:0,text:""},
-  games:{label:"Games Section",emoji:"🎮",img:"",reward:20,text:"Play & claim game earning below."},
-  reviews:{label:"Review Work",emoji:"⭐",img:"",reward:0,text:"Add review link or video from Admin."},
-  guide:{label:"Guide",emoji:"📘",img:"",reward:0,text:"Select plan, pay JazzCash, submit TID & screenshot."},
-  terms:{label:"Terms",emoji:"📄",img:"",reward:0,text:"Follow Uraan Network platform rules."},
-  about:{label:"About Us",emoji:"ℹ️",img:"",reward:0,text:"Uraan Network — Learn, Resell & Earn."}
-};
-let tiles = JSON.parse(JSON.stringify(DEFAULTS));
-const refQ = new URLSearchParams(location.search).get("ref"); if (refQ) rRef.value = refQ;
-
-window.toggleAuth = (l) => { loginF.classList.toggle("hide",!l); regF.classList.toggle("hide",l); };
-window.logout = () => { localStorage.removeItem("urn_p"); location.reload(); };
-window.copyRef = () => { navigator.clipboard.writeText(location.origin+location.pathname+"?ref="+me.code); alert("Referral link copied!"); };
-window.backToDash = () => { iconPageView.classList.add("hide"); dashHomeView.classList.remove("hide"); scrollTo({top:0,behavior:"smooth"}); };
-
-window.doReg = async (e) => { e.preventDefault(); const p=rPhone.value.trim(), ref=doc(db,"users",p); if((await getDoc(ref)).exists()) return alert("Already registered!"); await setDoc(ref,{name:rName.value.trim(),phone:p,pass:rPass.value.trim(),plan:"None",bal:0,code:"URN"+p.slice(-4),by:rRef.value.trim().toUpperCase()}); localStorage.setItem("urn_p",p); loadUser(p); };
-window.doLogin = async (e) => { e.preventDefault(); const s=await getDoc(doc(db,"users",lPhone.value.trim())); if(!s.exists()||s.data().pass!==lPass.value.trim()) return alert("Invalid login!"); localStorage.setItem("urn_p",lPhone.value.trim()); loadUser(lPhone.value.trim()); };
-
-async function loadUser(phone) {
-  const s = await getDoc(doc(db,"users",phone)); if(!s.exists()) return; me = s.data();
-  authBox.classList.add("hide"); adminBox.classList.add("hide"); logoutBtn.classList.remove("hide");
-  await loadMyDeps();
-  const ok = (me.plan && me.plan!=="None") || depsCache.some(d=>d.status==="Approved");
-  if(!ok){ userBox.classList.add("hide"); depositGateBox.classList.remove("hide"); gName.innerText=me.name; gateDepsList.innerHTML=depsCache.map(x=>`<div class="p-2 border rounded flex justify-between"><span>${x.plan} (Rs.${x.amt}) • ${x.tid}</span><b>${x.status}</b></div>`).join(""); return; }
-  depositGateBox.classList.add("hide"); userBox.classList.remove("hide"); backToDash();
-  uName.innerText=me.name; uPlan.innerText=me.plan||"Approved"; uBal.innerText=me.bal||0; uRef.innerText=me.code;
-  await Promise.all([loadTiles(),loadInvites(),loadCatalog(),loadMyWds()]);
+function getCooldownKey(type, phone) {
+  return `urn_${type}_until_${phone || "guest"}`;
 }
 
-function renderTiles() {
-  iconGrid.innerHTML = Object.keys(DEFAULTS).map(k=>{const t=tiles[k]||DEFAULTS[k]; const v=t.img?`<img src="${t.img}" class="w-11 h-11 object-cover rounded-2xl border"/>`:`<div class="w-11 h-11 rounded-2xl bg-indigo-50 text-xl flex items-center justify-center">${t.emoji||"✨"}</div>`; return `<button onclick="openIconPage('${k}')" class="bg-white p-3 rounded-2xl border shadow-sm flex flex-col items-center gap-1.5">${v}<span class="text-xs font-bold text-center">${t.label}</span></button>`; }).join("");
-  admIconGrid.innerHTML = Object.keys(DEFAULTS).map(k=>{const t=tiles[k]||DEFAULTS[k]; return `<button type="button" onclick="adminJump('${k}')" class="bg-white p-2 rounded-xl border flex flex-col items-center gap-0.5"><span>${t.emoji||"✨"}</span><span class="text-[10px] font-bold text-center">${t.label}</span></button>`; }).join("");
+function start24hCooldown(type, phone) {
+  const key = getCooldownKey(type, phone);
+  const until = Date.now() + URN_24H_MS;
+  localStorage.setItem(key, String(until));
+  updateCooldownUI(phone);
 }
 
-window.adminJump = (k) => { cfgKey.value=k; fillTileCfg(); (k==="withdraw"?admWds:k==="upgrade"?admDeps:k==="team"?admUsers:cfgKey).scrollIntoView({behavior:"smooth"}); };
-function setupSelect() { cfgKey.innerHTML=Object.keys(DEFAULTS).map(k=>`<option value="${k}">${tiles[k]?.label||DEFAULTS[k].label}</option>`).join(""); fillTileCfg(); }
-window.fillTileCfg = () => { const t=tiles[cfgKey.value]||DEFAULTS[cfgKey.value]; cfgLabel.value=t.label||""; cfgEmoji.value=t.emoji||""; cfgImg.value=t.img||""; cfgReward.value=t.reward||0; cfgText.value=t.text||""; };
-
-async function loadTiles() { const snap=await getDoc(doc(db,"settings","tiles")); if(snap.exists()) Object.keys(DEFAULTS).forEach(k=>tiles[k]={...DEFAULTS[k],...(snap.data()[k]||{})}); renderTiles(); setupSelect(); }
-window.saveTileCfg = async (e) => { e.preventDefault(); const k=cfgKey.value; tiles[k]={...DEFAULTS[k],...tiles[k],label:cfgLabel.value.trim(),emoji:cfgEmoji.value.trim()||"✨",img:cfgImg.value.trim(),reward:Number(cfgReward.value)||0,text:cfgText.value.trim()}; await setDoc(doc(db,"settings","tiles"),tiles); renderTiles(); setupSelect(); cfgKey.value=k; fillTileCfg(); alert("Saved!"); };
-
-async function loadInvites() { const s=await getDocs(query(collection(db,"users"),where("by","==",me.code))); invitesCache=s.docs.map(d=>d.data()); }
-async function loadMyDeps() { const s=await getDocs(query(collection(db,"deposits"),where("phone","==",me.phone))); depsCache=s.docs.map(d=>d.data()); }
-async function loadMyWds() { const s=await getDocs(query(collection(db,"withdraws"),where("phone","==",me.phone))); wdsCache=s.docs.map(d=>d.data()); }
-async function loadCatalog() { const s=await getDocs(collection(db,"products")); catalogCache=s.docs.map(d=>d.data()); }
-
-function toSmallB64(file) { return new Promise(res=>{ const r=new FileReader(); r.readAsDataURL(file); r.onload=()=>{ const img=new Image(); img.src=r.result; img.onload=()=>{ const c=document.createElement("canvas"); c.width=420; c.height=img.height*(420/img.width); c.getContext("2d").drawImage(img,0,0,c.width,c.height); res(c.toDataURL("image/jpeg",0.5)); }; }; }); }
-window.sendGateDep = async (e) => { e.preventDefault(); const img=await toSmallB64(gImg.files[0]); await addDoc(collection(db,"deposits"),{phone:me.phone,name:me.name,plan:gPlan.value,amt:+gAmt.value,sender:gSender.value.trim(),tid:gTid.value.trim(),img,status:"Pending"}); alert("Submitted!"); e.target.reset(); await loadUser(me.phone); };
-window.sendDep = async (e) => { e.preventDefault(); const img=await toSmallB64(dImg.files[0]); await addDoc(collection(db,"deposits"),{phone:me.phone,name:me.name,plan:dPlan.value,amt:+dAmt.value,sender:dSender.value.trim(),tid:dTid.value.trim(),img,status:"Pending"}); alert("Submitted!"); e.target.reset(); await loadMyDeps(); openIconPage("upgrade"); };
-
-window.sendWd = async (e) => { e.preventDefault(); const amt=Number(wAmt.value); if(amt<MIN_WD) return alert("Min withdraw Rs. "+MIN_WD); if(amt>(me.bal||0)) return alert("Low balance!"); await addDoc(collection(db,"withdraws"),{phone:me.phone,name:me.name,method:wMethod.value,amt,acct:wAcct.value.trim(),status:"Pending"}); alert("Sent!"); e.target.reset(); await loadMyWds(); openIconPage("withdraw"); };
-window.claimTileReward = async (k) => { const r=Number((tiles[k]||DEFAULTS[k]).reward||0); if(r<=0) return alert("No reward!"); const nb=(me.bal||0)+r; await updateDoc(doc(db,"users",me.phone),{bal:nb}); me.bal=nb; uBal.innerText=nb; alert("Rs. "+r+" added!"); };
-
-function renderMediaOrText(val) {
-  if(!val) return "<p class='text-gray-400'>No details yet.</p>";
-  const yt=val.match(/(?:youtu\.be\/|v=)([A-Za-z0-9_-]{6,})/);
-  const vid=yt?`<iframe class="w-full h-44 rounded-xl" src="https://www.youtube.com/embed/${yt[1]}" allowfullscreen></iframe>`:"";
-  const isL=/^https?:\/\//i.test(val);
-  return `${vid}${isL?`<a href="${val}" target="_blank" class="inline-block bg-indigo-600 text-white px-3.5 py-1.5 rounded-lg font-bold">Open Link</a> <p class="break-all text-blue-600">${val}</p>`:`<p>${val}</p>`}`;
+function getRemainingCooldown(phone) {
+  const now = Date.now();
+  const depUntil = Number(localStorage.getItem(getCooldownKey("dep", phone)) || 0);
+  const wdUntil = Number(localStorage.getItem(getCooldownKey("wd", phone)) || 0);
+  const maxUntil = Math.max(depUntil, wdUntil);
+  return {
+    active: maxUntil > now,
+    depActive: depUntil > now,
+    wdActive: wdUntil > now,
+    remMs: Math.max(0, maxUntil - now)
+  };
 }
 
-window.openIconPage = (k) => {
-  dashHomeView.classList.add("hide"); iconPageView.classList.remove("hide"); scrollTo({top:0,behavior:"smooth"});
-  const t=tiles[k]||DEFAULTS[k]; pageTitle.innerText=`${t.emoji||"✨"} ${t.label}`;
-  if(k==="wallet") pageBody.innerHTML=`<p>Plan: <b>${me.plan}</b> • Balance: <b>Rs. ${me.bal||0}</b></p><p>${t.text||""}</p>`;
-  else if(k==="withdraw") { const wList=wdsCache.map(x=>`<div class="p-2 border rounded flex justify-between"><span>${x.method||""} Rs.${x.amt} — ${x.acct}</span><b>${x.status}</b></div>`).join(""); pageBody.innerHTML=`<p>Balance: <b>Rs. ${me.bal||0}</b> • Min: <b>Rs. ${MIN_WD}</b></p><p>${t.text||""}</p><form onsubmit="sendWd(event)" class="space-y-2"><select id="wMethod" class="w-full p-2 border rounded font-bold"><option>EasyPaisa</option><option>JazzCash</option></select><input id="wAmt" type="number" min="30" required placeholder="Amount (Min Rs. 30)" class="w-full p-2 border rounded"/><input id="wAcct" required placeholder="Name & Mobile Number" class="w-full p-2 border rounded"/><button class="w-full bg-indigo-600 text-white font-bold py-2 rounded-xl">Request Withdraw</button></form><div class="space-y-1">${wList}</div>`; }
-  else if(k==="team") { const rows=invitesCache.length?invitesCache.map(u=>`<div class="p-2 border rounded flex justify-between"><span><b>${u.name}</b> (${u.phone})</span><b>${u.plan||"None"}</b></div>`).join(""):`<p class='text-gray-400'>No team invites yet.</p>`; pageBody.innerHTML=`<p>Ref Code: <b>${me.code}</b> • Invites: <b>${invitesCache.length}</b></p><div class="space-y-1">${rows}</div>`; }
-  else if(k==="upgrade") { const list=depsCache.map(x=>`<div class="p-2 border rounded flex justify-between"><span>${x.plan} (Rs.${x.amt}) - ${x.tid}</span><b>${x.status}</b></div>`).join(""); pageBody.innerHTML=`<div class="grid grid-cols-3 gap-2 font-bold"><button onclick="dPlan.value='Basic';dAmt.value=500" class="p-2 border rounded">Basic 500</button><button onclick="dPlan.value='Standard';dAmt.value=1000" class="p-2 border rounded">Std 1000</button><button onclick="dPlan.value='Pro';dAmt.value=1500" class="p-2 border rounded">Pro 1500</button></div><p class="p-2 bg-amber-50 rounded">JazzCash: <b>Shagufta Parveen — 03709209740</b></p><form onsubmit="sendDep(event)" class="space-y-2"><div class="grid grid-cols-2 gap-2"><input id="dPlan" readonly value="Basic" class="p-2 bg-gray-100 border rounded font-bold"/><input id="dAmt" readonly value="500" class="p-2 bg-gray-100 border rounded font-bold"/></div><input id="dSender" required placeholder="Sender Name & Number" class="w-full p-2 border rounded"/><input id="dTid" required placeholder="TID" class="w-full p-2 border rounded"/><input id="dImg" type="file" accept="image/*" required class="w-full p-2 border rounded"/><button class="w-full bg-emerald-600 text-white font-bold py-2 rounded-xl">Submit Proof</button></form><div class="space-y-1">${list}</div>`; }
-  else if(k==="work") pageBody.innerHTML=catalogCache.length?catalogCache.map(x=>`<div class="p-2.5 border rounded-xl space-y-1">${x.img?`<img src="${x.img}" class="w-full h-32 object-cover rounded"/>`:""}<b>${x.title}</b> ${x.price?`— Rs. ${x.price}`:""}${renderMediaOrText(x.desc)}</div>`).join(""):"<p class='text-gray-400'>No items yet.</p>";
-  else { const cBtn=Number(t.reward||0)>0?`<button onclick="claimTileReward('${k}')" class="bg-emerald-600 text-white px-3.5 py-1.5 rounded-lg font-bold">Claim Rs. ${t.reward}</button>`:""; pageBody.innerHTML=`${renderMediaOrText(t.text)}${cBtn}`; }
-};
+function formatHMS(ms) {
+  const totalSec = Math.floor(ms / 1000);
+  const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+  const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+  const s = String(totalSec % 60).padStart(2, "0");
+  return `${h}:${m}:${s}`;
+}
 
-window.openAdmin = async () => { if(prompt("Admin PIN:")===ADMIN_PIN){ authBox.classList.add("hide"); depositGateBox.classList.add("hide"); userBox.classList.add("hide"); adminBox.classList.remove("hide"); await Promise.all([loadTiles(),loadAdmUsers(),refreshAlerts()]); } };
-window.exitAdmin = () => { adminBox.classList.add("hide"); if(me) loadUser(me.phone); else authBox.classList.remove("hide"); };
+function updateCooldownUI(phone) {
+  const box = document.getElementById("cooldownTimerBox");
+  if (!box) return;
+  const st = getRemainingCooldown(phone);
+  if (!st.active) {
+    box.style.display = "none";
+    box.textContent = "";
+    return;
+  }
+  box.style.display = "block";
+  const label = st.depActive && st.wdActive
+    ? "डिपॉज़िट और विथड्रॉ टाइमर"
+    : st.depActive
+      ? "डिपॉज़िट के बाद 24 घंटे का टाइमर"
+      : "विथड्रॉ के बाद 24 घंटे का टाइमर";
+  box.textContent = `${label}: ${formatHMS(st.remMs)} बाकी`;
+}
 
-async function loadAdmUsers() { const s=await getDocs(collection(db,"users")); admUsers.innerHTML=`<b class='block mb-1'>👥 Members (${s.size}):</b>`; s.forEach(d=>{const u=d.data(); admUsers.innerHTML+=`<div class="p-1.5 border rounded mb-1"><div class="flex justify-between"><b>${u.name}</b><b>${u.plan||"None"} • Rs.${u.bal||0}</b></div><div class="text-gray-600">Mob:${u.phone} • Code:${u.code||"-"} • By:${u.by||"None"}</div></div>`;}); }
-async function loadAdmDeps() { const s=await getDocs(collection(db,"deposits")); let p=0; admDeps.innerHTML="<b class='block mb-1'>📥 Deposits:</b>"; s.forEach(ds=>{const x=ds.data(),id=ds.id; if(x.status==="Pending")p++; admDeps.innerHTML+=`<div class="p-2 border rounded space-y-1"><b>${x.name} (${x.phone})</b> — ${x.plan} (Rs.${x.amt}) | TID:<b>${x.tid}</b> | <b>${x.status}</b>${x.img?`<img src="${x.img}" class="w-20 rounded border"/>`:""}${x.status==="Pending"?`<div class="flex gap-2"><button onclick="updDep('${id}','${x.phone}','${x.plan}','Approved')" class="bg-emerald-600 text-white px-2.5 py-1 rounded font-bold">Approve</button><button onclick="updDep('${id}','${x.phone}','${x.plan}','Rejected')" class="bg-red-500 text-white px-2.5 py-1 rounded font-bold">Reject</button></div>`:""}</div>`;}); return p; }
-async function loadAdmWds() { const s=await getDocs(collection(db,"withdraws")); let p=0; admWds.innerHTML="<b class='block mb-1'>💸 Withdraws (Min Rs.30):</b>"; s.forEach(ds=>{const x=ds.data(),id=ds.id; if(x.status==="Pending")p++; admWds.innerHTML+=`<div class="p-2 border rounded space-y-1"><b>${x.name} (${x.phone})</b> — ${x.method||""} Rs.<b>${x.amt}</b> | ${x.acct} | <b>${x.status}</b>${x.status==="Pending"?`<div class="flex gap-2"><button onclick="updWd('${id}','${x.phone}',${x.amt},'Approved')" class="bg-emerald-600 text-white px-2.5 py-1 rounded font-bold">Approve</button><button onclick="updWd('${id}','${x.phone}',${x.amt},'Rejected')" class="bg-red-500 text-white px-2.5 py-1 rounded font-bold">Reject</button></div>`:""}</div>`;}); return p; }
-async function refreshAlerts() { const [pD,pW]=await Promise.all([loadAdmDeps(),loadAdmWds()]); admAlert.innerText=`🔔 Pending Deposits: ${pD} • Pending Withdraws: ${pW}`; }
+function canSubmitOnce(type, phone, listCache = []) {
+  const st = getRemainingCooldown(phone);
+  if (type === "dep" && st.depActive) {
+    alert(`24 घंटे का टाइमर चल रहा है (${formatHMS(st.remMs)} बाकी)। अभी दोबारा डिपॉज़िट नहीं हो सकता।`);
+    return false;
+  }
+  if (type === "wd" && st.wdActive) {
+    alert(`24 घंटे का टाइमर चल रहा है (${formatHMS(st.remMs)} बाकी)। अभी दोबारा विथड्रॉ नहीं हो सकता।`);
+    return false;
+  }
+  const hasPending = (Array.isArray(listCache) ? listCache : []).some(
+    x => String(x.status || "").toLowerCase() === "pending"
+  );
+  if (hasPending) {
+    alert("आपकी एक रिक्वेस्ट पहले से Pending है। एडमिन के फ़ैसले से पहले दूसरी रिक्वेस्ट नहीं जा सकती।");
+    return false;
+  }
+  return true;
+}
 
-window.updDep = async (id,phone,plan,status) => { await updateDoc(doc(db,"deposits",id),{status}); if(status==="Approved"){ const uRef=doc(db,"users",phone),uSnap=await getDoc(uRef); if(uSnap.exists()){ await updateDoc(uRef,{plan}); const by=uSnap.data().by; if(by){ const rS=await getDocs(query(collection(db,"users"),where("code","==",by))); const bonus=plan==="Pro"?400:plan==="Standard"?250:100; rS.forEach(async r=>await updateDoc(doc(db,"users",r.id),{bal:(r.data().bal||0)+bonus})); } } } alert("Updated: "+status); await Promise.all([refreshAlerts(),loadAdmUsers()]); };
-window.updWd = async (id,phone,amt,status) => { if(status==="Approved"){ const uRef=doc(db,"users",phone),uSnap=await getDoc(uRef); if(!uSnap.exists()||(uSnap.data().bal||0)<amt) return alert("Low balance!"); await updateDoc(uRef,{bal:(uSnap.data().bal||0)-amt}); } await updateDoc(doc(db,"withdraws",id),{status}); alert("Withdraw "+status); await Promise.all([refreshAlerts(),loadAdmUsers()]); };
-window.addUserBonus = async (e) => { e.preventDefault(); const uRef=doc(db,"users",bPhone.value.trim()),uSnap=await getDoc(uRef); if(!uSnap.exists()) return alert("User not found!"); await updateDoc(uRef,{bal:(uSnap.data().bal||0)+Number(bAmt.value)}); alert("Added!"); e.target.reset(); await loadAdmUsers(); };
-window.addProd = async (e) => { e.preventDefault(); await addDoc(collection(db,"products"),{title:pTitle.value.trim(),price:+pPrice.value,img:pImg.value.trim(),desc:pDesc.value.trim()}); alert("Saved!"); e.target.reset(); await loadCatalog(); };
 function renderWalletSummary(meObj, wdList = []) {
   let approved = 0, pending = 0, rejected = 0;
   let historyHtml = "";
 
-  wdList.forEach(d => {
+  const rows = Array.isArray(wdList) ? wdList : [];
+  rows.forEach(d => {
     const amt = Number(d.amount || d.amt || 0);
     const status = String(d.status || "pending").toLowerCase();
 
@@ -233,10 +133,25 @@ function renderWalletSummary(meObj, wdList = []) {
   setT("wdRejected", `Rs ${rejected}`);
 
   const listEl = document.getElementById("wdHistoryList");
-  if (listEl) listEl.innerHTML = historyHtml || `<div style="text-align:center;color:#6b7280;font-size:13px;padding:10px;">ابھی کوئی وِڈڈرا ریکارڈ نہیں۔</div>`;
+  if (listEl) {
+    listEl.innerHTML = historyHtml || `<div style="text-align:center;color:#6b7280;font-size:13px;padding:10px;">अभी कोई विथड्रॉ रिकॉर्ड नहीं है।</div>`;
+  }
+
+  const phone = meObj?.phone || localStorage.getItem("urn_p") || "";
+  updateCooldownUI(phone);
+  if (urnTimerInterval) clearInterval(urnTimerInterval);
+  urnTimerInterval = setInterval(() => updateCooldownUI(phone), 1000);
 }
 
-if(localStorage.getItem("urn_p")) loadUser(localStorage.getItem("urn_p"));setTimeout(() => { if (typeof renderWalletSummary === "function" && typeof me !== "undefined") renderWalletSummary(me, typeof wdsCache !== "undefined" ? wdsCache : []); }, 1200);
-  
-</script></body></html>
+// डिपॉज़िट या विथड्रॉ सबमिट होने पर इन दोनों जगह कॉल करें:
+// 1) सबमिट से पहले: if (!canSubmitOnce("dep", phone, depsCache)) return;
+// 2) सफल होने के बाद: start24hCooldown("dep", phone);  (या "wd" के लिए "wd")
 
+if (localStorage.getItem("urn_p")) {
+  loadUser(localStorage.getItem("urn_p"));
+  setTimeout(() => {
+    if (typeof renderWalletSummary === "function" && typeof me !== "undefined") {
+      renderWalletSummary(me, typeof wdsCache !== "undefined" ? wdsCache : []);
+    }
+  }, 1200);
+}
