@@ -41,7 +41,7 @@
       </div>
       <div class="bg-purple-600 text-white py-1.5 px-3 rounded-xl font-bold text-xs text-center">✨ DASHBOARD</div>
       <div id="iconGrid" class="grid grid-cols-3 gap-2"></div>
-    </div>
+    </div
     <div id="iconPageView" class="hide bg-white p-4 rounded-2xl shadow border space-y-2.5">
       <div class="flex justify-between items-center border-b pb-2"><h3 id="pageTitle" class="font-bold text-sm text-indigo-900">Page</h3><button onclick="backToDash()" class="bg-indigo-600 text-white text-xs px-3 py-1 rounded-lg font-bold">← Dashboard</button></div>
       <div id="pageBody" class="text-xs space-y-2"></div>
@@ -57,6 +57,31 @@
     <div id="admUsers" class="bg-white p-3 rounded-2xl shadow space-y-1"></div>
     <div id="admDeps" class="bg-white p-3 rounded-2xl shadow space-y-2"></div>
     <div id="admWds" class="bg-white p-3 rounded-2xl shadow space-y-2"></div>
+<div id="wallet-summary" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0;">
+  <div style="background:#5b5ce6;color:#fff;padding:14px;border-radius:14px;text-align:center;">
+    <div id="balCurrent" style="font-size:18px;font-weight:700;">Rs 0</div>
+    <div style="font-size:12px;opacity:.9;">Current Balance</div>
+  </div>
+  <div style="background:#7c3aed;color:#fff;padding:14px;border-radius:14px;text-align:center;">
+    <div id="balTotalEarn" style="font-size:18px;font-weight:700;">Rs 0</div>
+    <div style="font-size:12px;opacity:.9;">Total Earning</div>
+  </div>
+  <div style="background:#1f2937;color:#fff;padding:14px;border-radius:14px;text-align:center;">
+    <div id="wdApproved" style="font-size:18px;font-weight:700;">Rs 0</div>
+    <div style="font-size:12px;opacity:.9;">Approved Withdraw</div>
+  </div>
+  <div style="background:#f59e0b;color:#fff;padding:14px;border-radius:14px;text-align:center;">
+    <div id="wdPending" style="font-size:18px;font-weight:700;">Rs 0</div>
+    <div style="font-size:12px;opacity:.9;">Pending Withdraw</div>
+  </div>
+  <div style="background:#ef4444;color:#fff;padding:14px;border-radius:14px;text-align:center;grid-column:span 2;">
+    <div id="wdRejected" style="font-size:18px;font-weight:700;">Rs 0</div>
+    <div style="font-size:12px;opacity:.9;">Rejected Withdraw</div>
+  </div>
+</div>
+
+<h4 style="margin:14px 0 6px;text-align:center;letter-spacing:1px;">WITHDRAW HISTORY</h4>
+<div id="wdHistoryList"></div>
 
     <form onsubmit="addUserBonus(event)" class="bg-white p-3.5 rounded-2xl shadow space-y-2">
       <b class="text-emerald-800 block">🎁 Add Bonus / Game or Work Earning</b>
