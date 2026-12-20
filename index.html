@@ -18,7 +18,7 @@
     <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 space-y-1">
       <p class="font-bold text-amber-900 text-sm">Deposit Required</p>
       <p>Hi <b id="gName">-</b>! Plan select karke payment proof bhejein, approve hone ke baad dashboard khulega.</p>
-      <p>Account: <b>Muhammad Rizwan — <span class="text-red-600">Isi account mein payment karni hai.</span></b></p>
+      <p>JazzCash: <b>Muhammad Rizwan — <span class="text-red-600">03709209740</span></b> <span class="block text-red-700 font-semibold">Isi account mein payment karni hai.</span></p>
       <div id="cooldownTimerBox" class="hide text-blue-700 font-bold pt-1"></div>
     </div>
     <div class="grid grid-cols-3 gap-2 font-bold">
@@ -50,7 +50,7 @@
       </div>
       <div id="wdHistoryList" class="space-y-1.5"></div>
       <div class="bg-white p-3 rounded-2xl shadow space-y-1.5 text-xs">
-        <div class="font-bold">Manual Task / Game Proof (0 Auto-Credit)</div>
+        <div class="font-bold">Manual Task / Game Proof (Admin Manual Bonus Only)</div>
         <div class="flex gap-2"><input id="taskProof" placeholder="Proof link / note" class="flex-1 p-2 border rounded-xl"/><button onclick="submitManualTask()" class="bg-slate-800 text-white px-3 rounded-xl font-bold">Submit</button></div>
         <div id="taskStatusMsg" class="text-indigo-700 font-semibold"></div>
       </div>
@@ -73,7 +73,7 @@
     <div id="admDeps" class="bg-white p-3 rounded-2xl shadow space-y-2"></div>
     <div id="admWds" class="bg-white p-3 rounded-2xl shadow space-y-2"></div>
     <form onsubmit="addUserBonus(event)" class="bg-white p-3.5 rounded-2xl shadow space-y-2">
-      <b class="text-emerald-800 block">Add Bonus / Game or Work Earning</b>
+      <b class="text-emerald-800 block">Add Bonus / Game or Work Earning (Manual Only)</b>
       <input id="bEmail" type="email" required placeholder="User Gmail" class="w-full p-2 border rounded-xl text-sm"/><input id="bAmt" type="number" required placeholder="Amount (PKR)" class="w-full p-2 border rounded-xl text-sm"/><button class="w-full bg-emerald-600 text-white font-bold py-2 rounded-xl text-sm">Add Earning / Bonus</button>
     </form>
     <form onsubmit="addProd(event)" class="bg-white p-3.5 rounded-2xl shadow space-y-2">
@@ -81,9 +81,9 @@
       <input id="pTitle" required placeholder="Title" class="w-full p-2 border rounded-xl text-sm"/><input id="pPrice" type="number" required placeholder="Price or 0" class="w-full p-2 border rounded-xl text-sm"/><input id="pImg" required placeholder="Image URL (https://...)" class="w-full p-2 border rounded-xl text-sm"/><input id="pDesc" required placeholder="Details, Video Link or Link" class="w-full p-2 border rounded-xl text-sm"/><button class="w-full bg-teal-600 text-white font-bold py-2 rounded-xl text-sm">Save Item</button>
     </form>
     <form onsubmit="saveTileCfg(event)" class="bg-white p-3.5 rounded-2xl shadow space-y-2">
-      <b class="text-indigo-900 block">Customize Icon / Image / Video or Review Link / Reward</b>
+      <b class="text-indigo-900 block">Customize Icon / Image / Video or Review Link</b>
       <select id="cfgKey" onchange="fillTileCfg()" class="w-full p-2 border rounded-xl text-sm"></select>
-      <input id="cfgLabel" required placeholder="Icon Title" class="w-full p-2 border rounded-xl text-sm"/><input id="cfgEmoji" placeholder="Emoji" class="w-full p-2 border rounded-xl text-sm"/><input id="cfgImg" placeholder="Icon Image URL" class="w-full p-2 border rounded-xl text-sm"/><input id="cfgReward" type="number" placeholder="Claim Reward PKR" class="w-full p-2 border rounded-xl text-sm"/><input id="cfgText" placeholder="Video / Review Link or Details" class="w-full p-2 border rounded-xl text-sm"/>
+      <input id="cfgLabel" required placeholder="Icon Title" class="w-full p-2 border rounded-xl text-sm"/><input id="cfgEmoji" placeholder="Emoji" class="w-full p-2 border rounded-xl text-sm"/><input id="cfgImg" placeholder="Icon Image URL" class="w-full p-2 border rounded-xl text-sm"/><input id="cfgText" placeholder="Video / Review Link or Details" class="w-full p-2 border rounded-xl text-sm"/>
       <button class="w-full bg-indigo-600 text-white font-bold py-2 rounded-xl text-sm">Save Icon</button>
     </form>
   </section>
@@ -96,21 +96,21 @@ const db = getFirestore(initializeApp({ apiKey:"AIzaSyCEVPyXI6Y965wEd8zZnRDag6bm
 const ADMIN_PIN = "7860", MIN_WD = 30, CD_MS = 86400000;
 let me = null, catalogCache = [], depsCache = [], wdsCache = [], invitesCache = [], tInt = null;
 const DEFAULTS = {
-  withdraw:{label:"Withdraw",emoji:"W",img:"",reward:0,text:"Min withdraw Rs. 30 via EasyPaisa or JazzCash."},
-  team:{label:"Team",emoji:"T",img:"",reward:0,text:""},
-  upgrade:{label:"Upgrade Plan",emoji:"U",img:"",reward:0,text:""},
-  wallet:{label:"Wallet",emoji:"WL",img:"",reward:0,text:""},
-  rewards:{label:"Rewards",emoji:"R",img:"",reward:0,text:"Bonuses & earnings show in wallet."},
-  work:{label:"Work",emoji:"WK",img:"",reward:0,text:""},
-  leaderboard:{label:"Leaderboard",emoji:"L",img:"",reward:0,text:"Top resellers & team builders."},
-  complaint:{label:"Complaint Box",emoji:"C",img:"",reward:0,text:"Share TID & mobile with support."},
-  contact:{label:"Contact Us",emoji:"CT",img:"",reward:0,text:"Muhammad Rizwan — Isi account mein payment karni hai."},
-  channel:{label:"Official Channels",emoji:"CH",img:"",reward:0,text:""},
-  games:{label:"Games Section",emoji:"G",img:"",reward:0,text:"Manual verification only (0 auto-credit)."},
-  reviews:{label:"Review Work",emoji:"RV",img:"",reward:0,text:"Add review link or video from Admin."},
-  guide:{label:"Guide",emoji:"GD",img:"",reward:0,text:"Select plan, pay Muhammad Rizwan, submit TID & screenshot."},
-  terms:{label:"Terms",emoji:"TM",img:"",reward:0,text:"Follow Uraan Network platform rules."},
-  about:{label:"About Us",emoji:"AB",img:"",reward:0,text:"Uraan Network — Learn, Resell & Earn."}
+  withdraw:{label:"Withdraw",emoji:"W",img:"",text:"Min withdraw Rs. 30 via EasyPaisa or JazzCash."},
+  team:{label:"Team",emoji:"T",img:"",text:""},
+  upgrade:{label:"Upgrade Plan",emoji:"U",img:"",text:""},
+  wallet:{label:"Wallet",emoji:"WL",img:"",text:"Balance updates only by Admin."},
+  rewards:{label:"Rewards",emoji:"R",img:"",text:"Manual admin rewards only."},
+  work:{label:"Work",emoji:"WK",img:"",text:""},
+  leaderboard:{label:"Leaderboard",emoji:"L",img:"",text:"Top resellers & team builders."},
+  complaint:{label:"Complaint Box",emoji:"C",img:"",text:"Share TID & mobile with support."},
+  contact:{label:"Contact Us",emoji:"CT",img:"",text:"Support team available inside app."},
+  channel:{label:"Official Channels",emoji:"CH",img:"",text:""},
+  games:{label:"Games Section",emoji:"G",img:"",text:"Manual verification only (no auto balance)."},
+  reviews:{label:"Review Work",emoji:"RV",img:"",text:"Add review link or video from Admin."},
+  guide:{label:"Guide",emoji:"GD",img:"",text:"Select plan, submit TID & screenshot on Deposit/Upgrade."},
+  terms:{label:"Terms",emoji:"TM",img:"",text:"Follow Uraan Network platform rules."},
+  about:{label:"About Us",emoji:"AB",img:"",text:"Uraan Network — Learn, Resell & Earn."}
 };
 let tiles = JSON.parse(JSON.stringify(DEFAULTS));
 const normE = e => String(e||"").trim().toLowerCase();
@@ -148,9 +148,9 @@ function renderWallet(m,list){ let a=0,p=0,r=0,h=""; (list||[]).forEach(d=>{ con
 function renderTiles(){ iconGrid.innerHTML=Object.keys(DEFAULTS).map(k=>{const t=tiles[k]||DEFAULTS[k]; const v=t.img?`<img src="${t.img}" class="w-11 h-11 object-cover rounded-2xl border"/>`:`<div class="w-11 h-11 rounded-2xl bg-indigo-50 font-bold flex items-center justify-center">${t.emoji||"U"}</div>`; return `<button onclick="openIconPage('${k}')" class="bg-white p-3 rounded-2xl border shadow-sm flex flex-col items-center gap-1.5">${v}<span class="text-xs font-bold text-center">${t.label}</span></button>`; }).join(""); admIconGrid.innerHTML=Object.keys(DEFAULTS).map(k=>{const t=tiles[k]||DEFAULTS[k]; return `<button type="button" onclick="adminJump('${k}')" class="bg-white p-2 rounded-xl border flex flex-col items-center gap-0.5"><span class="font-bold">${t.emoji||"U"}</span><span class="text-[10px] font-bold text-center">${t.label}</span></button>`; }).join(""); }
 window.adminJump = k => { cfgKey.value=k; fillTileCfg(); (k==="withdraw"?admWds:k==="upgrade"?admDeps:k==="team"?admUsers:cfgKey).scrollIntoView({behavior:"smooth"}); };
 function setupSelect(){ cfgKey.innerHTML=Object.keys(DEFAULTS).map(k=>`<option value="${k}">${tiles[k]?.label||DEFAULTS[k].label}</option>`).join(""); fillTileCfg(); }
-window.fillTileCfg = () => { const t=tiles[cfgKey.value]||DEFAULTS[cfgKey.value]; cfgLabel.value=t.label||""; cfgEmoji.value=t.emoji||""; cfgImg.value=t.img||""; cfgReward.value=t.reward||0; cfgText.value=t.text||""; };
+window.fillTileCfg = () => { const t=tiles[cfgKey.value]||DEFAULTS[cfgKey.value]; cfgLabel.value=t.label||""; cfgEmoji.value=t.emoji||""; cfgImg.value=t.img||""; cfgText.value=t.text||""; };
 async function loadTiles(){ const s=await getDoc(doc(db,"settings","tiles")); if(s.exists()) Object.keys(DEFAULTS).forEach(k=>tiles[k]={...DEFAULTS[k],...(s.data()[k]||{})}); renderTiles(); setupSelect(); }
-window.saveTileCfg = async e => { e.preventDefault(); const k=cfgKey.value; tiles[k]={...DEFAULTS[k],...tiles[k],label:cfgLabel.value.trim(),emoji:cfgEmoji.value.trim()||"U",img:cfgImg.value.trim(),reward:Number(cfgReward.value)||0,text:cfgText.value.trim()}; await setDoc(doc(db,"settings","tiles"),tiles); renderTiles(); setupSelect(); cfgKey.value=k; fillTileCfg(); alert("Saved!"); };
+window.saveTileCfg = async e => { e.preventDefault(); const k=cfgKey.value; tiles[k]={...DEFAULTS[k],...tiles[k],label:cfgLabel.value.trim(),emoji:cfgEmoji.value.trim()||"U",img:cfgImg.value.trim(),text:cfgText.value.trim()}; await setDoc(doc(db,"settings","tiles"),tiles); renderTiles(); setupSelect(); cfgKey.value=k; fillTileCfg(); alert("Saved!"); };
 
 async function loadInvites(){ const s=await getDocs(query(collection(db,"users"),where("by","==",me.code))); invitesCache=s.docs.map(d=>d.data()); }
 async function loadMyDeps(){ const s=await getDocs(query(collection(db,"deposits"),where("email","==",me.email))); depsCache=s.docs.map(d=>d.data()); }
@@ -161,17 +161,17 @@ function toSmallB64(file){ return new Promise(res=>{ const r=new FileReader(); r
 window.sendGateDep = async e => { e.preventDefault(); if(!canSend("dep",me.email,depsCache))return; gateBtn.disabled=true; try{ const img=await toSmallB64(gImg.files[0]); await addDoc(collection(db,"deposits"),{email:me.email,phone:me.phone,name:me.name,plan:gPlan.value,amt:+gAmt.value,sender:gSender.value.trim(),tid:gTid.value.trim(),img,status:"Pending"}); startCd("dep",me.email); alert("Submitted!"); e.target.reset(); await loadUser(me.email); }finally{ gateBtn.disabled=false; } };
 window.sendDep = async e => { e.preventDefault(); if(!canSend("dep",me.email,depsCache))return; const img=await toSmallB64(dImg.files[0]); await addDoc(collection(db,"deposits"),{email:me.email,phone:me.phone,name:me.name,plan:dPlan.value,amt:+dAmt.value,sender:dSender.value.trim(),tid:dTid.value.trim(),img,status:"Pending"}); startCd("dep",me.email); alert("Submitted!"); e.target.reset(); await loadMyDeps(); openIconPage("upgrade"); };
 window.sendWd = async e => { e.preventDefault(); const amt=Number(wAmt.value); if(amt<MIN_WD)return alert("Min withdraw Rs. "+MIN_WD); if(amt>(me.bal||0))return alert("Low balance!"); if(!canSend("wd",me.email,wdsCache))return; await addDoc(collection(db,"withdraws"),{email:me.email,phone:me.phone,name:me.name,method:wMethod.value,amt,acct:wAcct.value.trim(),status:"Pending"}); startCd("wd",me.email); alert("Sent!"); e.target.reset(); await loadMyWds(); renderWallet(me,wdsCache); openIconPage("withdraw"); };
-window.submitManualTask = async () => { if(!taskProof.value.trim()||!me)return; await addDoc(collection(db,"tasks"),{email:me.email,name:me.name,proof:taskProof.value.trim(),reward:0,status:"Pending"}); taskProof.value=""; taskStatusMsg.textContent="Submitted for manual verification (0 auto-credit)."; };
+window.submitManualTask = async () => { if(!taskProof.value.trim()||!me)return; await addDoc(collection(db,"tasks"),{email:me.email,name:me.name,proof:taskProof.value.trim(),reward:0,status:"Pending"}); taskProof.value=""; taskStatusMsg.textContent="Submitted for manual admin review (no auto balance)."; };
 
 function renderMediaOrText(val){ if(!val)return"<p class='text-gray-400'>No details yet.</p>"; const yt=val.match(/(?:youtu\.be\/|v=)([A-Za-z0-9_-]{6,})/); const vid=yt?`<iframe class="w-full h-44 rounded-xl" src="https://www.youtube.com/embed/${yt[1]}" allowfullscreen></iframe>`:""; const isL=/^https?:\/\//i.test(val); return `${vid}${isL?`<a href="${val}" target="_blank" class="inline-block bg-indigo-600 text-white px-3.5 py-1.5 rounded-lg font-bold">Open Link</a>`:`<p>${val}</p>`}`; }
 
 window.openIconPage = k => {
   dashHomeView.classList.add("hide"); iconPageView.classList.remove("hide"); scrollTo({top:0,behavior:"smooth"});
   const t=tiles[k]||DEFAULTS[k]; pageTitle.innerText=`${t.emoji||"U"} ${t.label}`;
-  if(k==="wallet") pageBody.innerHTML=`<p><b>Muhammad Rizwan</b> — Isi account mein payment karni hai.</p><p>Plan: <b>${me.plan}</b> • Balance: <b>Rs. ${me.bal||0}</b></p>`;
+  if(k==="wallet") pageBody.innerHTML=`<p>Plan: <b>${me.plan}</b> • Balance: <b>Rs. ${me.bal||0}</b></p><p class="text-gray-500">Balance sirf Admin ke add karne par badhta hai.</p>`;
   else if(k==="withdraw"){ const wList=wdsCache.map(x=>`<div class="p-2 border rounded flex justify-between"><span>${x.method||""} Rs.${x.amt} — ${x.acct}</span><b>${x.status}</b></div>`).join(""); pageBody.innerHTML=`<p>Balance: <b>Rs. ${me.bal||0}</b> • Min: <b>Rs. ${MIN_WD}</b></p><form onsubmit="sendWd(event)" class="space-y-2"><select id="wMethod" class="w-full p-2 border rounded font-bold"><option>EasyPaisa</option><option>JazzCash</option></select><input id="wAmt" type="number" min="30" required placeholder="Amount (Min Rs. 30)" class="w-full p-2 border rounded"/><input id="wAcct" required placeholder="Name & Mobile Number" class="w-full p-2 border rounded"/><button class="w-full bg-indigo-600 text-white font-bold py-2 rounded-xl">Request Withdraw</button></form><div class="space-y-1">${wList}</div>`; }
   else if(k==="team"){ const rows=invitesCache.length?invitesCache.map(u=>`<div class="p-2 border rounded flex justify-between"><span><b>${u.name}</b> (${u.email})</span><b>${u.plan||"None"}</b></div>`).join(""):`<p class='text-gray-400'>No team invites yet.</p>`; pageBody.innerHTML=`<p>Ref Code: <b>${me.code}</b> • Invites: <b>${invitesCache.length}</b></p><div class="space-y-1">${rows}</div>`; }
-  else if(k==="upgrade"){ const list=depsCache.map(x=>`<div class="p-2 border rounded flex justify-between"><span>${x.plan} (Rs.${x.amt}) - ${x.tid}</span><b>${x.status}</b></div>`).join(""); pageBody.innerHTML=`<div class="grid grid-cols-3 gap-2 font-bold"><button onclick="dPlan.value='Basic';dAmt.value=500" class="p-2 border rounded">Basic 500</button><button onclick="dPlan.value='Standard';dAmt.value=1000" class="p-2 border rounded">Std 1000</button><button onclick="dPlan.value='Pro';dAmt.value=1500" class="p-2 border rounded">Pro 1500</button></div><p class="p-2 bg-amber-50 rounded"><b>Muhammad Rizwan</b> — Isi account mein payment karni hai.</p><form onsubmit="sendDep(event)" class="space-y-2"><div class="grid grid-cols-2 gap-2"><input id="dPlan" readonly value="Basic" class="p-2 bg-gray-100 border rounded font-bold"/><input id="dAmt" readonly value="500" class="p-2 bg-gray-100 border rounded font-bold"/></div><input id="dSender" required placeholder="Sender Name & Number" class="w-full p-2 border rounded"/><input id="dTid" required placeholder="TID" class="w-full p-2 border rounded"/><input id="dImg" type="file" accept="image/*" required class="w-full p-2 border rounded"/><button class="w-full bg-emerald-600 text-white font-bold py-2 rounded-xl">Submit Proof</button></form><div class="space-y-1">${list}</div>`; }
+  else if(k==="upgrade"){ const list=depsCache.map(x=>`<div class="p-2 border rounded flex justify-between"><span>${x.plan} (Rs.${x.amt}) - ${x.tid}</span><b>${x.status}</b></div>`).join(""); pageBody.innerHTML=`<div class="grid grid-cols-3 gap-2 font-bold"><button onclick="dPlan.value='Basic';dAmt.value=500" class="p-2 border rounded">Basic 500</button><button onclick="dPlan.value='Standard';dAmt.value=1000" class="p-2 border rounded">Std 1000</button><button onclick="dPlan.value='Pro';dAmt.value=1500" class="p-2 border rounded">Pro 1500</button></div><p class="p-2 bg-amber-50 rounded">JazzCash: <b>Muhammad Rizwan — <span class="text-red-600">03709209740</span></b> <span class="block text-red-700 font-semibold">Isi account mein payment karni hai.</span></p><form onsubmit="sendDep(event)" class="space-y-2"><div class="grid grid-cols-2 gap-2"><input id="dPlan" readonly value="Basic" class="p-2 bg-gray-100 border rounded font-bold"/><input id="dAmt" readonly value="500" class="p-2 bg-gray-100 border rounded font-bold"/></div><input id="dSender" required placeholder="Sender Name & Number" class="w-full p-2 border rounded"/><input id="dTid" required placeholder="TID" class="w-full p-2 border rounded"/><input id="dImg" type="file" accept="image/*" required class="w-full p-2 border rounded"/><button class="w-full bg-emerald-600 text-white font-bold py-2 rounded-xl">Submit Proof</button></form><div class="space-y-1">${list}</div>`; }
   else if(k==="work") pageBody.innerHTML=catalogCache.length?catalogCache.map(x=>`<div class="p-2.5 border rounded-xl space-y-1">${x.img?`<img src="${x.img}" class="w-full h-32 object-cover rounded"/>`:""}<b>${x.title}</b> ${x.price?`— Rs. ${x.price}`:""}${renderMediaOrText(x.desc)}</div>`).join(""):"<p class='text-gray-400'>No items yet.</p>";
   else pageBody.innerHTML=renderMediaOrText(t.text);
 };
@@ -180,32 +180,14 @@ window.openAdmin = async () => { if(prompt("Admin PIN:")===ADMIN_PIN){ authBox.c
 window.exitAdmin = () => { adminBox.classList.add("hide"); if(me) loadUser(me.email); else authBox.classList.remove("hide"); };
 
 async function loadAdmUsers(){ const s=await getDocs(collection(db,"users")); admUsers.innerHTML=`<b class='block mb-1'>Members (${s.size}):</b>`; s.forEach(d=>{const u=d.data(); admUsers.innerHTML+=`<div class="p-1.5 border rounded mb-1"><div class="flex justify-between"><b>${u.name}</b><b>${u.plan||"None"} • Rs.${u.bal||0}</b></div><div class="text-gray-600">${u.email} • Mob:${u.phone||"-"} • Code:${u.code||"-"}</div></div>`;}); }
-async function loadAdmDeps(){ const s=await getDocs(collection(db,"deposits")); let p=0; admDeps.innerHTML="<b class='block mb-1'>Deposits:</b>"; s.forEach(ds=>{const x=ds.data(),id=ds.id; if(x.status==="Pending")p++; admDeps.innerHTML+=`<div class="p-2 border rounded space-y-1"><b>${x.name} (${x.email})</b> — ${x.plan} (Rs.${x.amt}) | TID:<b>${x.tid}</b> | <b>${x.status}</b>${x.img?`<img src="${x.img}" class="w-20 rounded border"/>`:""}${x.status==="Pending"?`<div class="flex gap-2"><button onclick="updDep('${id}','${x.email}','${x.plan}',${x.amt},'Approved')" class="bg-emerald-600 text-white px-2.5 py-1 rounded font-bold">Approve</button><button onclick="updDep('${id}','${x.email}','${x.plan}',${x.amt},'Rejected')" class="bg-red-500 text-white px-2.5 py-1 rounded font-bold">Reject</button></div>`:""}</div>`;}); return p; }
+async function loadAdmDeps(){ const s=await getDocs(collection(db,"deposits")); let p=0; admDeps.innerHTML="<b class='block mb-1'>Deposits:</b>"; s.forEach(ds=>{const x=ds.data(),id=ds.id; if(x.status==="Pending")p++; admDeps.innerHTML+=`<div class="p-2 border rounded space-y-1"><b>${x.name} (${x.email})</b> — ${x.plan} (Rs.${x.amt}) | TID:<b>${x.tid}</b> | <b>${x.status}</b>${x.img?`<img src="${x.img}" class="w-20 rounded border"/>`:""}${x.status==="Pending"?`<div class="flex gap-2"><button onclick="updDep('${id}','${x.email}','${x.plan}','Approved')" class="bg-emerald-600 text-white px-2.5 py-1 rounded font-bold">Approve</button><button onclick="updDep('${id}','${x.email}','${x.plan}','Rejected')" class="bg-red-500 text-white px-2.5 py-1 rounded font-bold">Reject</button></div>`:""}</div>`;}); return p; }
 async function loadAdmWds(){ const s=await getDocs(collection(db,"withdraws")); let p=0; admWds.innerHTML="<b class='block mb-1'>Withdraws (Min Rs.30):</b>"; s.forEach(ds=>{const x=ds.data(),id=ds.id; if(x.status==="Pending")p++; admWds.innerHTML+=`<div class="p-2 border rounded space-y-1"><b>${x.name} (${x.email})</b> — ${x.method||""} Rs.<b>${x.amt}</b> | ${x.acct} | <b>${x.status}</b>${x.status==="Pending"?`<div class="flex gap-2"><button onclick="updWd('${id}','${x.email}',${x.amt},'Approved')" class="bg-emerald-600 text-white px-2.5 py-1 rounded font-bold">Approve</button><button onclick="updWd('${id}','${x.email}',${x.amt},'Rejected')" class="bg-red-500 text-white px-2.5 py-1 rounded font-bold">Reject</button></div>`:""}</div>`;}); return p; }
 async function refreshAlerts(){ const [pD,pW]=await Promise.all([loadAdmDeps(),loadAdmWds()]); admAlert.innerText=`Pending Deposits: ${pD} • Pending Withdraws: ${pW}`; }
 
-window.updDep = async (id,email,plan,amt,status) => { const ref=doc(db,"deposits",id), snap=await getDoc(ref); if(!snap.exists()||snap.data().status!=="Pending")return alert("Already processed!"); await updateDoc(ref,{status}); if(status==="Approved"){ const bonus=Math.round(Number(amt||0)*0.2); await updateDoc(doc(db,"users",email),{plan,bal:increment(bonus)}); } alert("Updated: "+status); await Promise.all([refreshAlerts(),loadAdmUsers()]); };
+window.updDep = async (id,email,plan,status) => { const ref=doc(db,"deposits",id), snap=await getDoc(ref); if(!snap.exists()||snap.data().status!=="Pending")return alert("Already processed!"); await updateDoc(ref,{status}); if(status==="Approved") await updateDoc(doc(db,"users",email),{plan}); alert("Updated: "+status); await Promise.all([refreshAlerts(),loadAdmUsers()]); };
 window.updWd = async (id,email,amt,status) => { const ref=doc(db,"withdraws",id), snap=await getDoc(ref); if(!snap.exists()||snap.data().status!=="Pending")return alert("Already processed!"); if(status==="Approved"){ const uRef=doc(db,"users",email), uSnap=await getDoc(uRef); if(!uSnap.exists()||(uSnap.data().bal||0)<amt)return alert("Low balance!"); await updateDoc(uRef,{bal:increment(-Number(amt))}); } await updateDoc(ref,{status}); alert("Withdraw "+status); await Promise.all([refreshAlerts(),loadAdmUsers()]); };
 window.addUserBonus = async e => { e.preventDefault(); const email=normE(bEmail.value), uRef=doc(db,"users",email), uSnap=await getDoc(uRef); if(!uSnap.exists())return alert("User not found!"); await updateDoc(uRef,{bal:increment(Number(bAmt.value))}); alert("Added!"); e.target.reset(); await loadAdmUsers(); };
 window.addProd = async e => { e.preventDefault(); await addDoc(collection(db,"products"),{title:pTitle.value.trim(),price:+pPrice.value,img:pImg.value.trim(),desc:pDesc.value.trim()}); alert("Saved!"); e.target.reset(); await loadCatalog(); };
 
 const saved = localStorage.getItem("urn_email"); if (saved) loadUser(saved);
-</script><script>
-(() => {
-  const payHtml = `<b>JazzCash:</b> Muhammad Rizwan — <span class="text-red-600 font-bold">03709209740</span> <div class="text-[11px] text-red-700 font-semibold">Isi account mein payment karni hai.</div>`;
-
-  const applyPayDetails = () => {
-    document.querySelectorAll("#depositGateBox p, #iconPageView p").forEach(p => {
-      const txt = p.textContent || "";
-      if ((txt.includes("Muhammad Rizwan") || txt.includes("Isi account mein payment karni hai")) && p.dataset.urnPayDone !== "1") {
-        p.innerHTML = payHtml;
-        p.dataset.urnPayDone = "1";
-      }
-    });
-  };
-
-  document.addEventListener("DOMContentLoaded", applyPayDetails);
-  new MutationObserver(applyPayDetails).observe(document.body || document.documentElement, { childList: true, subtree: true });
-})();
-</script>
-</html>
+</script></body></html>
