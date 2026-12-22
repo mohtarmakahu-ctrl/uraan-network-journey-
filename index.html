@@ -3,175 +3,95 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SUCCESS RIDER — Learn • Work • Grow • Earn</title>
+  <title>SUCCESS RIDER</title>
   <style>
-    :root {
-      --navy: #14243A;
-      --gold: #D6B36A;
-      --ivory: #FFF9F0;
-      --surface: #FFFFFF;
-      --muted: #5C6B7D;
-      --border: #E5D9C3;
-      --ok: #1E7E4B;
-      --warn: #B7791F;
-      --bad: #B42318;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      background: var(--ivory);
-      color: var(--navy);
-      line-height: 1.5;
-    }
-    header.topbar {
-      position: sticky; top: 0; z-index: 40;
-      background: var(--navy); color: var(--ivory);
-      border-bottom: 2px solid var(--gold);
-      padding: 12px 16px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      flex-wrap: wrap;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand img { width: 40px; height: 40px; object-fit: cover; border-radius: 8px; border: 1px solid var(--gold); display: none; }
-    .brand-title { font-weight: 800; letter-spacing: 0.5px; color: var(--gold); font-size: 18px; }
-    .brand-sub { font-size: 11px; color: var(--ivory); opacity: 0.9; }
-    nav.topnav { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn {
-      border: 1px solid var(--gold); background: var(--gold); color: var(--navy);
-      padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px;
-    }
-    .btn.outline { background: transparent; color: var(--gold); }
-    .btn.dark { background: var(--navy); color: var(--gold); border-color: var(--navy); }
-    .btn.small { padding: 5px 10px; font-size: 12px; }
-    .container { max-width: 1140px; margin: 0 auto; padding: 18px 14px 48px; }
-    .view { display: none; }
-    .view.active { display: block; }
-    .hero {
-      background: linear-gradient(135deg, var(--navy), #1f3758);
-      color: var(--ivory); border-radius: 14px; padding: 24px 20px;
-      border: 1px solid var(--gold); margin-bottom: 18px;
-    }
-    .hero h1 { margin: 0 0 6px; color: var(--gold); font-size: 26px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 16px; margin-bottom: 14px;
-      box-shadow: 0 2px 8px rgba(20, 36, 58, 0.06);
-    }
-    .price { font-size: 24px; font-weight: 800; color: var(--navy); margin: 8px 0; }
-    label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
-    input, select, textarea {
-      width: 100%; padding: 10px; border-radius: 8px;
-      border: 1px solid #C9BDA8; background: #FFFDF9; font-size: 14px;
-    }
-    .badge {
-      display: inline-block; padding: 3px 9px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; background: #EFE5D1; color: var(--navy);
-    }
-    .badge.ok { background: #E3F6EC; color: var(--ok); }
-    .badge.warn { background: #FEF3C7; color: var(--warn); }
-    .badge.bad { background: #FEE4E2; color: var(--bad); }
-    .dash-wrap { display: grid; grid-template-columns: 240px 1fr; gap: 14px; align-items: start; }
-    .side-menu { display: flex; flex-direction: column; gap: 6px; }
-    .side-menu button {
-      text-align: left; width: 100%; background: var(--ivory); color: var(--navy);
-      border: 1px solid var(--border); padding: 9px 12px; border-radius: 8px; cursor: pointer; font-weight: 600;
-    }
-    .side-menu button.active { background: var(--navy); color: var(--gold); border-color: var(--gold); }
-    .dash-section { display: none; }
-    .dash-section.active { display: block; }
-    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 12px; }
-    .kpi { background: var(--ivory); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-    .kpi strong { display: block; font-size: 18px; color: var(--navy); }
-    .msg { padding: 10px 12px; border-radius: 8px; margin: 10px 0; font-size: 13px; display: none; }
-    .msg.show { display: block; }
-    .msg.ok { background: #E3F6EC; color: var(--ok); }
-    .msg.bad { background: #FEE4E2; color: var(--bad); }
-    .msg.warn { background: #FEF3C7; color: var(--warn); }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
-    @media (max-width: 780px) {
-      .dash-wrap { grid-template-columns: 1fr; }
-      .side-menu { flex-direction: row; overflow-x: auto; padding-bottom: 6px; }
-      .side-menu button { white-space: nowrap; width: auto; }
-    }
+    :root { --navy:#14243A; --gold:#D6B36A; --ivory:#FFF9F0; --card:#FFFFFF; --border:#E5D9C3; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Arial,sans-serif; background:var(--ivory); color:var(--navy); }
+    header { background:var(--navy); color:var(--ivory); border-bottom:2px solid var(--gold); padding:12px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+    .brand { display:flex; align-items:center; gap:10px; }
+    .brand img { width:38px; height:38px; border-radius:8px; border:1px solid var(--gold); display:none; object-fit:cover; }
+    .btn { background:var(--gold); color:var(--navy); border:1px solid var(--gold); padding:8px 12px; border-radius:8px; font-weight:700; cursor:pointer; font-size:13px; }
+    .btn.outline { background:transparent; color:var(--gold); }
+    .btn.dark { background:var(--navy); color:var(--gold); }
+    .btn.sm { padding:5px 9px; font-size:12px; }
+    .wrap { max-width:1100px; margin:0 auto; padding:14px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:12px; }
+    .admin-top { background:var(--navy); color:var(--ivory); border:2px solid var(--gold); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+    .view, .sec, .asec { display:none; }
+    .view.active, .sec.active, .asec.active { display:block; }
+    .grid3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; }
+    label { display:block; font-size:13px; font-weight:700; margin:8px 0 3px; }
+    input, select, textarea { width:100%; padding:9px; border:1px solid #C9BDA8; border-radius:8px; background:#FFFDF9; }
+    .menu { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+    .menu button.active { background:var(--navy); color:var(--gold); }
+    .msg { display:none; padding:10px; border-radius:8px; margin-bottom:10px; font-size:13px; font-weight:700; }
+    .msg.show { display:block; background:#FEF3C7; color:#92400E; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { border-bottom:1px solid var(--border); padding:7px; text-align:left; }
   </style>
 </head>
 <body>
-  <header class="topbar">
+  <header>
     <div class="brand">
-      <img id="headerLogo" alt="SUCCESS RIDER Logo" />
+      <img id="hdrLogo" alt="Logo" />
       <div>
-        <div class="brand-title">SUCCESS RIDER</div>
-        <div class="brand-sub">Learn • Work • Grow • Earn</div>
+        <div style="color:var(--gold);font-weight:800">SUCCESS RIDER</div>
+        <div style="font-size:11px">Learn • Work • Grow • Earn</div>
       </div>
     </div>
-    <nav class="topnav">
-      <button class="btn small outline" onclick="showView('homeView')">Home</button>
-      <button class="btn small outline" onclick="showView('loginView')">Login</button>
-      <button class="btn small" onclick="showView('registerView')">Register</button>
-      <button class="btn small outline" id="navDashBtn" style="display:none" onclick="showView('dashboardView')">Dashboard</button>
-      <button class="btn small outline" id="navAdminBtn" style="display:none" onclick="showView('adminView')">Admin</button>
-    </nav>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn sm outline" onclick="showView('homeView')">Home</button>
+      <button class="btn sm outline" onclick="showView('loginView')">Login</button>
+      <button class="btn sm" onclick="showView('regView')">Register</button>
+      <button class="btn sm outline" id="btnDash" style="display:none" onclick="showView('dashView')">Dashboard</button>
+      <button class="btn sm outline" id="btnAdmin" style="display:none" onclick="showView('adminView')">Admin</button>
+    </div>
   </header>
 
-  <main class="container">
-    <div id="globalAlert" class="msg"></div>
+  <main class="wrap">
+    <!-- TOP ADMIN PANEL BAR -->
+    <div class="card admin-top">
+      <div><strong>ADMIN PANEL</strong> — Manage members, deposits, products, tasks & withdrawals</div>
+      <button class="btn sm" onclick="openAdminTop()">Open Admin Panel</button>
+    </div>
+
+    <div id="alertBox" class="msg"></div>
 
     <!-- HOME -->
     <section id="homeView" class="view active">
-      <div class="hero">
-        <h1>SUCCESS RIDER</h1>
-        <p>Learn • Work • Grow • Earn — Online earning, skill training, product selling & team network.</p>
-        <button class="btn" onclick="showView('registerView')">Join Now</button>
-        <button class="btn outline" onclick="showView('loginView')">Member Login</button>
+      <div class="card" style="background:var(--navy);color:var(--ivory);border-color:var(--gold)">
+        <h2 style="margin:0 0 6px;color:var(--gold)">SUCCESS RIDER</h2>
+        <p style="margin:0 0 10px">Learn • Work • Grow • Earn</p>
+        <button class="btn sm" onclick="showView('regView')">Join Now</button>
       </div>
-      <div class="card">
-        <h3>Membership Plans</h3>
-        <div class="grid-3">
-          <div class="card">
-            <span class="badge">Basic</span>
-            <div class="price">Rs.500</div>
-            <p>Starter access to tasks, training & referral tracking.</p>
-            <button class="btn small" onclick="selectPlanAndRegister('Basic', 500)">Select Basic</button>
-          </div>
-          <div class="card">
-            <span class="badge">Standard</span>
-            <div class="price">Rs.1,000</div>
-            <p>Expanded review/Gmail work, selling & team rewards.</p>
-            <button class="btn small" onclick="selectPlanAndRegister('Standard', 1000)">Select Standard</button>
-          </div>
-          <div class="card">
-            <span class="badge">Pro</span>
-            <div class="price">Rs.1,500</div>
-            <p>Full access to all available sections, bonuses & priority support.</p>
-            <button class="btn small" onclick="selectPlanAndRegister('Pro', 1500)">Select Pro</button>
-          </div>
-        </div>
+      <div class="grid3">
+        <div class="card"><b>Basic</b><h3>Rs.500</h3><button class="btn sm" onclick="pickPlan('Basic',500)">Select</button></div>
+        <div class="card"><b>Standard</b><h3>Rs.1,000</h3><button class="btn sm" onclick="pickPlan('Standard',1000)">Select</button></div>
+        <div class="card"><b>Pro</b><h3>Rs.1,500</h3><button class="btn sm" onclick="pickPlan('Pro',1500)">Select</button></div>
       </div>
     </section>
 
     <!-- REGISTER -->
-    <section id="registerView" class="view">
+    <section id="regView" class="view">
       <div class="card">
-        <h2>Member Registration</h2>
-        <form id="registerForm">
-          <label>Full Name</label><input id="regName" required />
-          <label>Username</label><input id="regUsername" required />
-          <label>Email Address</label><input type="email" id="regEmail" required />
-          <label>Mobile Number</label><input id="regMobile" required />
-          <label>Password</label><input type="password" id="regPassword" minlength="6" required />
-          <label>Confirm Password</label><input type="password" id="regConfirm" minlength="6" required />
-          <label>Referral Code (Optional)</label><input id="regRef" />
-          <label>Membership Plan</label>
-          <select id="regPlan">
+        <h3>Register</h3>
+        <form id="regForm">
+          <label>Full Name</label><input id="rName" required />
+          <label>Username</label><input id="rUser" required />
+          <label>Email</label><input type="email" id="rEmail" required />
+          <label>Mobile</label><input id="rMobile" required />
+          <label>Password</label><input type="password" id="rPass" minlength="6" required />
+          <label>Confirm Password</label><input type="password" id="rConfirm" minlength="6" required />
+          <label>Referral Code (Optional)</label><input id="rRef" />
+          <label>Plan</label>
+          <select id="rPlan">
             <option value="Basic|500">Basic - Rs.500</option>
             <option value="Standard|1000">Standard - Rs.1,000</option>
             <option value="Pro|1500">Pro - Rs.1,500</option>
           </select>
-          <label><input type="checkbox" id="regTerms" required style="width:auto" /> I accept Terms & Conditions</label>
-          <button class="btn" type="submit">Create Account & Continue to Payment</button>
+          <label><input type="checkbox" id="rTerms" required style="width:auto" /> Terms & Conditions</label>
+          <button class="btn" type="submit">Register & Go to Payment</button>
         </form>
       </div>
     </section>
@@ -179,115 +99,90 @@
     <!-- LOGIN -->
     <section id="loginView" class="view">
       <div class="card">
-        <h2>Login</h2>
+        <h3>Login</h3>
         <form id="loginForm">
-          <label>Email Address</label><input type="email" id="loginEmail" required />
-          <label>Password</label><input type="password" id="loginPassword" required />
-          <label><input type="checkbox" id="rememberSession" checked style="width:auto" /> Remember Login Session</label>
+          <label>Email</label><input type="email" id="lEmail" required />
+          <label>Password</label><input type="password" id="lPass" required />
+          <label><input type="checkbox" id="lRem" checked style="width:auto" /> Remember Session</label>
           <button class="btn" type="submit">Login</button>
-          <button class="btn outline dark" type="button" onclick="sendPasswordReset()">Forgot Password</button>
+          <button class="btn dark" type="button" onclick="resetPass()">Forgot Password</button>
         </form>
       </div>
     </section>
 
-    <!-- MEMBERSHIP PAYMENT SUBMISSION -->
-    <section id="paymentView" class="view">
+    <!-- PAYMENT -->
+    <section id="payView" class="view">
       <div class="card">
-        <h2>Membership Payment Submission</h2>
-        <p id="paymentStatusBanner" class="msg warn show">Status: Pending — Complete payment details for admin approval.</p>
-        <form id="paymentForm">
-          <label>Selected Membership</label><input id="payPlan" readonly />
-          <label>Membership Amount (Rs.)</label><input id="payAmount" readonly />
-          <label>Payment Method</label>
-          <select id="payMethod" required>
-            <option value="JazzCash">JazzCash</option>
-            <option value="EasyPaisa">EasyPaisa</option>
-          </select>
-          <label>Sender Account Number</label><input id="paySender" required />
-          <label>Transaction ID</label><input id="payTrxId" required />
-          <label>Payment Screenshot</label><input type="file" id="payScreenshot" accept="image/*" required />
-          <button class="btn" type="submit">Submit Payment for Approval</button>
+        <h3>Membership Payment Submission</h3>
+        <div id="payStatus" class="msg show">Status: Pending</div>
+        <form id="payForm">
+          <label>Plan</label><input id="pPlan" readonly />
+          <label>Amount (Rs.)</label><input id="pAmt" readonly />
+          <label>Method</label><select id="pMethod"><option>JazzCash</option><option>EasyPaisa</option></select>
+          <label>Sender Account</label><input id="pSender" required />
+          <label>Transaction ID</label><input id="pTrx" required />
+          <label>Screenshot</label><input type="file" id="pShot" accept="image/*" required />
+          <button class="btn" type="submit">Submit Payment</button>
         </form>
       </div>
     </section>
 
     <!-- MEMBER DASHBOARD -->
-    <section id="dashboardView" class="view">
-      <div class="card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+    <section id="dashView" class="view">
+      <div class="card">
         <div class="brand">
-          <img id="dashLogo" alt="Dashboard Logo" />
-          <div>
-            <strong id="dashWelcome">Welcome, Member</strong>
-            <div id="dashPlanBadge" class="badge">Plan: -</div>
-            <div id="dashStatusBadge" class="badge warn">Status: Pending</div>
-          </div>
+          <img id="dLogo" alt="Logo" />
+          <div><strong id="dWelcome">Welcome</strong> <span id="dBadge"></span></div>
         </div>
-        <button class="btn small outline dark" onclick="logoutUser()">Logout</button>
+        <div class="menu" id="mMenu">
+          <button class="btn sm" data-s="sProf">1. My Profile</button>
+          <button class="btn sm outline dark" data-s="sMem">2. My Membership</button>
+          <button class="btn sm outline dark" data-s="sUpg">3. Upgrade Membership</button>
+          <button class="btn sm outline dark" data-s="sRev">4. Review Work</button>
+          <button class="btn sm outline dark" data-s="sGm">5. Gmail Work</button>
+          <button class="btn sm outline dark" data-s="sSoon">6. Coming Soon Work</button>
+          <button class="btn sm outline dark" data-s="sGame">7. Gaming Section</button>
+          <button class="btn sm outline dark" data-s="sProd">8. Product Selling</button>
+          <button class="btn sm outline dark" data-s="sEarn">9. My Earnings</button>
+          <button class="btn sm outline dark" data-s="sWd">10. Withdrawal History</button>
+          <button class="btn sm outline dark" data-s="sTeam">11. My Team</button>
+          <button class="btn sm outline dark" data-s="sTrn">12. Training & Courses</button>
+          <button class="btn sm outline dark" data-s="sAnn">13. Announcements</button>
+          <button class="btn sm outline dark" data-s="sSup">14. Help & Support</button>
+          <button class="btn sm dark" onclick="logoutNow()">15. Logout</button>
+        </div>
       </div>
-
-      <div class="dash-wrap">
-        <div class="card side-menu" id="memberMenu">
-          <button data-sec="secProfile" class="active">1. My Profile</button>
-          <button data-sec="secMembership">2. My Membership</button>
-          <button data-sec="secUpgrade">3. Upgrade Membership</button>
-          <button data-sec="secReview">4. Review Work</button>
-          <button data-sec="secGmail">5. Gmail Work</button>
-          <button data-sec="secComing">6. Coming Soon Work</button>
-          <button data-sec="secGaming">7. Gaming Section</button>
-          <button data-sec="secProducts">8. Product Selling</button>
-          <button data-sec="secEarnings">9. My Earnings</button>
-          <button data-sec="secWithdrawals">10. Withdrawal History</button>
-          <button data-sec="secTeam">11. My Team</button>
-          <button data-sec="secTraining">12. Training & Courses</button>
-          <button data-sec="secAnnouncements">13. Announcements</button>
-          <button data-sec="secSupport">14. Help & Support</button>
-          <button onclick="logoutUser()">15. Logout</button>
+      <div class="card">
+        <div id="sProf" class="sec active"><h4>My Profile</h4><div id="profBox"></div></div>
+        <div id="sMem" class="sec"><h4>My Membership</h4><div id="memBox"></div></div>
+        <div id="sUpg" class="sec"><h4>Upgrade Membership</h4><button class="btn sm" onclick="showView('payView')">Submit Upgrade Payment</button></div>
+        <div id="sRev" class="sec"><h4>Review Work</h4><div id="revBox"></div></div>
+        <div id="sGm" class="sec"><h4>Gmail Work</h4><p>Never share passwords or OTPs.</p><div id="gmBox"></div></div>
+        <div id="sSoon" class="sec"><h4>Coming Soon Work</h4><p>Ads Watching • Social Media Engagement</p></div>
+        <div id="sGame" class="sec"><h4>Gaming Section</h4><div id="gameBox"></div></div>
+        <div id="sProd" class="sec"><h4>Product Selling</h4><div id="prodBox"></div></div>
+        <div id="sEarn" class="sec">
+          <h4>My Earnings</h4>
+          <div id="earnKpi"></div>
+          <form id="wdForm">
+            <label>Amount (Min Rs.100)</label><input type="number" id="wdAmt" min="100" required />
+            <label>Method</label><select id="wdMeth"><option>JazzCash</option><option>EasyPaisa</option></select>
+            <label>Account No</label><input id="wdAcc" required />
+            <label>Account Holder</label><input id="wdHold" required />
+            <button class="btn sm" type="submit">Withdraw</button>
+          </form>
         </div>
-
-        <div class="card">
-          <div id="secProfile" class="dash-section active"><h3>My Profile</h3><div id="profileDetails"></div></div>
-          <div id="secMembership" class="dash-section"><h3>My Membership</h3><div id="membershipDetails"></div></div>
-          <div id="secUpgrade" class="dash-section"><h3>Upgrade Membership</h3><p>Choose a higher plan and submit payment proof.</p><button class="btn small" onclick="showView('paymentView')">Open Payment Page</button></div>
-          <div id="secReview" class="dash-section"><h3>Review Work</h3><div id="reviewTasksList"></div></div>
-          <div id="secGmail" class="dash-section"><h3>Gmail Work</h3><p>Never share passwords, OTPs, or recovery info.</p><div id="gmailTasksList"></div></div>
-          <div id="secComing" class="dash-section"><h3>Coming Soon Work</h3><span class="badge warn">Ads Watching — Coming Soon</span> <span class="badge warn">Social Media Engagement — Coming Soon</span></div>
-          <div id="secGaming" class="dash-section"><h3>Gaming Section</h3><div id="gamingLinksList"></div></div>
-          <div id="secProducts" class="dash-section"><h3>Product Selling</h3><div id="productsList"></div></div>
-          <div id="secEarnings" class="dash-section">
-            <h3>My Earnings</h3>
-            <div class="kpi-row">
-              <div class="kpi">Total Earnings<strong id="kpiTotal">Rs.0</strong></div>
-              <div class="kpi">Approved Earnings<strong id="kpiApproved">Rs.0</strong></div>
-              <div class="kpi">Pending Earnings<strong id="kpiPending">Rs.0</strong></div>
-              <div class="kpi">Withdrawable<strong id="kpiWithdrawable">Rs.0</strong></div>
-            </div>
-            <form id="withdrawForm">
-              <label>Withdraw Amount (Min Rs.100, No Fee, 1-3 working days)</label>
-              <input type="number" id="wdAmount" min="100" required />
-              <label>Method</label><select id="wdMethod"><option>JazzCash</option><option>EasyPaisa</option></select>
-              <label>Account Number</label><input id="wdAccount" required />
-              <label>Account Holder Name</label><input id="wdHolder" required />
-              <button class="btn" type="submit">Request Withdrawal</button>
-            </form>
-            <h4>Earnings History</h4><div id="earningsHistory"></div>
-          </div>
-          <div id="secWithdrawals" class="dash-section"><h3>Withdrawal History</h3><div id="withdrawHistoryList"></div></div>
-          <div id="secTeam" class="dash-section"><h3>My Team</h3><div id="teamDetails"></div></div>
-          <div id="secTraining" class="dash-section">
-            <h3>Training & Courses</h3>
-            <p>Daily Online Class Time: <strong>11:00 AM</strong></p>
-            <ul><li>Poster & Logo Designing</li><li>Video Editing</li><li>Website Working</li></ul>
-            <div id="trainingList"></div>
-          </div>
-          <div id="secAnnouncements" class="dash-section"><h3>Announcements</h3><div id="memberAnnouncements"></div></div>
-          <div id="secSupport" class="dash-section">
-            <h3>Help & Support</h3>
-            <form id="supportForm">
-              <label>Subject</label><input id="supSubject" required />
-              <label>Message</label><textarea id="supMessage" required></textarea>
-              <button class="btn" type="submit">Send Message</button>
-            </form>
-          </div>
+        <div id="sWd" class="sec"><h4>Withdrawal History</h4><div id="wdHistBox"></div></div>
+        <div id="sTeam" class="sec"><h4>My Team</h4><div id="teamBox"></div></div>
+        <div id="sTrn" class="sec"><h4>Training & Courses</h4><p>Daily Class: 11:00 AM — Poster & Logo Designing, Video Editing, Website Working</p></div>
+        <div id="sAnn" class="sec"><h4>Announcements</h4><div id="annBox"></div></div>
+        <div id="sSup" class="sec">
+          <h4>Help & Support</h4>
+          <form id="supForm">
+            <label>Subject</label><input id="supSub" required />
+            <label>Message</label><textarea id="supMsg" required></textarea>
+            <button class="btn sm" type="submit">Send</button>
+          </form>
         </div>
       </div>
     </section>
@@ -295,86 +190,34 @@
     <!-- ADMIN PANEL -->
     <section id="adminView" class="view">
       <div class="card">
-        <h2>SUCCESS RIDER — Admin Panel</h2>
-        <label>Upload Brand Logo (Header & Dashboard)</label>
-        <input type="file" id="logoUploadInput" accept="image/*" />
-        <div id="adminMenu" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px">
-          <button class="btn small" data-admintab="admOverview">1. Overview</button>
-          <button class="btn small outline dark" data-admintab="admMembers">2. Members</button>
-          <button class="btn small outline dark" data-admintab="admPayments">3. Payment Approvals</button>
-          <button class="btn small outline dark" data-admintab="admMemberships">4. Memberships</button>
-          <button class="btn small outline dark" data-admintab="admTasks">5. Work Mgmt</button>
-          <button class="btn small outline dark" data-admintab="admSubmissions">6. Submissions</button>
-          <button class="btn small outline dark" data-admintab="admGmail">7. Gmail Work</button>
-          <button class="btn small outline dark" data-admintab="admGaming">8. Gaming Links</button>
-          <button class="btn small outline dark" data-admintab="admProducts">9. Products</button>
-          <button class="btn small outline dark" data-admintab="admOrders">10. Orders</button>
-          <button class="btn small outline dark" data-admintab="admEarnings">11. Earnings</button>
-          <button class="btn small outline dark" data-admintab="admWithdrawals">12. Withdrawals</button>
-          <button class="btn small outline dark" data-admintab="admReferrals">13. Referrals</button>
-          <button class="btn small outline dark" data-admintab="admTraining">14. Training</button>
-          <button class="btn small outline dark" data-admintab="admAnnouncements">15. Announcements</button>
-          <button class="btn small outline dark" data-admintab="admSupport">16. Support</button>
-          <button class="btn small outline dark" data-admintab="admLogs">17. Audit Logs</button>
+        <h3>ADMIN PANEL</h3>
+        <label>Upload Logo</label><input type="file" id="logoFile" accept="image/*" />
+        <div class="menu" id="aMenu">
+          <button class="btn sm" data-a="aOver">1. Overview</button>
+          <button class="btn sm outline dark" data-a="aMem">2. Members</button>
+          <button class="btn sm outline dark" data-a="aPay">3. Payments</button>
+          <button class="btn sm outline dark" data-a="aTask">4. Tasks</button>
+          <button class="btn sm outline dark" data-a="aProd">5. Products</button>
+          <button class="btn sm outline dark" data-a="aWd">6. Withdrawals</button>
+          <button class="btn sm outline dark" data-a="aAnn">7. Announcements</button>
         </div>
       </div>
-      <div class="card" id="adminContent">
-        <div id="admOverview" class="dash-section active"><h3>Dashboard Overview</h3><div id="admStats"></div></div>
-        <div id="admMembers" class="dash-section"><h3>Member Management</h3><div id="admMembersTable"></div></div>
-        <div id="admPayments" class="dash-section"><h3>Payment Approvals</h3><div id="admDepositsTable"></div></div>
-        <div id="admMemberships" class="dash-section"><h3>Membership Management</h3><div id="admMembershipsInfo"></div></div>
-        <div id="admTasks" class="dash-section">
-          <h3>Work Management</h3>
-          <input id="newTaskTitle" placeholder="Task Title" />
-          <input id="newTaskReward" type="number" placeholder="Reward (Rs.)" />
-          <button class="btn small" onclick="adminAddTask()">Add Task</button>
-        </div>
-        <div id="admSubmissions" class="dash-section"><h3>Work Submission Review</h3><div id="admSubmissionsList"></div></div>
-        <div id="admGmail" class="dash-section"><h3>Gmail Work Management</h3><div id="admGmailBox"></div></div>
-        <div id="admGaming" class="dash-section">
-          <h3>Gaming Links Management</h3>
-          <input id="newGameTitle" placeholder="Game Name" />
-          <input id="newGameUrl" placeholder="Game URL" />
-          <button class="btn small" onclick="adminAddGame()">Add Game</button>
-        </div>
-        <div id="admProducts" class="dash-section">
-          <h3>Product Management</h3>
-          <input id="prodName" placeholder="Product Name" />
-          <input id="prodPrice" type="number" placeholder="Customer Price" />
-          <input id="prodBonus" type="number" placeholder="Member Bonus" />
-          <input id="prodImg" placeholder="Image URL" />
-          <textarea id="prodDesc" placeholder="Description"></textarea>
-          <button class="btn small" onclick="adminAddProduct()">Add Product</button>
-        </div>
-        <div id="admOrders" class="dash-section"><h3>Order Management</h3><div id="admOrdersList"></div></div>
-        <div id="admEarnings" class="dash-section"><h3>Earnings Management</h3><div id="admEarningsList"></div></div>
-        <div id="admWithdrawals" class="dash-section"><h3>Withdrawal Management</h3><div id="admWithdrawalsTable"></div></div>
-        <div id="admReferrals" class="dash-section"><h3>Referral Management</h3><div id="admReferralsList"></div></div>
-        <div id="admTraining" class="dash-section"><h3>Training & Courses Management</h3><div id="admTrainingBox"><</div>
-        <div id="admAnnouncements" class="dash-section">
-          <h3>Announcements</h3>
-          <input id="annText" placeholder="Publish announcement" />
-          <button class="btn small" onclick="adminPublishAnnouncement()">Publish</button>
-        </div>
-        <div id="admSupport" class="dash-section"><h3>Help & Support Messages</h3><div id="admSupportList"></div></div>
-        <div id="admLogs" class="dash-section"><h3>Activity & Audit Logs</h3><div id="admLogsList"></div></div>
+      <div class="card">
+        <div id="aOver" class="asec active"><h4>Overview</h4><div id="aStats"></div></div>
+        <div id="aMem" class="asec"><h4>Members</h4><div id="aMembers"></div></div>
+        <div id="aPay" class="asec"><h4>Payment Approvals</h4><div id="aDeposits"></div></div>
+        <div id="aTask" class="asec"><h4>Add Task</h4><input id="tTitle" placeholder="Title" /><input id="tPay" type="number" placeholder="Reward" /><button class="btn sm" onclick="addTask()">Save</button></div>
+        <div id="aProd" class="asec"><h4>Add Product</h4><input id="prName" placeholder="Name" /><input id="prPrice" type="number" placeholder="Price" /><input id="prBonus" type="number" placeholder="Bonus" /><button class="btn sm" onclick="addProd()">Save</button></div>
+        <div id="aWd" class="asec"><h4>Withdrawals</h4><div id="aWithdraws"></div></div>
+        <div id="aAnn" class="asec"><h4>Announcements</h4><input id="anText" placeholder="Announcement" /><button class="btn sm" onclick="addAnn()">Publish</button></div>
       </div>
     </section>
   </main>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
-      signInWithEmailAndPassword, sendPasswordResetEmail, signOut,
-      setPersistence, browserLocalPersistence, browserSessionPersistence
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore, doc, getDoc, setDoc, addDoc, updateDoc,
-      collection, query, where, orderBy, getDocs, serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-    import {
-      getStorage, ref, uploadBytes, getDownloadURL
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
+    import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, setPersistence, browserLocalPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, collection, query, where, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCEVPyXI6Y965wEd8z2nRDAgGbm2SlFkoo",
@@ -389,288 +232,171 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const storage = getStorage(app);
+    let me = null, prof = null;
 
-    let currentUser = null;
-    let currentProfile = null;
+    const alertMsg = (t) => { const el = document.getElementById("alertBox"); el.textContent = t; el.className = "msg show"; };
+    window.pickPlan = (p, a) => { rPlan.value = `${p}|${a}`; showView("regView"); };
 
-    function showAlert(text, type = "ok") {
-      const el = document.getElementById("globalAlert");
-      el.textContent = text;
-      el.className = `msg show ${type}`;
-    }
-
-    window.showView = function(viewId) {
-      if (viewId === "dashboardView" && (!currentUser || currentProfile?.membershipStatus !== "active")) {
-        showAlert("Dashboard is locked until admin approves your membership payment.", "warn");
-        viewId = currentUser ? "paymentView" : "loginView";
+    window.showView = (id) => {
+      if (id === "dashView" && (!me || prof?.membershipStatus !== "active")) {
+        alertMsg("Payment approval required for dashboard.");
+        id = me ? "payView" : "loginView";
       }
-      if (viewId === "adminView" && currentProfile?.role !== "admin") {
-        showAlert("Admin access denied.", "bad");
-        return;
-      }
+      if (id === "adminView" && prof?.role !== "admin") return alertMsg("Admin role required.");
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      document.getElementById(viewId)?.classList.add("active");
-      if (viewId === "adminView") loadAdminPanel();
-      if (viewId === "dashboardView") loadMemberData();
+      document.getElementById(id)?.classList.add("active");
+      if (id === "dashView") loadDash();
+      if (id === "adminView") loadAdmin();
     };
 
-    window.selectPlanAndRegister = function(plan, amount) {
-      document.getElementById("regPlan").value = `${plan}|${amount}`;
-      showView("registerView");
+    window.openAdminTop = () => {
+      if (!me) return showView("loginView");
+      if (prof?.role !== "admin") return alertMsg("Set role: admin in Firestore users/{uid}.");
+      showView("adminView");
     };
 
-    async function writeAuditLog(action, meta = {}) {
-      if (!currentUser) return;
-      await addDoc(collection(db, "audit_logs"), {
-        actorUid: currentUser.uid, action, meta, createdAt: serverTimestamp()
+    document.querySelectorAll("#mMenu button[data-s]").forEach(b => b.onclick = () => {
+      document.querySelectorAll("#mMenu button").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      document.querySelectorAll(".sec").forEach(s => s.classList.remove("active"));
+      document.getElementById(b.dataset.s)?.classList.add("active");
+    });
+
+    document.querySelectorAll("#aMenu button[data-a]").forEach(b => b.onclick = () => {
+      document.querySelectorAll(".asec").forEach(s => s.classList.remove("active"));
+      document.getElementById(b.dataset.a)?.classList.add("active");
+    });
+
+    regForm.onsubmit = async (e) => {
+      e.preventDefault();
+      if (rPass.value !== rConfirm.value) return alertMsg("Passwords do not match.");
+      const [plan, amt] = rPlan.value.split("|");
+      const cred = await createUserWithEmailAndPassword(auth, rEmail.value.trim(), rPass.value);
+      await setDoc(doc(db, "users", cred.user.uid), {
+        name: rName.value.trim(), username: rUser.value.trim(), email: rEmail.value.trim(),
+        mobile: rMobile.value.trim(), referralCode: "SR" + cred.user.uid.slice(0, 6).toUpperCase(),
+        referredBy: rRef.value.trim() || null, plan, planAmount: Number(amt),
+        membershipStatus: "pending", role: "member", createdAt: serverTimestamp()
       });
-    }
+      pPlan.value = plan; pAmt.value = amt;
+      showView("payView");
+    };
 
-    // Logo upload (saved to settings/branding)
-    document.getElementById("logoUploadInput")?.addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file || currentProfile?.role !== "admin") return;
-      const snap = await uploadBytes(ref(storage, "branding/logo"), file);
+    loginForm.onsubmit = async (e) => {
+      e.preventDefault();
+      await setPersistence(auth, lRem.checked ? browserLocalPersistence : browserSessionPersistence);
+      await signInWithEmailAndPassword(auth, lEmail.value.trim(), lPass.value);
+    };
+
+    window.resetPass = async () => {
+      if (!lEmail.value.trim()) return alertMsg("Enter email first.");
+      await sendPasswordResetEmail(auth, lEmail.value.trim());
+      alertMsg("Reset link sent.");
+    };
+
+    window.logoutNow = async () => { await signOut(auth); prof = null; showView("homeView"); };
+
+    payForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const f = pShot.files[0];
+      const snap = await uploadBytes(ref(storage, `deposits/${me.uid}/${Date.now()}_${f.name}`), f);
+      const url = await getDownloadURL(snap.ref);
+      await addDoc(collection(db, "deposits"), {
+        uid: me.uid, plan: pPlan.value, amount: Number(pAmt.value), method: pMethod.value,
+        senderAccount: pSender.value.trim(), transactionId: pTrx.value.trim(), screenshotUrl: url,
+        status: "pending", createdAt: serverTimestamp()
+      });
+      payStatus.textContent = "Status: Pending — Waiting for admin approval.";
+      alertMsg("Payment submitted.");
+    };
+
+    logoFile.onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f || prof?.role !== "admin") return;
+      const snap = await uploadBytes(ref(storage, "branding/logo"), f);
       const url = await getDownloadURL(snap.ref);
       await setDoc(doc(db, "settings", "branding"), { logoUrl: url }, { merge: true });
       applyLogo(url);
-      await writeAuditLog("UPLOAD_LOGO", { url });
-      showAlert("Logo updated.");
-    });
+    };
 
     function applyLogo(url) {
       if (!url) return;
-      ["headerLogo", "dashLogo"].forEach(id => {
-        const img = document.getElementById(id);
-        if (img) { img.src = url; img.style.display = "inline-block"; }
-      });
+      [hdrLogo, dLogo].forEach(img => { img.src = url; img.style.display = "inline-block"; });
     }
 
-    // Register (no password stored in Firestore)
-    document.getElementById("registerForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const pw = regPassword.value;
-      if (pw !== regConfirm.value) return showAlert("Passwords do not match.", "bad");
-      const [plan, amount] = regPlan.value.split("|");
-      const cred = await createUserWithEmailAndPassword(auth, regEmail.value.trim(), pw);
-      const uid = cred.user.uid;
-      const refCode = `SR${uid.slice(0, 6).toUpperCase()}`;
-      await setDoc(doc(db, "users", uid), {
-        name: regName.value.trim(),
-        username: regUsername.value.trim(),
-        email: regEmail.value.trim(),
-        mobile: regMobile.value.trim(),
-        referralCode: refCode,
-        referredBy: regRef.value.trim() || null,
-        plan, planAmount: Number(amount),
-        membershipStatus: "pending",
-        role: "member",
-        createdAt: serverTimestamp()
-      });
-      payPlan.value = plan;
-      payAmount.value = amount;
-      showView("paymentView");
-      showAlert("Account created. Please submit payment proof for admin approval.", "warn");
-    });
-
-    // Login
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      await setPersistence(auth, rememberSession.checked ? browserLocalPersistence : browserSessionPersistence);
-      await signInWithEmailAndPassword(auth, loginEmail.value.trim(), loginPassword.value);
-    });
-
-    window.sendPasswordReset = async function() {
-      const email = loginEmail.value.trim();
-      if (!email) return showAlert("Enter your email first.", "warn");
-      await sendPasswordResetEmail(auth, email);
-      showAlert("Password reset email sent.");
-    };
-
-    window.logoutUser = async function() {
-      await signOut(auth);
-      currentProfile = null;
-      navDashBtn.style.display = "none";
-      navAdminBtn.style.display = "none";
-      showView("homeView");
-    };
-
-    // Deposit submission
-    document.getElementById("paymentForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!currentUser) return showAlert("Login first.", "bad");
-      const file = payScreenshot.files[0];
-      const snap = await uploadBytes(ref(storage, `deposits/${currentUser.uid}/${Date.now()}_${file.name}`), file);
-      const screenshotUrl = await getDownloadURL(snap.ref);
-      await addDoc(collection(db, "deposits"), {
-        uid: currentUser.uid,
-        plan: payPlan.value,
-        amount: Number(payAmount.value),
-        method: payMethod.value,
-        senderAccount: paySender.value.trim(),
-        transactionId: payTrxId.value.trim(),
-        screenshotUrl,
-        status: "pending",
-        createdAt: serverTimestamp()
-      });
-      paymentStatusBanner.textContent = "Status: Pending — Payment is waiting for admin approval.";
-      paymentStatusBanner.className = "msg warn show";
-      showAlert("Payment submitted. Waiting for admin approval.", "warn");
-    });
-
-    // Dashboard section switching (one section at a time)
-    document.querySelectorAll("#memberMenu button[data-sec]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#memberMenu button").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        document.querySelectorAll("#dashboardView .dash-section").forEach(s => s.classList.remove("active"));
-        document.getElementById(btn.dataset.sec)?.classList.add("active");
-      });
-    });
-
-    // Admin tab switching
-    document.querySelectorAll("#adminMenu button[data-admintab]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#adminContent .dash-section").forEach(s => s.classList.remove("active"));
-        document.getElementById(btn.dataset.admintab)?.classList.add("active");
-      });
-    });
-
-    async function loadMemberData() {
-      if (!currentUser || !currentProfile) return;
-      dashWelcome.textContent = `Welcome, ${currentProfile.name}`;
-      dashPlanBadge.textContent = `Plan: ${currentProfile.plan || "-"}`;
-      dashStatusBadge.textContent = `Status: ${currentProfile.membershipStatus || "pending"}`;
-      profileDetails.innerHTML = `<p>Username: ${currentProfile.username}</p><p>Email: ${currentProfile.email}</p><p>Mobile: ${currentProfile.mobile}</p>`;
-      membershipDetails.innerHTML = `<p>Plan: ${currentProfile.plan} (Rs.${currentProfile.planAmount})</p><p>Status: ${currentProfile.membershipStatus}</p>`;
-      const refLink = `${location.origin}${location.pathname}?ref=${currentProfile.referralCode}`;
-      teamDetails.innerHTML = `<p>Code: <strong>${currentProfile.referralCode}</strong></p><p>Link: ${refLink}</p>`;
-
-      const txSnap = await getDocs(query(collection(db, "wallet_transactions"), where("uid", "==", currentUser.uid)));
-      let approved = 0, pending = 0, withdrawn = 0, rows = "";
-      txSnap.forEach(d => {
-        const x = d.data();
-        if (x.type === "credit" && x.status === "approved") approved += Number(x.amount || 0);
-        if (x.type === "credit" && x.status === "pending") pending += Number(x.amount || 0);
-        if (x.type === "withdrawal" && x.status !== "rejected") withdrawn += Number(x.amount || 0);
-        rows += `<tr><td>${x.type}</td><td>Rs.${x.amount}</td><td>${x.status}</td><td>${x.reason || ""}</td></tr>`;
-      });
-      const withdrawable = Math.max(0, approved - withdrawn);
-      kpiTotal.textContent = `Rs.${approved + pending}`;
-      kpiApproved.textContent = `Rs.${approved}`;
-      kpiPending.textContent = `Rs.${pending}`;
-      kpiWithdrawable.textContent = `Rs.${withdrawable}`;
-      earningsHistory.innerHTML = `<table><tr><th>Type</th><th>Amount</th><th>Status</th><th>Reason</th></tr>${rows}</table>`;
-
-      const prodSnap = await getDocs(collection(db, "products"));
-      productsList.innerHTML = prodSnap.docs.map(d => {
-        const p = d.data();
-        return `<div class="card"><strong>${p.name}</strong> — Rs.${p.price} (Bonus: Rs.${p.bonus})<p>${p.description || ""}</p></div>`;
-      }).join("") || "<p>No products yet.</p>";
+    async function loadDash() {
+      dWelcome.textContent = `Welcome, ${prof.name}`;
+      dBadge.textContent = `(${prof.plan} • ${prof.membershipStatus})`;
+      profBox.innerHTML = `Email: ${prof.email}<br>Mobile: ${prof.mobile}`;
+      memBox.innerHTML = `Plan: ${prof.plan} — Rs.${prof.planAmount} (${prof.membershipStatus})`;
+      teamBox.innerHTML = `Code: <b>${prof.referralCode}</b>`;
+      const tx = await getDocs(query(collection(db, "wallet_transactions"), where("uid", "==", me.uid)));
+      let appAmt = 0;
+      tx.forEach(d => { if (d.data().type === "credit" && d.data().status === "approved") appAmt += Number(d.data().amount || 0); });
+      earnKpi.textContent = `Approved Balance: Rs.${appAmt}`;
+      const pr = await getDocs(collection(db, "products"));
+      prodBox.innerHTML = pr.docs.map(d => `<div><b>${d.data().name}</b> — Rs.${d.data().price} (Bonus Rs.${d.data().bonus})</div>`).join("");
     }
 
-    // Withdrawal request (record only; final payout & balance rules via backend)
-    withdrawForm.addEventListener("submit", async (e) => {
+    wdForm.onsubmit = async (e) => {
       e.preventDefault();
-      const amt = Number(wdAmount.value);
-      if (amt < 100) return showAlert("Minimum withdrawal is Rs.100.", "bad");
       await addDoc(collection(db, "withdraws"), {
-        uid: currentUser.uid, amount: amt, method: wdMethod.value,
-        accountNumber: wdAccount.value.trim(), accountHolder: wdHolder.value.trim(),
+        uid: me.uid, amount: Number(wdAmt.value), method: wdMeth.value,
+        accountNumber: wdAcc.value.trim(), accountHolder: wdHold.value.trim(),
         fee: 0, status: "pending", createdAt: serverTimestamp()
       });
-      showAlert("Withdrawal request submitted (1–3 working days).", "ok");
-    });
+      alertMsg("Withdrawal requested (1-3 working days).");
+    };
 
-    supportForm.addEventListener("submit", async (e) => {
+    supForm.onsubmit = async (e) => {
       e.preventDefault();
-      await addDoc(collection(db, "support_messages"), {
-        uid: currentUser.uid, subject: supSubject.value.trim(), message: supMessage.value.trim(),
-        createdAt: serverTimestamp()
-      });
-      supportForm.reset();
-      showAlert("Support message sent.");
-    });
-
-    // Admin actions
-    window.adminApproveDeposit = async function(depId, uid, approve) {
-      await updateDoc(doc(db, "deposits", depId), { status: approve ? "approved" : "rejected" });
-      await updateDoc(doc(db, "users", uid), { membershipStatus: approve ? "active" : "rejected" });
-      await writeAuditLog(approve ? "APPROVE_DEPOSIT" : "REJECT_DEPOSIT", { depId, uid });
-      loadAdminPanel();
+      await addDoc(collection(db, "support_messages"), { uid: me.uid, subject: supSub.value, message: supMsg.value, createdAt: serverTimestamp() });
+      supForm.reset(); alertMsg("Sent.");
     };
 
-    window.adminAddTask = async function() {
-      await addDoc(collection(db, "tasks"), { title: newTaskTitle.value.trim(), reward: Number(newTaskReward.value), status: "active" });
-      newTaskTitle.value = ""; newTaskReward.value = ""; showAlert("Task added.");
+    window.decideDep = async (id, uid, ok) => {
+      await updateDoc(doc(db, "deposits", id), { status: ok ? "approved" : "rejected" });
+      await updateDoc(doc(db, "users", uid), { membershipStatus: ok ? "active" : "rejected" });
+      loadAdmin();
     };
-    window.adminAddGame = async function() {
-      await addDoc(collection(db, "games"), { title: newGameTitle.value.trim(), url: newGameUrl.value.trim() });
-      newGameTitle.value = ""; newGameUrl.value = ""; showAlert("Game added.");
-    };
-    window.adminAddProduct = async function() {
-      await addDoc(collection(db, "products"), {
-        name: prodName.value.trim(), price: Number(prodPrice.value), bonus: Number(prodBonus.value),
-        imageUrl: prodImg.value.trim(), description: prodDesc.value.trim(), active: true
-      });
-      showAlert("Product added.");
-    };
-    window.adminPublishAnnouncement = async function() {
-      await addDoc(collection(db, "announcements"), { text: annText.value.trim(), createdAt: serverTimestamp() });
-      annText.value = ""; showAlert("Announcement published.");
-    };
+    window.addTask = async () => { await addDoc(collection(db, "tasks"), { title: tTitle.value, reward: Number(tPay.value), status: "active" }); alertMsg("Task saved."); };
+    window.addProd = async () => { await addDoc(collection(db, "products"), { name: prName.value, price: Number(prPrice.value), bonus: Number(prBonus.value), active: true }); alertMsg("Product saved."); };
+    window.addAnn = async () => { await addDoc(collection(db, "announcements"), { text: anText.value, createdAt: serverTimestamp() }); alertMsg("Published."); };
 
-    async function loadAdminPanel() {
-      const usersSnap = await getDocs(collection(db, "users"));
-      const depSnap = await getDocs(collection(db, "deposits"));
-      const wdSnap = await getDocs(collection(db, "withdraws"));
-      admStats.innerHTML = `<div class="kpi-row"><div class="kpi">Members<strong>${usersSnap.size}</strong></div><div class="kpi">Deposits<strong>${depSnap.size}</strong></div><div class="kpi">Withdrawals<strong>${wdSnap.size}</strong></div></div>`;
-
-      admMembersTable.innerHTML = `<table><tr><th>Name</th><th>Plan</th><th>Status</th><th>Role</th></tr>${
-        usersSnap.docs.map(d => { const u = d.data(); return `<tr><td>${u.name || ""}</td><td>${u.plan || ""}</td><td>${u.membershipStatus || ""}</td><td>${u.role || "member"}</td></tr>`; }).join("")
-      }</table>`;
-
-      admDepositsTable.innerHTML = `<table><tr><th>User</th><th>Plan</th><th>Amount</th><th>Trx ID</th><th>Status</th><th>Action</th></tr>${
-        depSnap.docs.map(d => {
-          const x = d.data();
-          return `<tr><td>${x.uid.slice(0,6)}</td><td>${x.plan}</td><td>Rs.${x.amount}</td><td>${x.transactionId}</td><td>${x.status}</td><td>
-            <button class="btn small" onclick="adminApproveDeposit('${d.id}','${x.uid}',true)">Approve</button>
-            <button class="btn small outline dark" onclick="adminApproveDeposit('${d.id}','${x.uid}',false)">Reject</button>
-          </td></tr>`;
-        }).join("")
-      }</table>`;
-
-      admWithdrawalsTable.innerHTML = `<table><tr><th>User</th><th>Amount</th><th>Method</th><th>Status</th></tr>${
-        wdSnap.docs.map(d => { const w = d.data(); return `<tr><td>${w.uid.slice(0,6)}</td><td>Rs.${w.amount}</td><td>${w.method}</td><td>${w.status}</td></tr>`; }).join("")
-      }</table>`;
+    async function loadAdmin() {
+      const u = await getDocs(collection(db, "users"));
+      const dep = await getDocs(collection(db, "deposits"));
+      const wd = await getDocs(collection(db, "withdraws"));
+      aStats.textContent = `Users: ${u.size} | Deposits: ${dep.size} | Withdrawals: ${wd.size}`;
+      aMembers.innerHTML = `<table><tr><th>Name</th><th>Plan</th><th>Status</th></tr>${u.docs.map(d => `<tr><td>${d.data().name||""}</td><td>${d.data().plan||""}</td><td>${d.data().membershipStatus||""}</td></tr>`).join("")}</table>`;
+      aDeposits.innerHTML = `<table><tr><th>User</th><th>Trx</th><th>Status</th><th>Action</th></tr>${dep.docs.map(d => {
+        const x = d.data();
+        return `<tr><td>${x.uid.slice(0,6)}</td><td>${x.transactionId}</td><td>${x.status}</td><td>
+          <button class="btn sm" onclick="decideDep('${d.id}','${x.uid}',true)">Approve</button>
+          <button class="btn sm dark" onclick="decideDep('${d.id}','${x.uid}',false)">Reject</button>
+        </td></tr>`;
+      }).join("")}</table>`;
+      aWithdraws.innerHTML = `<table><tr><th>User</th><th>Amount</th><th>Status</th></tr>${wd.docs.map(d => `<tr><td>${d.data().uid.slice(0,6)}</td><td>Rs.${d.data().amount}</td><td>${d.data().status}</td></tr>`).join("")}</table>`;
     }
 
-    onAuthStateChanged(auth, async (user) => {
-      currentUser = user;
-      const brandSnap = await getDoc(doc(db, "settings", "branding"));
-      if (brandSnap.exists()) applyLogo(brandSnap.data().logoUrl);
-
-      if (!user) return;
-      const uSnap = await getDoc(doc(db, "users", user.uid));
-      currentProfile = uSnap.exists() ? uSnap.data() : null;
-      if (!currentProfile) return;
-
-      navDashBtn.style.display = currentProfile.membershipStatus === "active" ? "inline-block" : "none";
-      navAdminBtn.style.display = currentProfile.role === "admin" ? "inline-block" : "none";
-
-      if (currentProfile.role === "admin") {
-        showView("adminView");
-      } else if (currentProfile.membershipStatus === "active") {
-        showView("dashboardView");
-      } else {
-        payPlan.value = currentProfile.plan || "Basic";
-        payAmount.value = currentProfile.planAmount || 500;
-        showView("paymentView");
-      }
+    onAuthStateChanged(auth, async (u) => {
+      me = u;
+      const b = await getDoc(doc(db, "settings", "branding"));
+      if (b.exists()) applyLogo(b.data().logoUrl);
+      if (!u) return;
+      const s = await getDoc(doc(db, "users", u.uid));
+      prof = s.exists() ? s.data() : null;
+      if (!prof) return;
+      btnDash.style.display = prof.membershipStatus === "active" ? "inline-block" : "none";
+      btnAdmin.style.display = prof.role === "admin" ? "inline-block" : "none";
+      if (prof.role === "admin") showView("adminView");
+      else if (prof.membershipStatus === "active") showView("dashView");
+      else { pPlan.value = prof.plan || "Basic"; pAmt.value = prof.planAmount || 500; showView("payView"); }
     });
   </script>
 </body>
 </html>
+
 
 
 
