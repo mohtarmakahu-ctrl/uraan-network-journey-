@@ -162,8 +162,8 @@
           <form id="wdForm">
             <label>Amount (Min Rs.100)</label><input type="number" id="wdAmt" min="100" required />
             <label>Method</label><select id="wdMeth"><option>JazzCash</option><option>EasyPaisa</option></select>
-            <label>Account No</label><input id="wdAcc" required />
-            <label>Account Holder</label><input id="wdHold" required />
+            <label>Account No</label><input type="text" id="wdAcc" required />
+            <label>Account Holder</label><input type="text" id="wdHold" required />
             <button class="btn sm" type="submit">Withdraw</button>
           </form>
         </div>
@@ -208,11 +208,10 @@
     </section>
   </main>
 
-  <div id="adminGateModal" class="card" style="display:none;position:fixed;inset:16px;z-index:99;max-width:420px;margin:auto;height:fit-content;border:2px solid var(--gold)">
-    <h3>Admin Access</h3>
-    <label>Admin Email</label><input type="email" id="admEmail" />
-    <label>Admin Password</label><input type="password" id="admPass" />
-    <label>Admin Code</label><input type="password" id="admCode" placeholder="Enter admin code" />
+  <div id="adminGateModal" class="card" style="display:none;position:fixed;inset:16px;z-index:99;max-width:360px;margin:auto;height:fit-content;border:2px solid var(--gold)">
+    <h3>Admin PIN</h3>
+    <label>Enter Admin PIN</label>
+    <input type="password" id="admPin" inputmode="numeric" maxlength="4" placeholder="7860" />
     <div style="display:flex;gap:8px;margin-top:10px">
       <button class="btn sm" onclick="verifyAdminGate()">Enter</button>
       <button class="btn sm outline dark" onclick="closeAdminGate()">Close</button>
@@ -247,11 +246,27 @@
         alertMsg("Payment approval required for dashboard.");
         id = me ? "payView" : "loginView";
       }
-      if (id === "adminView" && prof?.role !== "admin") return alertMsg("Admin role required.");
+      if (id === "adminView" && prof?.role !== "admin") return alertMsg("Enter Admin PIN 7860 first.");
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.getElementById(id)?.classList.add("active");
       if (id === "dashView") loadDash();
       if (id === "adminView") loadAdmin();
+    };
+
+    window.openAdminGate = () => {
+      document.getElementById("admPin").value = "";
+      document.getElementById("adminGateModal").style.display = "block";
+    };
+    window.closeAdminGate = () => {
+      document.getElementById("adminGateModal").style.display = "none";
+    };
+    window.verifyAdminGate = () => {
+      const pin = document.getElementById("admPin").value.trim();
+      if (pin !== "7860") return alertMsg("Wrong PIN.");
+      prof = { ...(prof || {}), role: "admin" };
+      btnAdmin.style.display = "inline-block";
+      closeAdminGate();
+      showView("adminView");
     };
 
     document.querySelectorAll("#mMenu button[data-s]").forEach(b => b.onclick = () => {
@@ -293,7 +308,7 @@
       alertMsg("Reset link sent.");
     };
 
-    window.logoutNow = async () => { await signOut(auth); prof = null; showView("homeView"); };
+    window.logoutNow = async () => { await signOut(auth); prof = null; btnAdmin.style.display = "none"; showView("homeView"); };
 
     payForm.onsubmit = async (e) => {
       e.preventDefault();
@@ -392,29 +407,7 @@
       else if (prof.membershipStatus === "active") showView("dashView");
       else { pPlan.value = prof.plan || "Basic"; pAmt.value = prof.planAmount || 500; showView("payView"); }
     });
-
-    window.openAdminGate = function() {
-      document.getElementById("adminGateModal").style.display = "block";
-    };
-    window.closeAdminGate = function() {
-      document.getElementById("adminGateModal").style.display = "none";
-    };
-    window.verifyAdminGate = async function() {
-      const email = document.getElementById("admEmail").value.trim();
-      const pass = document.getElementById("admPass").value;
-      const code = document.getElementById("admCode").value.trim();
-      if (!email || !pass || !code) return alertMsg("Email, password, and admin code are required.");
-      try {
-        const cred = await signInWithEmailAndPassword(auth, email, pass);
-        const snap = await getDoc(doc(db, "users", cred.user.uid));
-        const userData = snap.exists() ? snap.data() : null;
-        if (userData?.role !== "admin") return alertMsg("Admin role required in Firestore users/{uid}.");
-        closeAdminGate();
-        showView("adminView");
-      } catch (err) {
-        alertMsg(err.message || "Admin verification failed.");
-      }
-    };
   </script>
 </body>
 </html>
+
