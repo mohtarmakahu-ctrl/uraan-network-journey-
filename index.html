@@ -4,426 +4,374 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SUCCESS RIDER</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = { theme: { extend: { colors: { navy: '#14243A', gold: '#D6B36A', ivory: '#FFF9F0' } } } };
-  </script>
+  <style>
+    :root {
+      --bg: #0b1020; --card: #121931; --card-2: #182242; --text: #eef2ff;
+      --muted: #9aa7cc; --accent: #3b82f6; --ok: #16a34a; --warn: #d97706;
+      --bad: #dc2626; --border: rgba(255,255,255,0.1);
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .hidden { display: none !important; }
+    .container { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    h1, h2, h3 { margin: 0 0 10px; }
+    p { margin: 6px 0; color: var(--muted); }
+    input, select, button {
+      padding: 11px 13px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-size: 14px;
+    }
+    input, select { width: 100%; }
+    button { cursor: pointer; font-weight: 600; border: none; background: var(--accent); }
+    button.secondary { background: #26335d; border: 1px solid var(--border); }
+    button.ok { background: var(--ok); }
+    button.bad { background: var(--bad); }
+    button.warn { background: var(--warn); }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10;
+    }
+    .icon-nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    .stat-val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .badge { display: inline-block; padding: 4px 9px; border-radius: 999px; font-size: 12px; background: #26335d; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .toast {
+      position: fixed; bottom: 16px; right: 16px; background: #1e293b; color: #fff;
+      border: 1px solid var(--border); padding: 11px 15px; border-radius: 10px; z-index: 99;
+    }
+    .timer { font-size: 28px; font-weight: 800; letter-spacing: 1px; color: #93c5fd; }
+  </style>
 </head>
-<body class="bg-ivory text-navy min-h-screen pb-20">
-  <header class="sticky top-0 z-30 bg-navy text-ivory border-b-2 border-gold px-4 py-3 flex items-center justify-between gap-2 flex-wrap">
-    <div class="flex items-center gap-2">
-      <img id="hdrLogo" class="hidden w-9 h-9 rounded-lg border border-gold object-cover" alt="Logo" />
-      <div><div class="font-extrabold text-gold leading-tight">SUCCESS RIDER</div><div class="text-[11px] opacity-85">Learn • Work • Grow • Earn</div></div>
+<body>
+  <div id="topbar" class="topbar hidden">
+    <div class="row"><strong>SUCCESS RIDER</strong><span id="userBadge" class="badge"></span></div>
+    <div class="icon-nav">
+      <button class="secondary" onclick="showUserPage('dashboard')">Dashboard</button>
+      <button class="secondary" onclick="showUserPage('deposit')">Deposit</button>
+      <button class="secondary" onclick="showUserPage('withdraw')">Withdraw</button>
+      <button class="secondary" onclick="showUserPage('history')">History</button>
+      <button class="warn" onclick="openAdminGate()">Admin</button>
+      <button class="bad" onclick="logout()">Logout</button>
     </div>
-    <div class="flex gap-1.5 flex-wrap">
-      <button type="button" onclick="openView('homeView')" class="px-3 py-1.5 rounded-lg border border-gold text-gold text-xs font-bold">Home</button>
-      <button type="button" onclick="openAuthTab('login')" class="px-3 py-1.5 rounded-lg border border-gold text-gold text-xs font-bold">Login</button>
-      <button type="button" onclick="openAuthTab('register')" class="px-3 py-1.5 rounded-lg bg-gold text-navy text-xs font-bold">Register</button>
-      <button type="button" onclick="openPinModal()" class="px-3 py-1.5 rounded-lg bg-ivory text-navy text-xs font-bold">Admin</button>
-    </div>
-  </header>
-
-  <div id="adminAlertBar" class="hidden bg-amber-100 border-b border-amber-300 text-amber-950 px-4 py-2 text-xs font-bold flex justify-between items-center">
-    <span id="adminAlertText">Pending: 0 Deposits | 0 Withdrawals</span>
-    <button type="button" onclick="openView('adminView')" class="underline">Open Panel</button>
   </div>
 
-  <main class="max-w-5xl mx-auto p-3 space-y-4">
-    <div id="toastBox" class="hidden rounded-xl p-3 text-sm font-semibold bg-navy text-gold border border-gold"></div>
-
-    <section id="homeView" class="view space-y-4">
-      <div class="bg-navy text-ivory rounded-2xl p-6 border border-gold text-center space-y-3">
-        <h1 class="text-2xl font-extrabold text-gold">SUCCESS RIDER</h1>
-        <p class="text-sm opacity-90">Learn • Work • Grow • Earn</p>
-        <div class="flex justify-center gap-3 pt-2">
-          <button type="button" onclick="openAuthTab('register')" class="px-5 py-2.5 rounded-xl bg-gold text-navy font-bold text-sm">Register Now</button>
-          <button type="button" onclick="openAuthTab('login')" class="px-5 py-2.5 rounded-xl border border-gold text-gold font-bold text-sm">Login</button>
-        </div>
+  <div class="container">
+    <section id="authSection" class="card" style="max-width:440px;margin:40px auto;">
+      <h1>SUCCESS RIDER</h1>
+      <p>Choose an option to continue.</p>
+      <div class="row" style="margin:12px 0;">
+        <button id="tabLogin" onclick="switchAuthTab('login')" style="flex:1;">Login</button>
+        <button id="tabSignup" class="secondary" onclick="switchAuthTab('signup')" style="flex:1;">Create New Account</button>
       </div>
-    </section>
-
-    <section id="authView" class="view hidden space-y-3">
-      <div class="flex gap-2">
-        <button type="button" id="tabRegBtn" onclick="openAuthTab('register')" class="flex-1 py-2 rounded-xl bg-gold text-navy font-bold text-sm">Register</button>
-        <button type="button" id="tabLogBtn" onclick="openAuthTab('login')" class="flex-1 py-2 rounded-xl bg-white border border-amber-200 text-navy font-bold text-sm">Login</button>
-      </div>
-
-      <form id="regForm" class="bg-white rounded-2xl p-4 border border-amber-200 space-y-2.5">
-        <h2 class="font-bold text-lg">Create Account</h2>
-        <input id="rEmail" type="email" required placeholder="Gmail / Email" class="w-full border rounded-lg p-2.5" />
-        <input id="rUser" required placeholder="Username" class="w-full border rounded-lg p-2.5" />
-        <input id="rMobile" required placeholder="Mobile Number" class="w-full border rounded-lg p-2.5" />
-        <input id="rPass" type="password" minlength="6" required placeholder="Password (min 6 chars)" class="w-full border rounded-lg p-2.5" />
-        <input id="rRef" placeholder="Referral Code (Optional)" class="w-full border rounded-lg p-2.5" />
-        <button type="submit" class="w-full py-2.5 rounded-lg bg-navy text-gold font-bold">Register & Continue</button>
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <label>Email</label><input id="loginEmail" type="email" required placeholder="you@example.com" />
+        <label style="display:block;margin-top:10px;">Password</label><input id="loginPassword" type="password" required placeholder="Password" />
+        <button type="submit" style="width:100%;margin-top:14px;">Login</button>
       </form>
-
-      <form id="loginForm" class="hidden bg-white rounded-2xl p-4 border border-amber-200 space-y-2.5">
-        <h2 class="font-bold text-lg">Login</h2>
-        <input id="lEmail" type="email" required placeholder="Gmail / Email" class="w-full border rounded-lg p-2.5" />
-        <input id="lPass" type="password" required placeholder="Password" class="w-full border rounded-lg p-2.5" />
-        <button type="submit" class="w-full py-2.5 rounded-lg bg-gold text-navy font-bold">Login</button>
+      <form id="signupForm" class="hidden" onsubmit="handleSignup(event)">
+        <label>Full Name</label><input id="signupName" type="text" required placeholder="Your Name" />
+        <label style="display:block;margin-top:10px;">Email</label><input id="signupEmail" type="email" required placeholder="you@example.com" />
+        <label style="display:block;margin-top:10px;">Password</label><input id="signupPassword" type="password" minlength="6" required placeholder="At least 6 chars" />
+        <button type="submit" class="ok" style="width:100%;margin-top:14px;">Create New Account</button>
       </form>
     </section>
 
-    <section id="depositView" class="view hidden">
-      <div class="bg-white rounded-2xl p-4 border border-amber-200 space-y-3">
-        <h2 class="font-bold text-lg">Deposit Gate — Select Plan & Pay</h2>
-        <div class="rounded-xl bg-amber-50 border border-amber-300 p-3 text-sm">
-          <div class="font-bold">JazzCash Payment Details</div>
-          <div>Name: <b>Muhammad Rizwan</b> | Number: <b>03709209740</b></div>
-          <div class="text-xs text-amber-900 mt-1">Note: Send payment only to this account.</div>
+    <section id="depositGate" class="card hidden">
+      <h2>Deposit Gate</h2>
+      <p>Select a plan and submit your payment proof. Admin approval is required before Dashboard access.</p>
+      <div class="card" style="background:var(--card-2);">
+        <div class="row" style="justify-content:space-between;">
+          <div><div style="font-size:13px;color:var(--muted);">6-Hour Verification Timer</div><div id="gateTimer" class="timer">06:00:00</div></div>
+          <span id="gateStatusBadge" class="badge">Pending</span>
         </div>
-        <div id="depStatusBanner" class="text-xs font-bold px-3 py-2 rounded-lg bg-slate-100">Status: Pending</div>
-        <form id="depForm" class="space-y-2">
-          <select id="dPlan" class="w-full border rounded-lg p-2.5">
-            <option value="Basic|500">Basic - Rs.500</option>
-            <option value="Standard|1000">Standard - Rs.1,000</option>
-            <option value="Pro|1500">Pro - Rs.1,500</option>
-          </select>
-          <input id="dSender" required placeholder="Sender Details / Account" class="w-full border rounded-lg p-2.5" />
-          <input id="dTid" required placeholder="Transaction ID (TID)" class="w-full border rounded-lg p-2.5" />
-          <input id="dShot" type="file" accept="image/*" required class="w-full border rounded-lg p-2.5" />
-          <button type="submit" class="w-full py-2.5 rounded-lg bg-navy text-gold font-bold">Submit Deposit Proof</button>
-        </form>
+        <p id="gateNote" style="margin-top:8px;">Submit a deposit to start your 6-hour timer.</p>
       </div>
+      <form onsubmit="submitDeposit(event, true)">
+        <div class="grid-3">
+          <div><label>Select Plan</label><select id="gatePlan"><option value="Basic|1000">Basic - 1,000</option><option value="Standard|3000">Standard - 3,000</option><option value="Pro|7000">Pro - 7,000</option></select></div>
+          <div><label>Method</label><select id="gateMethod"><option value="EasyPaisa">EasyPaisa</option><option value="JazzCash">JazzCash</option><option value="Bank">Bank Transfer</option></select></div>
+          <div><label>Transaction ID</label><input id="gateTxId" type="text" required placeholder="e.g. TXN123456" /></div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <button type="submit" class="ok">Submit Deposit for Approval</button>
+          <button type="button" class="secondary" onclick="refreshUserState()">Refresh Status</button>
+          <button type="button" class="bad" onclick="logout()">Logout</button>
+        </div>
+      </form>
     </section>
 
-    <section id="dashView" class="view hidden space-y-4">
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-        <div class="bg-white p-3 rounded-xl border"><div class="text-[11px] opacity-70">Current Balance</div><div id="kCur" class="text-lg font-extrabold">Rs.0</div></div>
-        <div class="bg-white p-3 rounded-xl border"><div class="text-[11px] opacity-70">Total Earning</div><div id="kTot" class="text-lg font-extrabold">Rs.0</div></div>
-        <div class="bg-white p-3 rounded-xl border"><div class="text-[11px] opacity-70">Approved WD</div><div id="kApp" class="text-lg font-extrabold">Rs.0</div></div>
-        <div class="bg-white p-3 rounded-xl border"><div class="text-[11px] opacity-70">Pending WD</div><div id="kPen" class="text-lg font-extrabold">Rs.0</div></div>
-        <div class="bg-white p-3 rounded-xl border"><div class="text-[11px] opacity-70">Rejected WD</div><div id="kRej" class="text-lg font-extrabold">Rs.0</div></div>
-      </div>
-      <div id="iconGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
-      <div id="dashPage" class="bg-white rounded-2xl p-4 border border-amber-200 space-y-3"></div>
-    </section>
+    <div id="userArea" class="hidden">
+      <section id="page-dashboard" class="card">
+        <h2>Dashboard</h2>
+        <div class="grid-3">
+          <div class="card" style="background:var(--card-2);margin:0;"><p>Total Earning</p><div id="statEarning" class="stat-val">0</div></div>
+          <div class="card" style="background:var(--card-2);margin:0;"><p>Total Withdrawal</p><div id="statWithdrawal" class="stat-val">0</div></div>
+          <div class="card" style="background:var(--card-2);margin:0;"><p>Active Plan</p><div id="statPlan" class="stat-val">None</div></div>
+        </div>
+        <div class="card" style="background:var(--card-2);margin-top:12px;">
+          <p>Current Balance: <strong id="statBalance">0</strong></p>
+          <p>Account Status: <strong id="statStatus">Active</strong></p>
+        </div>
+      </section>
 
-    <section id="adminView" class="view hidden space-y-4">
-      <div class="bg-white rounded-2xl p-4 border border-amber-200 space-y-3">
-        <div class="flex flex-wrap gap-2 items-center justify-between">
-          <h2 class="font-bold text-lg">Admin Panel</h2>
-          <div class="flex gap-1.5 flex-wrap">
-            <button type="button" onclick="setAdminTab('pending')" class="px-3 py-1 rounded-lg bg-amber-100 text-xs font-bold">Pending</button>
-            <button type="button" onclick="setAdminTab('approved')" class="px-3 py-1 rounded-lg bg-emerald-100 text-xs font-bold">Approved</button>
-            <button type="button" onclick="setAdminTab('rejected')" class="px-3 py-1 rounded-lg bg-rose-100 text-xs font-bold">Rejected</button>
-            <button type="button" onclick="setAdminTab('all')" class="px-3 py-1 rounded-lg bg-slate-200 text-xs font-bold">All</button>
+      <section id="page-deposit" class="card hidden">
+        <h2>New Deposit</h2>
+        <p>Cooldown: 1 deposit allowed every 24 hours. Manual Admin approval required.</p>
+        <form onsubmit="submitDeposit(event, false)">
+          <div class="grid-3">
+            <div><label>Plan</label><select id="depPlan"><option value="Basic|1000">Basic - 1,000</option><option value="Standard|3000">Standard - 3,000</option><option value="Pro|7000">Pro - 7,000</option></select></div>
+            <div><label>Method</label><select id="depMethod"><option value="EasyPaisa">EasyPaisa</option><option value="JazzCash">JazzCash</option><option value="Bank">Bank Transfer</option></select></div>
+            <div><label>Transaction ID</label><input id="depTxId" type="text" required placeholder="e.g. TXN987654" /></div>
           </div>
-        </div>
-        <input id="admSearch" oninput="renderAdminLists()" placeholder="Search email, TID, name, mobile..." class="w-full border rounded-lg p-2.5" />
-      </div>
-
-      <div class="grid md:grid-cols-3 gap-3">
-        <form id="manualWdForm" class="bg-white rounded-2xl p-4 border space-y-2">
-          <h3 class="font-bold text-sm">Manual Balance / Deduct</h3>
-          <input id="mEmail" type="email" required placeholder="User Gmail" class="w-full border rounded-lg p-2 text-sm" />
-          <input id="mAmt" type="number" min="1" required placeholder="Amount (Rs.)" class="w-full border rounded-lg p-2 text-sm" />
-          <select id="mMode" class="w-full border rounded-lg p-2 text-sm">
-            <option value="add">Add Balance</option>
-            <option value="deduct">Deduct Balance (Manual Withdraw)</option>
-          </select>
-          <button type="submit" class="w-full py-2 rounded-lg bg-navy text-gold text-xs font-bold">Apply Manual Action</button>
+          <button type="submit" class="ok" style="margin-top:12px;">Request Deposit</button>
         </form>
+      </section>
 
-        <form id="itemForm" class="bg-white rounded-2xl p-4 border space-y-2">
-          <h3 class="font-bold text-sm">Add Product / Task</h3>
-          <select id="iType" class="w-full border rounded-lg p-2 text-sm"><option value="tasks">Task</option><option value="products">Product</option></select>
-          <input id="iTitle" required placeholder="Title" class="w-full border rounded-lg p-2 text-sm" />
-          <input id="iPrice" type="number" required placeholder="Reward / Price" class="w-full border rounded-lg p-2 text-sm" />
-          <button type="submit" class="w-full py-2 rounded-lg bg-gold text-navy text-xs font-bold">Save Item</button>
+      <section id="page-withdraw" class="card hidden">
+        <h2>Withdraw</h2>
+        <p>Limits: Max 1 pending withdrawal, max 3 per 24 hours. Manual Admin approval required.</p>
+        <form onsubmit="submitWithdrawal(event)">
+          <div class="grid-3">
+            <div><label>Amount</label><input id="wdAmount" type="number" min="1" required placeholder="Amount" /></div>
+            <div><label>Method</label><select id="wdMethod"><option value="EasyPaisa">EasyPaisa</option><option value="JazzCash">JazzCash</option><option value="Bank">Bank Transfer</option></select></div>
+            <div><label>Account Number / IBAN</label><input id="wdAccount" type="text" required placeholder="03XXXXXXXXX" /></div>
+          </div>
+          <button type="submit" class="ok" style="margin-top:12px;">Request Withdrawal</button>
         </form>
+      </section>
 
-        <form id="iconForm" class="bg-white rounded-2xl p-4 border space-y-2">
-          <h3 class="font-bold text-sm">Icon Config</h3>
-          <select id="icKey" class="w-full border rounded-lg p-2 text-sm"></select>
-          <input id="icLabel" placeholder="Name" class="w-full border rounded-lg p-2 text-sm" />
-          <input id="icEmoji" placeholder="Emoji" class="w-full border rounded-lg p-2 text-sm" />
-          <input id="icImg" placeholder="Image URL" class="w-full border rounded-lg p-2 text-sm" />
-          <input id="icLink" placeholder="External Link (optional)" class="w-full border rounded-lg p-2 text-sm" />
-          <button type="submit" class="w-full py-2 rounded-lg bg-navy text-gold text-xs font-bold">Update Icon</button>
-        </form>
-      </div>
-
-      <div class="bg-white rounded-2xl p-4 border space-y-2"><h3 class="font-bold">Deposits</h3><div id="admDepList" class="space-y-2 text-sm"></div></div>
-      <div class="bg-white rounded-2xl p-4 border space-y-2"><h3 class="font-bold">Withdrawals</h3><div id="admWdList" class="space-y-2 text-sm"></div></div>
-      <div class="bg-white rounded-2xl p-4 border space-y-2"><h3 class="font-bold">Members</h3><div id="admMemList" class="space-y-1 text-sm"></div></div>
-    </section>
-  </main>
-
-  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl p-5 w-full max-w-xs border-2 border-gold space-y-3">
-      <h3 class="font-bold">Admin PIN</h3>
-      <input id="pinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" class="w-full border rounded-lg p-2.5" />
-      <div class="flex gap-2">
-        <button type="button" onclick="checkAdminPin()" class="flex-1 py-2 rounded-lg bg-navy text-gold font-bold text-sm">Enter</button>
-        <button type="button" onclick="closePinModal()" class="px-3 py-2 rounded-lg border text-sm">Close</button>
-      </div>
+      <section id="page-history" class="card hidden">
+        <h2>My History</h2>
+        <h3>Deposits</h3>
+        <div style="overflow:auto;"><table><thead><tr><th>Plan</th><th>Amount</th><th>Method</th><th>Tx ID</th><th>Status</th></tr></thead><tbody id="myDepositsBody"></tbody></table></div>
+        <h3 style="margin-top:16px;">Withdrawals</h3>
+        <div style="overflow:auto;"><table><thead><tr><th>Amount</th><th>Method</th><th>Account</th><th>Status</th></tr></thead><tbody id="myWithdrawalsBody"></tbody></table></div>
+      </section>
     </div>
-  </div>
 
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-navy text-ivory border-t border-gold grid grid-cols-4 text-xs font-bold">
-    <button type="button" onclick="openView('homeView')" class="py-3">Home</button>
-    <button type="button" onclick="openDashSec('work')" class="py-3">Tasks</button>
-    <button type="button" onclick="openDashSec('wallet')" class="py-3">Wallet</button>
-    <button type="button" onclick="openDashSec('team')" class="py-3">Team</button>
-  </nav>
+    <section id="adminPinModal" class="card hidden" style="max-width:400px;margin:20px auto;">
+      <h2>Admin Access</h2>
+      <p>Enter Admin PIN to open the control panel.</p>
+      <form onsubmit="verifyAdminPin(event)">
+        <input id="adminPinInput" type="password" inputmode="numeric" required placeholder="Enter PIN" />
+        <div class="row" style="margin-top:12px;">
+          <button type="submit">Unlock Admin</button>
+          <button type="button" class="secondary" onclick="closeAdminPanel()">Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="adminPanel" class="card hidden">
+      <div class="row" style="justify-content:space-between;">
+        <h2>Admin Control Panel</h2>
+        <button class="secondary" onclick="closeAdminPanel()">Back to User View</button>
+      </div>
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div class="card" style="background:var(--card-2);margin:0;"><p>Total Approved Deposits</p><div id="admTotalDeposits" class="stat-val">0</div></div>
+        <div class="card" style="background:var(--card-2);margin:0;"><p>Total Approved Withdrawals</p><div id="admTotalWithdrawals" class="stat-val">0</div></div>
+        <div class="card" style="background:var(--card-2);margin:0;"><p>Total Admin Earning (Net)</p><div id="admNetEarning" class="stat-val">0</div></div>
+      </div>
+      <div class="row" style="margin-bottom:14px;">
+        <button class="secondary" onclick="showAdminTab('admDeposits')">Deposits</button>
+        <button class="secondary" onclick="showAdminTab('admWithdrawals')">Withdrawals</button>
+        <button class="secondary" onclick="showAdminTab('admUsers')">Users & Manual Balance</button>
+      </div>
+      <div id="admDeposits"><h3>Deposits</h3><div style="overflow:auto;"><table><thead><tr><th>User</th><th>Plan</th><th>Amount</th><th>Tx ID</th><th>Status</th><th>Action</th></tr></thead><tbody id="admDepositsBody"></tbody></table></div></div>
+      <div id="admWithdrawals" class="hidden"><h3>Withdrawals</h3><div style="overflow:auto;"><table><thead><tr><th>User</th><th>Amount</th><th>Method</th><th>Account</th><th>Status</th><th>Action</th></tr></thead><tbody id="admWithdrawalsBody"></tbody></table></div></div>
+      <div id="admUsers" class="hidden"><h3>Users & Manual Adjustments</h3><div style="overflow:auto;"><table><thead><tr><th>Email</th><th>Plan</th><th>Approved</th><th>Balance</th><th>Earning</th><th>Adjust</th></tr></thead><tbody id="admUsersBody"></tbody></table></div></div>
+    </section>
+  </div>
+  <div id="toast" class="toast hidden"></div>
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, collection, query, where, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, getDocs, serverTimestamp, increment, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyCEVPyXI6Y965wEd8z2nRDAgGbm2SlFkoo",
+      apiKey: "YOUR_API_KEY",
       authDomain: "uraan-network.firebaseapp.com",
       projectId: "uraan-network",
       storageBucket: "uraan-network.firebasestorage.app",
-      messagingSenderId: "707178526803",
-      appId: "1:1:707178526803:web:653441220a58302cd4aea6"
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
     };
-
-    const MIN_WITHDRAW = 50;
+    const ADMIN_PIN = "7860";
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
-    const storage = getStorage(app);
 
-    const DEFAULT_ICONS = [
-      { key:'withdraw', label:'Withdraw', emoji:'💸' }, { key:'team', label:'Team', emoji:'👥' },
-      { key:'upgrade', label:'Upgrade', emoji:'⬆️' }, { key:'wallet', label:'Wallet', emoji:'👛' },
-      { key:'rewards', label:'Rewards', emoji:'🎁' }, { key:'work', label:'Work', emoji:'🛠️' },
-      { key:'leader', label:'Leaderboard', emoji:'🏆' }, { key:'complaint', label:'Complaint', emoji:'📮' },
-      { key:'contact', label:'Contact Us', emoji:'☎️' }, { key:'channels', label:'Channels', emoji:'📢' },
-      { key:'games', label:'Games', emoji:'🎮' }, { key:'review', label:'Review Work', emoji:'📝' },
-      { key:'guide', label:'Guide', emoji:'📘' }, { key:'terms', label:'Terms', emoji:'📄' },
-      { key:'about', label:'About Us', emoji:'ℹ️' }
-    ];
+    let currentUser = null, currentProfile = null, adminUnlocked = false, timerInterval = null;
+    const SIX_HOURS_MS = 6 * 60 * 60 * 1000, DAY_MS = 24 * 60 * 60 * 1000;
 
-    let me = null, prof = null, icons = [...DEFAULT_ICONS], adminTab = 'pending', isAdminPin = false;
-    let depCache = [], wdCache = [], memCache = [];
-
-    const toast = (m) => { toastBox.textContent = m; toastBox.classList.remove('hidden'); };
-    window.openPinModal = () => { pinInput.value = ''; pinModal.classList.remove('hidden'); };
-    window.closePinModal = () => pinModal.classList.add('hidden');
-
-    window.openAuthTab = async (mode) => {
-      await openView('authView');
-      const isReg = mode === 'register';
-      regForm.classList.toggle('hidden', !isReg);
-      loginForm.classList.toggle('hidden', isReg);
-      tabRegBtn.className = isReg ? 'flex-1 py-2 rounded-xl bg-gold text-navy font-bold text-sm' : 'flex-1 py-2 rounded-xl bg-white border border-amber-200 text-navy font-bold text-sm';
-      tabLogBtn.className = !isReg ? 'flex-1 py-2 rounded-xl bg-gold text-navy font-bold text-sm' : 'flex-1 py-2 rounded-xl bg-white border border-amber-200 text-navy font-bold text-sm';
+    const toast = (msg) => {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.remove("hidden");
+      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 3000);
     };
+    const hideAllMain = () => ["authSection","depositGate","userArea","adminPinModal","adminPanel","topbar"].forEach(id => document.getElementById(id).classList.add("hidden"));
 
-    window.checkAdminPin = async () => {
-      if (pinInput.value.trim() !== '7860') return toast('Invalid PIN.');
-      isAdminPin = true; closePinModal(); adminAlertBar.classList.remove('hidden');
-      await loadAdminData(); openView('adminView');
+    window.switchAuthTab = (tab) => {
+      loginForm.classList.toggle("hidden", tab !== "login"); signupForm.classList.toggle("hidden", tab !== "signup");
+      tabLogin.className = tab === "login" ? "" : "secondary"; tabSignup.className = tab === "signup" ? "" : "secondary";
     };
-
-    window.setAdminTab = (t) => { adminTab = t; renderAdminLists(); };
-
-    window.openView = async (id) => {
-      if (id === 'dashView' && (!me || prof?.planActive !== true)) {
-        id = me ? 'depositView' : 'authView';
-        toast('Complete registration and deposit approval first.');
-      }
-      if (id === 'adminView' && !isAdminPin) return openPinModal();
-      document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
-      document.getElementById(id)?.classList.remove('hidden');
-      if (id === 'dashView') await renderDashboard();
-      if (id === 'adminView') await loadAdminData();
-    };
-
-    regForm.onsubmit = async (e) => {
+    window.handleLogin = async (e) => { e.preventDefault(); try { await signInWithEmailAndPassword(auth, loginEmail.value.trim(), loginPassword.value); toast("Logged in"); } catch (err) { toast(err.message); } };
+    window.handleSignup = async (e) => {
       e.preventDefault();
       try {
-        const cred = await createUserWithEmailAndPassword(auth, rEmail.value.trim(), rPass.value);
-        const profileData = {
-          email: rEmail.value.trim().toLowerCase(), username: rUser.value.trim(), mobile: rMobile.value.trim(),
-          refBy: rRef.value.trim() || null, refCode: 'SR' + cred.user.uid.slice(0,6).toUpperCase(),
-          plan: 'Basic', planAmount: 500, planActive: false, balance: 0, totalEarning: 0, createdAt: serverTimestamp()
-        };
-        await setDoc(doc(db, 'users', cred.user.uid), profileData);
-        prof = profileData;
-        openView('depositView');
-      } catch (err) {
-        toast(err.code || err.message || 'Registration failed.');
-      }
-    };
-
-    loginForm.onsubmit = async (e) => {
-      e.preventDefault();
-      try {
-        await signInWithEmailAndPassword(auth, lEmail.value.trim(), lPass.value);
-      } catch (err) {
-        toast(err.code || err.message || 'Login failed.');
-      }
-    };
-
-    depForm.onsubmit = async (e) => {
-      e.preventDefault();
-      if (!me) return toast('Login or register first.');
-      try {
-        const lastSnap = await getDocs(query(collection(db, 'deposits'), where('uid', '==', me.uid)));
-        const now = Date.now();
-        const recent = lastSnap.docs.some(d => (now - (d.data().createdAtMs || 0)) < 24 * 3600 * 1000);
-        if (recent) return toast('24-hour deposit cooldown active.');
-        const [plan, amt] = dPlan.value.split('|');
-        const f = dShot.files[0];
-        const snap = await uploadBytes(ref(storage, `deposits/${me.uid}/${now}_${f.name}`), f);
-        const url = await getDownloadURL(snap.ref);
-        await addDoc(collection(db, 'deposits'), {
-          uid: me.uid, email: prof?.email || me.email, username: prof?.username || '', mobile: prof?.mobile || '',
-          plan, amount: Number(amt), sender: dSender.value.trim(), tid: dTid.value.trim(),
-          screenshotUrl: url, status: 'pending', createdAtMs: now, createdAt: serverTimestamp()
+        const cred = await createUserWithEmailAndPassword(auth, signupEmail.value.trim(), signupPassword.value);
+        await setDoc(doc(db, "users", cred.user.uid), {
+          name: signupName.value.trim(), email: signupEmail.value.trim(), plan: "None",
+          balance: 0, totalEarning: 0, totalWithdrawal: 0, depositApproved: false, gateStartedAt: null, createdAt: serverTimestamp()
         });
-        await updateDoc(doc(db, 'users', me.uid), { plan, planAmount: Number(amt) });
-        depStatusBanner.textContent = 'Status: Pending (Waiting for admin approval)';
-        toast('Deposit submitted. Balance is NOT auto-credited.');
-      } catch (err) {
-        toast(err.code || err.message || 'Deposit failed.');
-      }
+        toast("Account created. Complete deposit gate.");
+      } catch (err) { toast(err.message); }
     };
+    window.logout = async () => { adminUnlocked = false; await signOut(auth); };
 
-    async function renderDashboard() {
-      const bSnap = await getDoc(doc(db, 'settings', 'icons'));
-      if (bSnap.exists() && Array.isArray(bSnap.data().list)) icons = bSnap.data().list;
-      const wdSnap = await getDocs(query(collection(db, 'withdraws'), where('uid', '==', me.uid)));
-      let app=0, pen=0, rej=0;
-      const rows = wdSnap.docs.map(d => {
-        const x = d.data();
-        if (x.status === 'approved') app += Number(x.amount||0);
-        else if (x.status === 'pending') pen += Number(x.amount||0);
-        else if (x.status === 'rejected') rej += Number(x.amount||0);
-        return `<div class="flex justify-between border-b py-1 text-xs"><span>Rs.${x.amount} (${x.method})</span><b>${x.status}</b></div>`;
-      }).join('');
-      kCur.textContent = `Rs.${prof.balance||0}`; kTot.textContent = `Rs.${prof.totalEarning||0}`;
-      kApp.textContent = `Rs.${app}`; kPen.textContent = `Rs.${pen}`; kRej.textContent = `Rs.${rej}`;
-      iconGrid.innerHTML = icons.map(ic => `<button type="button" onclick="openDashSec('${ic.key}')" class="bg-white border rounded-xl p-2 text-center hover:border-gold">${ic.img?`<img src="${ic.img}" class="w-7 h-7 mx-auto rounded"/>`:`<div class="text-xl">${ic.emoji||'⭐'}</div>`}<div class="text-[11px] font-bold mt-1">${ic.label}</div></button>`).join('');
-      dashPage.innerHTML = `<div class="font-bold">Withdrawal History</div>${rows || '<div class="text-xs opacity-60">No withdrawals yet.</div>'}`;
+    function startTimerDisplay(startedAtMs, approved) {
+      clearInterval(timerInterval);
+      if (approved) { gateStatusBadge.textContent = "Approved"; gateTimer.textContent = "00:00:00"; return; }
+      if (!startedAtMs) { gateStatusBadge.textContent = "Not Started"; gateTimer.textContent = "06:00:00"; return; }
+      gateStatusBadge.textContent = "Pending Approval";
+      const tick = () => {
+        const left = Math.max(0, (startedAtMs + SIX_HOURS_MS) - Date.now());
+        const h = String(Math.floor(left / 3600000)).padStart(2, "0");
+        const m = String(Math.floor((left % 3600000) / 60000)).padStart(2, "0");
+        const s = String(Math.floor((left % 60000) / 1000)).padStart(2, "0");
+        gateTimer.textContent = `${h}:${m}:${s}`;
+        gateNote.textContent = left > 0 ? "Timer running. Admin approval required." : "6 hours completed. Waiting for Admin approval.";
+      };
+      tick(); timerInterval = setInterval(tick, 1000);
     }
 
-    window.openDashSec = async (key) => {
-      if (!me || prof?.planActive !== true) return openView('depositView');
-      await openView('dashView');
-      const ic = icons.find(x => x.key === key);
-      if (ic?.link) { window.open(ic.link, '_blank'); return; }
-      if (key === 'upgrade') return openView('depositView');
-      if (key === 'withdraw') {
-        dashPage.innerHTML = `<form id="wdForm" class="space-y-2"><h3 class="font-bold">Withdraw (Min Rs.${MIN_WITHDRAW}, Max 1 Pending, 3/24h)</h3><select id="wMeth" class="w-full border rounded-lg p-2"><option>JazzCash</option><option>EasyPaisa</option></select><input id="wAcc" required placeholder="Account Number" class="w-full border rounded-lg p-2" /><input id="wAmt" type="number" min="${MIN_WITHDRAW}" required placeholder="Amount" class="w-full border rounded-lg p-2" /><button class="w-full py-2 rounded-lg bg-navy text-gold font-bold">Request Withdrawal</button></form>`;
-        wdForm.onsubmit = submitWithdraw;
-      } else if (key === 'work' || key === 'review' || key === 'games') {
-        const tSnap = await getDocs(collection(db, 'tasks'));
-        dashPage.innerHTML = `<h3 class="font-bold">${ic?.label || 'Work'}</h3>` + tSnap.docs.map(d => `<div class="border p-2 rounded-lg text-sm"><b>${d.data().title}</b> — Rs.${d.data().price}</div>`).join('') + `<form id="proofForm" class="space-y-2 mt-2"><input id="prNote" required placeholder="Manual task/game proof link or note" class="w-full border rounded-lg p-2" /><button class="px-4 py-2 rounded-lg bg-gold text-navy font-bold text-xs">Submit Proof (No Auto Balance)</button></form>`;
-        proofForm.onsubmit = async (e) => { e.preventDefault(); await addDoc(collection(db, 'proofs'), { uid: me.uid, email: prof.email, key, note: prNote.value, status: 'pending', createdAt: serverTimestamp() }); toast('Proof submitted for review.'); };
-      } else {
-        dashPage.innerHTML = `<h3 class="font-bold">${ic?.label || key}</h3><p class="text-sm">Plan: <b>${prof.plan}</b> | Ref Code: <b>${prof.refCode}</b> | Email: ${prof.email}</p>`;
-      }
-    };
+    async function renderApp() {
+      hideAllMain();
+      if (!currentUser) { authSection.classList.remove("hidden"); return; }
+      const snap = await getDoc(doc(db, "users", currentUser.uid));
+      if (!snap.exists()) return;
+      currentProfile = { id: snap.id, ...snap.data() };
+      topbar.classList.remove("hidden"); userBadge.textContent = currentProfile.email;
 
-    async function submitWithdraw(e) {
+      if (adminUnlocked) { adminPanel.classList.remove("hidden"); await loadAdminData(); return; }
+      if (!currentProfile.depositApproved) { depositGate.classList.remove("hidden"); startTimerDisplay(currentProfile.gateStartedAt || null, false); return; }
+
+      userArea.classList.remove("hidden");
+      statEarning.textContent = currentProfile.totalEarning || 0;
+      statWithdrawal.textContent = currentProfile.totalWithdrawal || 0;
+      statPlan.textContent = currentProfile.plan || "None";
+      statBalance.textContent = currentProfile.balance || 0;
+      showUserPage("dashboard");
+    }
+    window.refreshUserState = renderApp;
+    window.showUserPage = async (page) => { ["dashboard","deposit","withdraw","history"].forEach(p => document.getElementById("page-"+p).classList.toggle("hidden", p !== page)); if (page === "history") await loadMyHistory(); };
+
+    window.submitDeposit = async (e, isGate) => {
       e.preventDefault();
-      const amt = Number(wAmt.value);
-      if (amt < MIN_WITHDRAW) return toast(`Minimum withdrawal is Rs.${MIN_WITHDRAW}.`);
-      if ((prof.balance || 0) < amt) return toast('Insufficient balance.');
-      const snap = await getDocs(query(collection(db, 'withdraws'), where('uid', '==', me.uid)));
-      const now = Date.now();
-      const pendCount = snap.docs.filter(d => d.data().status === 'pending').length;
-      const last24 = snap.docs.filter(d => (now - (d.data().createdAtMs || 0)) < 24 * 3600 * 1000).length;
-      if (pendCount >= 1) return toast('Only 1 pending withdrawal allowed at a time.');
-      if (last24 >= 3) return toast('Max 3 withdrawals allowed in 24 hours.');
-      await addDoc(collection(db, 'withdraws'), { uid: me.uid, email: prof.email, username: prof.username, mobile: prof.mobile, method: wMeth.value, account: wAcc.value.trim(), amount: amt, status: 'pending', createdAtMs: now, createdAt: serverTimestamp() });
-      toast('Withdrawal requested.'); renderDashboard();
+      const snap = await getDocs(query(collection(db, "deposits"), where("uid", "==", currentUser.uid)));
+      if (snap.docs.some(d => (Date.now() - (d.data().createdAtMs || 0)) < DAY_MS)) return toast("24-hour deposit cooldown active.");
+      const [planName, amount] = (isGate ? gatePlan.value : depPlan.value).split("|");
+      const nowMs = Date.now();
+      await addDoc(collection(db, "deposits"), {
+        uid: currentUser.uid, email: currentUser.email, plan: planName, amount: Number(amount),
+        method: isGate ? gateMethod.value : depMethod.value, txId: (isGate ? gateTxId.value : depTxId.value).trim(),
+        status: "pending", createdAtMs: nowMs, createdAt: serverTimestamp()
+      });
+      const uRef = doc(db, "users", currentUser.uid);
+      const uSnap = await getDoc(uRef);
+      if (!uSnap.data().gateStartedAt) await updateDoc(uRef, { gateStartedAt: nowMs });
+      toast("Deposit submitted."); await renderApp();
+    };
+
+    window.submitWithdrawal = async (e) => {
+      e.preventDefault();
+      const amount = Number(wdAmount.value);
+      if (!amount || amount <= 0 || amount > (currentProfile.balance || 0)) return toast("Invalid or insufficient balance.");
+      const rows = (await getDocs(query(collection(db, "withdrawals"), where("uid", "==", currentUser.uid)))).docs.map(d => d.data());
+      if (rows.filter(r => r.status === "pending").length >= 1) return toast("Max 1 pending withdrawal.");
+      if (rows.filter(r => (Date.now() - (r.createdAtMs || 0)) < DAY_MS).length >= 3) return toast("Max 3 withdrawals per 24h.");
+      await addDoc(collection(db, "withdrawals"), {
+        uid: currentUser.uid, email: currentUser.email, amount, method: wdMethod.value, account: wdAccount.value.trim(),
+        status: "pending", createdAtMs: Date.now(), createdAt: serverTimestamp()
+      });
+      wdAmount.value = ""; wdAccount.value = ""; toast("Withdrawal submitted."); await loadMyHistory();
+    };
+
+    async function loadMyHistory() {
+      const dSnap = await getDocs(query(collection(db, "deposits"), where("uid", "==", currentUser.uid)));
+      myDepositsBody.innerHTML = dSnap.docs.map(d => { const x = d.data(); return `<tr><td>${x.plan}</td><td>${x.amount}</td><td>${x.method}</td><td>${x.txId}</td><td>${x.status}</td></tr>`; }).join("") || `<tr><td colspan="5">No deposits</td></tr>`;
+      const wSnap = await getDocs(query(collection(db, "withdrawals"), where("uid", "==", currentUser.uid)));
+      myWithdrawalsBody.innerHTML = wSnap.docs.map(d => { const x = d.data(); return `<tr><td>${x.amount}</td><td>${x.method}</td><td>${x.account}</td><td>${x.status}</td></tr>`; }).join("") || `<tr><td colspan="4">No withdrawals</td></tr>`;
     }
+
+    window.openAdminGate = () => { hideAllMain(); topbar.classList.remove("hidden"); adminPinInput.value = ""; adminPinModal.classList.remove("hidden"); };
+    window.verifyAdminPin = async (e) => { e.preventDefault(); if (adminPinInput.value.trim() !== ADMIN_PIN) return toast("Invalid PIN"); adminUnlocked = true; await renderApp(); };
+    window.closeAdminPanel = async () => { adminUnlocked = false; await renderApp(); };
+    window.showAdminTab = (tab) => ["admDeposits","admWithdrawals","admUsers"].forEach(id => document.getElementById(id).classList.toggle("hidden", id !== tab));
 
     async function loadAdminData() {
-      const [dS, wS, uS] = await Promise.all([getDocs(collection(db, 'deposits')), getDocs(collection(db, 'withdraws')), getDocs(collection(db, 'users'))]);
-      depCache = dS.docs.map(d => ({ id: d.id, ...d.data() }));
-      wdCache = wS.docs.map(d => ({ id: d.id, ...d.data() }));
-      memCache = uS.docs.map(d => ({ id: d.id, ...d.data() }));
-      const pDep = depCache.filter(x => x.status === 'pending').length;
-      const pWd = wdCache.filter(x => x.status === 'pending').length;
-      adminAlertText.textContent = `Live Alert — Pending Deposits: ${pDep} | Pending Withdrawals: ${pWd}`;
-      icKey.innerHTML = icons.map(x => `<option value="${x.key}">${x.label}</option>`).join('');
-      renderAdminLists();
+      const [depSnap, wdSnap, usrSnap] = await Promise.all([getDocs(collection(db, "deposits")), getDocs(collection(db, "withdrawals")), getDocs(collection(db, "users"))]);
+      let totalDep = 0, totalWd = 0;
+      admDepositsBody.innerHTML = depSnap.docs.map(d => {
+        const x = d.data(); if (x.status === "approved") totalDep += Number(x.amount || 0);
+        const act = x.status === "pending" ? `<button class="ok" onclick="decideDeposit('${d.id}','approve')">Approve</button><button class="bad" onclick="decideDeposit('${d.id}','reject')">Reject</button>` : "-";
+        return `<tr><td>${x.email}</td><td>${x.plan}</td><td>${x.amount}</td><td>${x.txId}</td><td>${x.status}</td><td class="row">${act}</td></tr>`;
+      }).join("") || `<tr><td colspan="6">No deposits</td></tr>`;
+      admWithdrawalsBody.innerHTML = wdSnap.docs.map(d => {
+        const x = d.data(); if (x.status === "approved") totalWd += Number(x.amount || 0);
+        const act = x.status === "pending" ? `<button class="ok" onclick="decideWithdrawal('${d.id}','approve')">Approve</button><button class="bad" onclick="decideWithdrawal('${d.id}','reject')">Reject</button>` : "-";
+        return `<tr><td>${x.email}</td><td>${x.amount}</td><td>${x.method}</td><td>${x.account}</td><td>${x.status}</td><td class="row">${act}</td></tr>`;
+      }).join("") || `<tr><td colspan="6">No withdrawals</td></tr>`;
+      admUsersBody.innerHTML = usrSnap.docs.map(d => {
+        const x = d.data();
+        return `<tr><td>${x.email}</td><td>${x.plan||"None"}</td><td>${x.depositApproved?"Yes":"No"}</td><td>${x.balance||0}</td><td>${x.totalEarning||0}</td><td class="row"><button class="secondary" onclick="manualAdjust('${d.id}','add')">+Bal</button><button class="secondary" onclick="manualAdjust('${d.id}','sub')">-Bal</button><button class="warn" onclick="manualAdjust('${d.id}','earning')">+Earn</button></td></tr>`;
+      }).join("");
+      admTotalDeposits.textContent = totalDep; admTotalWithdrawals.textContent = totalWd; admNetEarning.textContent = totalDep - totalWd;
     }
 
-    window.renderAdminLists = () => {
-      const q = (admSearch.value || '').toLowerCase();
-      const match = (x) => !q || [x.email, x.tid, x.username, x.mobile].some(v => String(v || '').toLowerCase().includes(q));
-      const fDep = depCache.filter(x => (adminTab === 'all' || x.status === adminTab) && match(x));
-      const fWd = wdCache.filter(x => (adminTab === 'all' || x.status === adminTab) && match(x));
-      admDepList.innerHTML = fDep.map(x => `<div class="border p-2 rounded-lg flex flex-wrap justify-between gap-2"><div><b>${x.email||''}</b> | ${x.plan} | TID: ${x.tid} | <b>${x.status}</b> ${x.screenshotUrl?`<a href="${x.screenshotUrl}" target="_blank" class="underline text-blue-700">Proof</a>`:''}</div><div class="flex gap-1"><button type="button" onclick="decideDep('${x.id}','${x.uid}','approved')" class="px-2 py-1 bg-emerald-600 text-white rounded text-xs">Approve</button><button type="button" onclick="decideDep('${x.id}','${x.uid}','rejected')" class="px-2 py-1 bg-rose-600 text-white rounded text-xs">Reject</button></div></div>`).join('') || 'No records';
-      admWdList.innerHTML = fWd.map(x => `<div class="border p-2 rounded-lg flex flex-wrap justify-between gap-2"><div><b>${x.email||''}</b> | Rs.${x.amount} | ${x.method} | <b>${x.status}</b></div><div class="flex gap-1"><button type="button" onclick="decideWd('${x.id}','${x.uid}',${x.amount},'approved')" class="px-2 py-1 bg-emerald-600 text-white rounded text-xs">Approve & Deduct</button><button type="button" onclick="decideWd('${x.id}','${x.uid}',${x.amount},'rejected')" class="px-2 py-1 bg-rose-600 text-white rounded text-xs">Reject</button></div></div>`).join('') || 'No records';
-      admMemList.innerHTML = memCache.filter(match).map(u => `<div class="border-b py-1 flex justify-between"><span>${u.email} (${u.mobile||''}) — Plan: ${u.plan} (${u.planActive?'Active':'Pending'})</span><b>Rs.${u.balance||0}</b></div>`).join('');
+    window.decideDeposit = async (id, decision) => {
+      await runTransaction(db, async (tx) => {
+        const depRef = doc(db, "deposits", id); const depSnap = await tx.get(depRef);
+        if (!depSnap.exists() || depSnap.data().status !== "pending") return;
+        const dep = depSnap.data();
+        if (decision === "approve") {
+          tx.update(depRef, { status: "approved", decidedAt: serverTimestamp() });
+          tx.update(doc(db, "users", dep.uid), { depositApproved: true, plan: dep.plan, balance: increment(Number(dep.amount || 0)) });
+        } else tx.update(depRef, { status: "rejected", decidedAt: serverTimestamp() });
+      });
+      toast(`Deposit ${decision}d`); await loadAdminData();
     };
 
-    window.decideDep = async (id, uid, status) => {
-      const refD = doc(db, 'deposits', id); const snap = await getDoc(refD);
-      if (!snap.exists() || snap.data().status !== 'pending') return toast('Double approval prevented.');
-      await updateDoc(refD, { status });
-      if (status === 'approved') await updateDoc(doc(db, 'users', uid), { planActive: true });
-      await loadAdminData();
+    window.decideWithdrawal = async (id, decision) => {
+      await runTransaction(db, async (tx) => {
+        const wdRef = doc(db, "withdrawals", id); const wdSnap = await tx.get(wdRef);
+        if (!wdSnap.exists() || wdSnap.data().status !== "pending") return;
+        const wd = wdSnap.data(), uRef = doc(db, "users", wd.uid), bal = Number((await tx.get(uRef)).data().balance || 0), amt = Number(wd.amount || 0);
+        if (decision === "approve") {
+          if (bal < amt) throw new Error("Insufficient balance");
+          tx.update(wdRef, { status: "approved", decidedAt: serverTimestamp() });
+          tx.update(uRef, { balance: bal - amt, totalWithdrawal: increment(amt) });
+        } else tx.update(wdRef, { status: "rejected", decidedAt: serverTimestamp() });
+      });
+      toast(`Withdrawal ${decision}d`); await loadAdminData();
     };
 
-    window.decideWd = async (id, uid, amt, status) => {
-      const refW = doc(db, 'withdraws', id); const snap = await getDoc(refW);
-      if (!snap.exists() || snap.data().status !== 'pending') return toast('Already processed.');
-      await updateDoc(refW, { status });
-      if (status === 'approved') {
-        const uRef = doc(db, 'users', uid); const uSnap = await getDoc(uRef);
-        const cur = Number(uSnap.data()?.balance || 0);
-        await updateDoc(uRef, { balance: Math.max(0, cur - Number(amt)) });
-      }
-      await loadAdminData();
+    window.manualAdjust = async (uid, mode) => {
+      const val = Number(prompt("Enter amount:")); if (!val || val <= 0) return;
+      const uRef = doc(db, "users", uid);
+      if (mode === "add") await updateDoc(uRef, { balance: increment(val), depositApproved: true });
+      else if (mode === "sub") { const cur = Number((await getDoc(uRef)).data().balance || 0); await updateDoc(uRef, { balance: Math.max(0, cur - val) }); }
+      else await updateDoc(uRef, { totalEarning: increment(val), balance: increment(val) });
+      toast("Updated"); await loadAdminData();
     };
 
-    manualWdForm.onsubmit = async (e) => {
-      e.preventDefault();
-      const qS = await getDocs(query(collection(db, 'users'), where('email', '==', mEmail.value.trim().toLowerCase())));
-      if (qS.empty) return toast('User not found.');
-      const d = qS.docs[0];
-      const cur = Number(d.data().balance || 0);
-      const amt = Number(mAmt.value);
-      if (mMode.value === 'add') {
-        await updateDoc(d.ref, { balance: cur + amt, totalEarning: Number(d.data().totalEarning || 0) + amt });
-        toast('Manual balance added.');
-      } else {
-        await updateDoc(d.ref, { balance: Math.max(0, cur - amt) });
-        toast('Manual balance deducted.');
-      }
-      manualWdForm.reset();
-      await loadAdminData();
-    };
-
-    itemForm.onsubmit = async (e) => {
-      e.preventDefault();
-      await addDoc(collection(db, iType.value), { title: iTitle.value.trim(), price: Number(iPrice.value), createdAt: serverTimestamp() });
-      itemForm.reset(); toast('Item saved.');
-    };
-
-    iconForm.onsubmit = async (e) => {
-      e.preventDefault();
-      icons = icons.map(x => x.key === icKey.value ? { ...x, label: icLabel.value||x.label, emoji: icEmoji.value||x.emoji, img: icImg.value||'', link: icLink.value||'' } : x);
-      await setDoc(doc(db, 'settings', 'icons'), { list: icons });
-      toast('Icon config saved.'); renderDashboard();
-    };
-
-    onAuthStateChanged(auth, async (u) => {
-      me = u;
-      if (!u) return openView('homeView');
-      const s = await getDoc(doc(db, 'users', u.uid));
-      prof = s.exists() ? s.data() : null;
-      if (!prof) return;
-      dPlan.value = `${prof.plan||'Basic'}|${prof.planAmount||500}`;
-      if (prof.planActive) openView('dashView'); else openView('depositView');
-    });
+    onAuthStateChanged(auth, async (user) => { currentUser = user; await renderApp(); });
   </script>
 </body>
 </html>
+
 
 
 
