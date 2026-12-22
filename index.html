@@ -44,21 +44,20 @@
       <button class="btn sm outline" onclick="showView('homeView')">Home</button>
       <button class="btn sm outline" onclick="showView('loginView')">Login</button>
       <button class="btn sm" onclick="showView('regView')">Register</button>
+      <button class="btn sm outline" onclick="openAdminGate()">Admin</button>
       <button class="btn sm outline" id="btnDash" style="display:none" onclick="showView('dashView')">Dashboard</button>
-      <button class="btn sm outline" id="btnAdmin" style="display:none" onclick="showView('adminView')">Admin</button>
+      <button class="btn sm outline" id="btnAdmin" style="display:none" onclick="showView('adminView')">Admin Panel</button>
     </div>
   </header>
 
   <main class="wrap">
-    <!-- TOP ADMIN PANEL BAR -->
     <div class="card admin-top">
       <div><strong>ADMIN PANEL</strong> — Manage members, deposits, products, tasks & withdrawals</div>
-      <button class="btn sm" onclick="openAdminTop()">Open Admin Panel</button>
+      <button class="btn sm" onclick="openAdminGate()">Open Admin Panel</button>
     </div>
 
     <div id="alertBox" class="msg"></div>
 
-    <!-- HOME -->
     <section id="homeView" class="view active">
       <div class="card" style="background:var(--navy);color:var(--ivory);border-color:var(--gold)">
         <h2 style="margin:0 0 6px;color:var(--gold)">SUCCESS RIDER</h2>
@@ -72,7 +71,6 @@
       </div>
     </section>
 
-    <!-- REGISTER -->
     <section id="regView" class="view">
       <div class="card">
         <h3>Register</h3>
@@ -96,7 +94,6 @@
       </div>
     </section>
 
-    <!-- LOGIN -->
     <section id="loginView" class="view">
       <div class="card">
         <h3>Login</h3>
@@ -110,7 +107,6 @@
       </div>
     </section>
 
-    <!-- PAYMENT -->
     <section id="payView" class="view">
       <div class="card">
         <h3>Membership Payment Submission</h3>
@@ -127,7 +123,6 @@
       </div>
     </section>
 
-    <!-- MEMBER DASHBOARD -->
     <section id="dashView" class="view">
       <div class="card">
         <div class="brand">
@@ -187,7 +182,6 @@
       </div>
     </section>
 
-    <!-- ADMIN PANEL -->
     <section id="adminView" class="view">
       <div class="card">
         <h3>ADMIN PANEL</h3>
@@ -213,6 +207,17 @@
       </div>
     </section>
   </main>
+
+  <div id="adminGateModal" class="card" style="display:none;position:fixed;inset:16px;z-index:99;max-width:420px;margin:auto;height:fit-content;border:2px solid var(--gold)">
+    <h3>Admin Access</h3>
+    <label>Admin Email</label><input type="email" id="admEmail" />
+    <label>Admin Password</label><input type="password" id="admPass" />
+    <label>Admin Code</label><input type="password" id="admCode" placeholder="Enter admin code" />
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn sm" onclick="verifyAdminGate()">Enter</button>
+      <button class="btn sm outline dark" onclick="closeAdminGate()">Close</button>
+    </div>
+  </div>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, setPersistence, browserLocalPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -247,12 +252,6 @@
       document.getElementById(id)?.classList.add("active");
       if (id === "dashView") loadDash();
       if (id === "adminView") loadAdmin();
-    };
-
-    window.openAdminTop = () => {
-      if (!me) return showView("loginView");
-      if (prof?.role !== "admin") return alertMsg("Set role: admin in Firestore users/{uid}.");
-      showView("adminView");
     };
 
     document.querySelectorAll("#mMenu button[data-s]").forEach(b => b.onclick = () => {
@@ -393,11 +392,29 @@
       else if (prof.membershipStatus === "active") showView("dashView");
       else { pPlan.value = prof.plan || "Basic"; pAmt.value = prof.planAmount || 500; showView("payView"); }
     });
+
+    window.openAdminGate = function() {
+      document.getElementById("adminGateModal").style.display = "block";
+    };
+    window.closeAdminGate = function() {
+      document.getElementById("adminGateModal").style.display = "none";
+    };
+    window.verifyAdminGate = async function() {
+      const email = document.getElementById("admEmail").value.trim();
+      const pass = document.getElementById("admPass").value;
+      const code = document.getElementById("admCode").value.trim();
+      if (!email || !pass || !code) return alertMsg("Email, password, and admin code are required.");
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, pass);
+        const snap = await getDoc(doc(db, "users", cred.user.uid));
+        const userData = snap.exists() ? snap.data() : null;
+        if (userData?.role !== "admin") return alertMsg("Admin role required in Firestore users/{uid}.");
+        closeAdminGate();
+        showView("adminView");
+      } catch (err) {
+        alertMsg(err.message || "Admin verification failed.");
+      }
+    };
   </script>
 </body>
 </html>
-
-
-
-
-
