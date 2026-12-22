@@ -17,7 +17,8 @@
     </div>
     <div class="flex gap-1.5 flex-wrap">
       <button type="button" onclick="openView('homeView')" class="px-3 py-1.5 rounded-lg border border-gold text-gold text-xs font-bold">Home</button>
-      <button type="button" onclick="openView('authView')" class="px-3 py-1.5 rounded-lg bg-gold text-navy text-xs font-bold">Login / Sign Up</button>
+      <button type="button" onclick="openAuthTab('login')" class="px-3 py-1.5 rounded-lg border border-gold text-gold text-xs font-bold">Login</button>
+      <button type="button" onclick="openAuthTab('register')" class="px-3 py-1.5 rounded-lg bg-gold text-navy text-xs font-bold">Register</button>
       <button type="button" onclick="openPinModal()" class="px-3 py-1.5 rounded-lg bg-ivory text-navy text-xs font-bold">Admin</button>
     </div>
   </header>
@@ -31,43 +32,43 @@
     <div id="toastBox" class="hidden rounded-xl p-3 text-sm font-semibold bg-navy text-gold border border-gold"></div>
 
     <section id="homeView" class="view space-y-4">
-      <div class="bg-navy text-ivory rounded-2xl p-5 border border-gold">
+      <div class="bg-navy text-ivory rounded-2xl p-6 border border-gold text-center space-y-3">
         <h1 class="text-2xl font-extrabold text-gold">SUCCESS RIDER</h1>
-        <p class="text-sm opacity-90 mt-1">Learn • Work • Grow • Earn</p>
-        <div class="grid sm:grid-cols-3 gap-3 mt-4">
-          <div class="bg-ivory text-navy rounded-xl p-4"><div class="font-bold">Basic</div><div class="text-xl font-extrabold my-1">Rs.500</div><button type="button" onclick="choosePlan('Basic',500)" class="w-full py-1.5 rounded-lg bg-navy text-gold text-xs font-bold">Select Basic</button></div>
-          <div class="bg-ivory text-navy rounded-xl p-4"><div class="font-bold">Standard</div><div class="text-xl font-extrabold my-1">Rs.1,000</div><button type="button" onclick="choosePlan('Standard',1000)" class="w-full py-1.5 rounded-lg bg-navy text-gold text-xs font-bold">Select Standard</button></div>
-          <div class="bg-ivory text-navy rounded-xl p-4"><div class="font-bold">Pro</div><div class="text-xl font-extrabold my-1">Rs.1,500</div><button type="button" onclick="choosePlan('Pro',1500)" class="w-full py-1.5 rounded-lg bg-navy text-gold text-xs font-bold">Select Pro</button></div>
+        <p class="text-sm opacity-90">Learn • Work • Grow • Earn</p>
+        <div class="flex justify-center gap-3 pt-2">
+          <button type="button" onclick="openAuthTab('register')" class="px-5 py-2.5 rounded-xl bg-gold text-navy font-bold text-sm">Register Now</button>
+          <button type="button" onclick="openAuthTab('login')" class="px-5 py-2.5 rounded-xl border border-gold text-gold font-bold text-sm">Login</button>
         </div>
       </div>
     </section>
 
-    <section id="authView" class="view hidden grid md:grid-cols-2 gap-4">
-      <form id="loginForm" class="bg-white rounded-2xl p-4 border border-amber-200 space-y-2">
-        <h2 class="font-bold text-lg">Login</h2>
-        <input id="lEmail" type="email" required placeholder="Gmail / Email" class="w-full border rounded-lg p-2.5" />
-        <input id="lPass" type="password" required placeholder="Password" class="w-full border rounded-lg p-2.5" />
-        <button class="w-full py-2.5 rounded-lg bg-navy text-gold font-bold">Login</button>
-      </form>
-      <form id="regForm" class="bg-white rounded-2xl p-4 border border-amber-200 space-y-2">
+    <section id="authView" class="view hidden space-y-3">
+      <div class="flex gap-2">
+        <button type="button" id="tabRegBtn" onclick="openAuthTab('register')" class="flex-1 py-2 rounded-xl bg-gold text-navy font-bold text-sm">Register</button>
+        <button type="button" id="tabLogBtn" onclick="openAuthTab('login')" class="flex-1 py-2 rounded-xl bg-white border border-amber-200 text-navy font-bold text-sm">Login</button>
+      </div>
+
+      <form id="regForm" class="bg-white rounded-2xl p-4 border border-amber-200 space-y-2.5">
         <h2 class="font-bold text-lg">Create Account</h2>
         <input id="rEmail" type="email" required placeholder="Gmail / Email" class="w-full border rounded-lg p-2.5" />
         <input id="rUser" required placeholder="Username" class="w-full border rounded-lg p-2.5" />
         <input id="rMobile" required placeholder="Mobile Number" class="w-full border rounded-lg p-2.5" />
-        <input id="rPass" type="password" minlength="6" required placeholder="Password" class="w-full border rounded-lg p-2.5" />
+        <input id="rPass" type="password" minlength="6" required placeholder="Password (min 6 chars)" class="w-full border rounded-lg p-2.5" />
         <input id="rRef" placeholder="Referral Code (Optional)" class="w-full border rounded-lg p-2.5" />
-        <select id="rPlan" class="w-full border rounded-lg p-2.5">
-          <option value="Basic|500">Basic - Rs.500</option>
-          <option value="Standard|1000">Standard - Rs.1,000</option>
-          <option value="Pro|1500">Pro - Rs.1,500</option>
-        </select>
-        <button class="w-full py-2.5 rounded-lg bg-gold text-navy font-bold">Register & Go to Deposit Gate</button>
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-navy text-gold font-bold">Register & Continue</button>
+      </form>
+
+      <form id="loginForm" class="hidden bg-white rounded-2xl p-4 border border-amber-200 space-y-2.5">
+        <h2 class="font-bold text-lg">Login</h2>
+        <input id="lEmail" type="email" required placeholder="Gmail / Email" class="w-full border rounded-lg p-2.5" />
+        <input id="lPass" type="password" required placeholder="Password" class="w-full border rounded-lg p-2.5" />
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-gold text-navy font-bold">Login</button>
       </form>
     </section>
 
     <section id="depositView" class="view hidden">
       <div class="bg-white rounded-2xl p-4 border border-amber-200 space-y-3">
-        <h2 class="font-bold text-lg">Deposit Gate (Plan Activation)</h2>
+        <h2 class="font-bold text-lg">Deposit Gate — Select Plan & Pay</h2>
         <div class="rounded-xl bg-amber-50 border border-amber-300 p-3 text-sm">
           <div class="font-bold">JazzCash Payment Details</div>
           <div>Name: <b>Muhammad Rizwan</b> | Number: <b>03709209740</b></div>
@@ -83,7 +84,7 @@
           <input id="dSender" required placeholder="Sender Details / Account" class="w-full border rounded-lg p-2.5" />
           <input id="dTid" required placeholder="Transaction ID (TID)" class="w-full border rounded-lg p-2.5" />
           <input id="dShot" type="file" accept="image/*" required class="w-full border rounded-lg p-2.5" />
-          <button class="w-full py-2.5 rounded-lg bg-navy text-gold font-bold">Submit Deposit Proof</button>
+          <button type="submit" class="w-full py-2.5 rounded-lg bg-navy text-gold font-bold">Submit Deposit Proof</button>
         </form>
       </div>
     </section>
@@ -123,7 +124,7 @@
             <option value="add">Add Balance</option>
             <option value="deduct">Deduct Balance (Manual Withdraw)</option>
           </select>
-          <button class="w-full py-2 rounded-lg bg-navy text-gold text-xs font-bold">Apply Manual Action</button>
+          <button type="submit" class="w-full py-2 rounded-lg bg-navy text-gold text-xs font-bold">Apply Manual Action</button>
         </form>
 
         <form id="itemForm" class="bg-white rounded-2xl p-4 border space-y-2">
@@ -131,7 +132,7 @@
           <select id="iType" class="w-full border rounded-lg p-2 text-sm"><option value="tasks">Task</option><option value="products">Product</option></select>
           <input id="iTitle" required placeholder="Title" class="w-full border rounded-lg p-2 text-sm" />
           <input id="iPrice" type="number" required placeholder="Reward / Price" class="w-full border rounded-lg p-2 text-sm" />
-          <button class="w-full py-2 rounded-lg bg-gold text-navy text-xs font-bold">Save Item</button>
+          <button type="submit" class="w-full py-2 rounded-lg bg-gold text-navy text-xs font-bold">Save Item</button>
         </form>
 
         <form id="iconForm" class="bg-white rounded-2xl p-4 border space-y-2">
@@ -141,7 +142,7 @@
           <input id="icEmoji" placeholder="Emoji" class="w-full border rounded-lg p-2 text-sm" />
           <input id="icImg" placeholder="Image URL" class="w-full border rounded-lg p-2 text-sm" />
           <input id="icLink" placeholder="External Link (optional)" class="w-full border rounded-lg p-2 text-sm" />
-          <button class="w-full py-2 rounded-lg bg-navy text-gold text-xs font-bold">Update Icon</button>
+          <button type="submit" class="w-full py-2 rounded-lg bg-navy text-gold text-xs font-bold">Update Icon</button>
         </form>
       </div>
 
@@ -154,7 +155,7 @@
   <div id="pinModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl p-5 w-full max-w-xs border-2 border-gold space-y-3">
       <h3 class="font-bold">Admin PIN</h3>
-      <input id="pinInput" type="password" maxlength="4" placeholder="7860" class="w-full border rounded-lg p-2.5" />
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" class="w-full border rounded-lg p-2.5" />
       <div class="flex gap-2">
         <button type="button" onclick="checkAdminPin()" class="flex-1 py-2 rounded-lg bg-navy text-gold font-bold text-sm">Enter</button>
         <button type="button" onclick="closePinModal()" class="px-3 py-2 rounded-lg border text-sm">Close</button>
@@ -204,9 +205,17 @@
     let depCache = [], wdCache = [], memCache = [];
 
     const toast = (m) => { toastBox.textContent = m; toastBox.classList.remove('hidden'); };
-    window.choosePlan = (p, a) => { rPlan.value = `${p}|${a}`; openView('authView'); };
     window.openPinModal = () => { pinInput.value = ''; pinModal.classList.remove('hidden'); };
     window.closePinModal = () => pinModal.classList.add('hidden');
+
+    window.openAuthTab = async (mode) => {
+      await openView('authView');
+      const isReg = mode === 'register';
+      regForm.classList.toggle('hidden', !isReg);
+      loginForm.classList.toggle('hidden', isReg);
+      tabRegBtn.className = isReg ? 'flex-1 py-2 rounded-xl bg-gold text-navy font-bold text-sm' : 'flex-1 py-2 rounded-xl bg-white border border-amber-200 text-navy font-bold text-sm';
+      tabLogBtn.className = !isReg ? 'flex-1 py-2 rounded-xl bg-gold text-navy font-bold text-sm' : 'flex-1 py-2 rounded-xl bg-white border border-amber-200 text-navy font-bold text-sm';
+    };
 
     window.checkAdminPin = async () => {
       if (pinInput.value.trim() !== '7860') return toast('Invalid PIN.');
@@ -219,7 +228,7 @@
     window.openView = async (id) => {
       if (id === 'dashView' && (!me || prof?.planActive !== true)) {
         id = me ? 'depositView' : 'authView';
-        toast('Deposit gate active until admin approves your plan.');
+        toast('Complete registration and deposit approval first.');
       }
       if (id === 'adminView' && !isAdminPin) return openPinModal();
       document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
@@ -230,40 +239,53 @@
 
     regForm.onsubmit = async (e) => {
       e.preventDefault();
-      const [plan, amt] = rPlan.value.split('|');
-      const cred = await createUserWithEmailAndPassword(auth, rEmail.value.trim(), rPass.value);
-      await setDoc(doc(db, 'users', cred.user.uid), {
-        email: rEmail.value.trim().toLowerCase(), username: rUser.value.trim(), mobile: rMobile.value.trim(),
-        refBy: rRef.value.trim() || null, refCode: 'SR' + cred.user.uid.slice(0,6).toUpperCase(),
-        plan, planAmount: Number(amt), planActive: false, balance: 0, totalEarning: 0, createdAt: serverTimestamp()
-      });
-      dPlan.value = `${plan}|${amt}`;
-      openView('depositView');
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, rEmail.value.trim(), rPass.value);
+        const profileData = {
+          email: rEmail.value.trim().toLowerCase(), username: rUser.value.trim(), mobile: rMobile.value.trim(),
+          refBy: rRef.value.trim() || null, refCode: 'SR' + cred.user.uid.slice(0,6).toUpperCase(),
+          plan: 'Basic', planAmount: 500, planActive: false, balance: 0, totalEarning: 0, createdAt: serverTimestamp()
+        };
+        await setDoc(doc(db, 'users', cred.user.uid), profileData);
+        prof = profileData;
+        openView('depositView');
+      } catch (err) {
+        toast(err.code || err.message || 'Registration failed.');
+      }
     };
 
     loginForm.onsubmit = async (e) => {
       e.preventDefault();
-      await signInWithEmailAndPassword(auth, lEmail.value.trim(), lPass.value);
+      try {
+        await signInWithEmailAndPassword(auth, lEmail.value.trim(), lPass.value);
+      } catch (err) {
+        toast(err.code || err.message || 'Login failed.');
+      }
     };
 
     depForm.onsubmit = async (e) => {
       e.preventDefault();
-      if (!me) return toast('Login first.');
-      const lastSnap = await getDocs(query(collection(db, 'deposits'), where('uid', '==', me.uid)));
-      const now = Date.now();
-      const recent = lastSnap.docs.some(d => (now - (d.data().createdAtMs || 0)) < 24 * 3600 * 1000);
-      if (recent) return toast('24-hour deposit cooldown active.');
-      const [plan, amt] = dPlan.value.split('|');
-      const f = dShot.files[0];
-      const snap = await uploadBytes(ref(storage, `deposits/${me.uid}/${now}_${f.name}`), f);
-      const url = await getDownloadURL(snap.ref);
-      await addDoc(collection(db, 'deposits'), {
-        uid: me.uid, email: prof.email, username: prof.username, mobile: prof.mobile,
-        plan, amount: Number(amt), sender: dSender.value.trim(), tid: dTid.value.trim(),
-        screenshotUrl: url, status: 'pending', createdAtMs: now, createdAt: serverTimestamp()
-      });
-      depStatusBanner.textContent = 'Status: Pending (Waiting for admin approval)';
-      toast('Deposit submitted. Balance is NOT auto-credited.');
+      if (!me) return toast('Login or register first.');
+      try {
+        const lastSnap = await getDocs(query(collection(db, 'deposits'), where('uid', '==', me.uid)));
+        const now = Date.now();
+        const recent = lastSnap.docs.some(d => (now - (d.data().createdAtMs || 0)) < 24 * 3600 * 1000);
+        if (recent) return toast('24-hour deposit cooldown active.');
+        const [plan, amt] = dPlan.value.split('|');
+        const f = dShot.files[0];
+        const snap = await uploadBytes(ref(storage, `deposits/${me.uid}/${now}_${f.name}`), f);
+        const url = await getDownloadURL(snap.ref);
+        await addDoc(collection(db, 'deposits'), {
+          uid: me.uid, email: prof?.email || me.email, username: prof?.username || '', mobile: prof?.mobile || '',
+          plan, amount: Number(amt), sender: dSender.value.trim(), tid: dTid.value.trim(),
+          screenshotUrl: url, status: 'pending', createdAtMs: now, createdAt: serverTimestamp()
+        });
+        await updateDoc(doc(db, 'users', me.uid), { plan, planAmount: Number(amt) });
+        depStatusBanner.textContent = 'Status: Pending (Waiting for admin approval)';
+        toast('Deposit submitted. Balance is NOT auto-credited.');
+      } catch (err) {
+        toast(err.code || err.message || 'Deposit failed.');
+      }
     };
 
     async function renderDashboard() {
@@ -402,6 +424,7 @@
   </script>
 </body>
 </html>
+
 
 
 
