@@ -229,39 +229,56 @@
     window.addAnn=async()=>{await addDoc(collection(db,"announcements"),{text:aText.value.trim(),active:true});toast("Published");loadAdmin()};
     window.replySup=async id=>{await updateDoc(doc(db,"support",id),{reply:document.getElementById("rp_"+id).value.trim(),status:"replied"});toast("Replied");loadAdmin()};
     async function renderApp(){
-      hideAll();
-      hdrAdmin.classList.toggle("hidden",Boolean(user)||adminOk);
-      hdrLogout.classList.toggle("hidden",!user);
-      if(adminOk){hdrBadge.textContent="Admin";adminView.classList.remove("hidden");await loadAdmin();return;}
-      if(!user){hdrBadge.textContent="Guest";authView.classList.remove("hidden");return;}
-      const snap=await getDoc(doc(db,"users",user.uid));
-      profile=snap.exists()?{id:snap.id,...snap.data()}:{email:user.email,approved:false,depositApproved:false,membershipStatus:"Pending"};
-      hdrBadge.textContent=profile.fullName||profile.username||user.email;
-      if(profile.suspended){payGateView.classList.remove("hidden");gateStatus.textContent="Suspended";gateMsg.textContent="आपका अकाउंट एडमिन ने सस्पेंड कर दिया है।";return;}
-      const pSnap=await getDocs(query(collection(db,"payments"),where("uid","==",user.uid)));
-      const mine=pSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAtMs||0)-(a.createdAtMs||0));
-      const last=mine[0];
-      const isApproved=profile.approved===true||profile.depositApproved===true||last?.status==="approved";
-      if(!isApproved){
-        payGateView.classList.remove("hidden");
-        gateStatus.textContent=last?.status||"Pending";
-        gateMsg.textContent=last?.status==="rejected"?"पेमेंट रिजेक्ट हो गई है, दोबारा सबमिट करें।":"पेमेंट की मंज़ूरी का इंतज़ार है।";
-        return;
-      }
-      memberView.classList.remove("hidden");
-      mWelcome.textContent="Welcome, "+(profile.fullName||profile.username||user.email);
-      mMeta.textContent=`Plan: ${profile.plan||"Basic"} • Status: Active • ${profile.phone||""}`;
-      mAvail.textContent=profile.balance||0;
-      mTotal.textContent=profile.totalEarning||0;
-      mRef.textContent=profile.refCode||"-";
-      try{
-        const aS=await getDocs(collection(db,"announcements"));
-        const anns=aS.docs.map(d=>d.data()).filter(x=>x.active!==false);
-        mAnn.textContent=anns[0]?.text||"कोई नया ऐलान नहीं है।";
-      }catch{}
-      openMemberTab("profile",document.querySelector('[data-tab="profile"]'));
+  hideAll();
+  hdrAdmin.classList.toggle("hidden",Boolean(user)||adminOk);
+  hdrLogout.classList.toggle("hidden",!user);
+  if(adminOk){hdrBadge.textContent="Admin";adminView.classList.remove("hidden");await loadAdmin();return;}
+  if(!user){hdrBadge.textContent="Guest";authView.classList.remove("hidden");return;}
+  const snap=await getDoc(doc(db,"users",user.uid));
+  profile=snap.exists()?{id:snap.id,...snap.data()}:{email:user.email,approved:false,depositApproved:false,membershipStatus:"Pending"};
+  hdrBadge.textContent=profile.fullName||profile.username||user.email;
+  if(profile.suspended){payGateView.classList.remove("hidden");gateStatus.textContent="Suspended";gateMsg.textContent="Your account has been suspended by admin.";return;}
+  const pSnap=await getDocs(query(collection(db,"payments"),where("uid","==",user.uid)));
+  const mine=pSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAtMs||0)-(a.createdAtMs||0));
+  const last=mine[0];
+  const isApproved=profile.approved===true||profile.depositApproved===true||last?.status==="approved";
+  if(!isApproved){
+    payGateView.classList.remove("hidden");
+    gateStatus.textContent=last?.status||"Pending";
+    gateMsg.textContent=last?.status==="rejected"?"Payment was rejected. Please submit again.":"Waiting for payment approval.";
+    return;
+  }
+  memberView.classList.remove("hidden");
+  mWelcome.textContent="Welcome, "+(profile.fullName||profile.username||user.email);
+  mMeta.textContent=`Plan: ${profile.plan||"Basic"} • Status: Active • ${profile.phone||""}`;
+  mAvail.textContent=profile.balance||0;
+  mTotal.textContent=profile.totalEarning||0;
+  mRef.textContent=profile.refCode||"-";
+  try{
+    const aS=await getDocs(collection(db,"announcements"));
+    const anns=aS.docs.map(d=>d.data()).filter(x=>x.active!==false);
+    mAnn.textContent=anns[0]?.text||"No active announcements.";
+  }catch{}
+  openMemberTab("profile",document.querySelector('[data-tab="profile"]'));
+}
+window.submitPayment=async(e,isGate)=>{
+  e.preventDefault();
+  try{
+    if(isGate){
+      const exSnap=await getDocs(query(collection(db,"payments"),where("uid","==",user.uid)));
+      if(exSnap.docs.some(d=>d.data().status==="pending"))return toast("You already have a pending payment request.");
     }
-    window.submitPayment=async(e,isGate)=>{
+    const proof=await compress((isGate?gateProof:upProof).files[0]);
+    const[plan,amt]=(isGate?gatePlan:upPlan).value.split("|");
+    await addDoc(collection(db,"payments"),{uid:user.uid,email:user.email,name:profile.fullName||"",plan,amount:Number(amt),method:"JazzCash",sender:(isGate?gateSender:upSender).value.trim(),txId:(isGate?gateTx:upTx).value.trim(),proof,status:"pending",createdAtMs:Date.now(),createdAt:serverTimestamp()});
+    await updateDoc(doc(db,"users",user.uid),{membershipStatus:"Pending"});
+    await logAudit("PAYMENT_SUBMIT",`${user.email} - ${plan} - Rs.${amt}`);
+    toast("Payment submitted.");
+    await renderApp();
+  }catch(err){toast(err.message);}
+};
+
+
       e.preventDefault();
       try{
         if(isGate){
