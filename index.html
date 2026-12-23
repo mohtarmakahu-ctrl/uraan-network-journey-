@@ -13,10 +13,11 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
     .hidden { display: none !important; }
-    .container { max-width: 1040px; margin: 0 auto; padding: 16px; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
     h1, h2, h3 { margin: 0 0 10px; }
     p { margin: 6px 0; color: var(--muted); }
     input, select, textarea, button {
@@ -38,7 +39,7 @@
     .badge { display: inline-block; padding: 4px 9px; border-radius: 999px; font-size: 12px; background: #26335d; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-    .proof-img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+    .proof-img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
     .toast {
       position: fixed; bottom: 16px; right: 16px; background: #1e293b; color: #fff;
       border: 1px solid var(--border); padding: 11px 15px; border-radius: 10px; z-index: 99; max-width: 90vw;
@@ -49,12 +50,14 @@
 <body>
   <div id="topbar" class="topbar hidden">
     <div class="row"><strong>SUCCESS RIDER</strong><span id="userBadge" class="badge"></span></div>
-    <div class="icon-nav">
+    <div id="userNav" class="icon-nav hidden">
       <button class="secondary" onclick="showUserPage('dashboard')">Dashboard</button>
       <button class="secondary" onclick="showUserPage('work')">Work & Products</button>
       <button class="secondary" onclick="showUserPage('deposit')">Deposit</button>
       <button class="secondary" onclick="showUserPage('withdraw')">Withdraw</button>
       <button class="secondary" onclick="showUserPage('history')">History</button>
+    </div>
+    <div class="row">
       <button class="warn" onclick="openAdminGate()">Admin</button>
       <button class="bad" onclick="logout()">Logout</button>
     </div>
@@ -63,7 +66,7 @@
   <div class="container">
     <section id="authSection" class="card" style="max-width:440px;margin:40px auto;">
       <h1>SUCCESS RIDER</h1>
-      <p>Choose an option to continue.</p>
+      <p>Dashboard aur panel kholne ke liye pehle login ya account create karein.</p>
       <div class="row" style="margin:12px 0;">
         <button id="tabLogin" onclick="switchAuthTab('login')" style="flex:1;">Login</button>
         <button id="tabSignup" class="secondary" onclick="switchAuthTab('signup')" style="flex:1;">Create New Account</button>
@@ -83,13 +86,13 @@
 
     <section id="depositGate" class="card hidden">
       <h2>Deposit Gate</h2>
-      <p>Select a plan, upload payment screenshot, and submit. Admin approval is required before Dashboard access.</p>
+      <p>Plan select karein, payment screenshot lagayein aur submit karein. Admin approval ke baad hi Dashboard khulega.</p>
       <div class="card" style="background:var(--card-2);">
         <div class="row" style="justify-content:space-between;">
           <div><div style="font-size:13px;color:var(--muted);">6-Hour Verification Timer</div><div id="gateTimer" class="timer">06:00:00</div></div>
           <span id="gateStatusBadge" class="badge">Pending</span>
         </div>
-        <p id="gateNote" style="margin-top:8px;">Submit a deposit to start your 6-hour timer.</p>
+        <p id="gateNote" style="margin-top:8px;">Deposit submit karein taake 6-hour timer start ho.</p>
       </div>
       <form onsubmit="submitDeposit(event, true)">
         <div class="grid-3">
@@ -97,14 +100,10 @@
           <div><label>Method</label><select id="gateMethod"><option value="EasyPaisa">EasyPaisa</option><option value="JazzCash">JazzCash</option><option value="Bank">Bank Transfer</option></select></div>
           <div><label>Transaction ID</label><input id="gateTxId" type="text" required placeholder="e.g. TXN123456" /></div>
         </div>
-        <div style="margin-top:10px;">
-          <label>Deposit Screenshot</label>
-          <input id="gateProof" type="file" accept="image/*" required />
-        </div>
+        <div style="margin-top:10px;"><label>Deposit Screenshot</label><input id="gateProof" type="file" accept="image/*" required /></div>
         <div class="row" style="margin-top:12px;">
           <button type="submit" class="ok">Submit Deposit for Approval</button>
           <button type="button" class="secondary" onclick="refreshUserState()">Refresh Status</button>
-          <button type="button" class="bad" onclick="logout()">Logout</button>
         </div>
       </form>
     </section>
@@ -119,44 +118,35 @@
         </div>
         <div class="card" style="background:var(--card-2);margin-top:12px;">
           <p>Current Balance: <strong id="statBalance">0</strong></p>
-          <p>Account Status: <strong id="statStatus">Active</strong></p>
+          <p>Account Status: <strong id="statStatus">Approved</strong></p>
         </div>
       </section>
 
       <section id="page-work" class="card hidden">
         <h2>Work & Products</h2>
         <div class="grid-3">
-          <div>
-            <h3>Products</h3>
-            <div id="userProductsList"></div>
-          </div>
-          <div>
-            <h3>Available Work</h3>
-            <div id="userWorksList"></div>
-          </div>
+          <div><h3>Products</h3><div id="userProductsList"></div></div>
+          <div><h3>Available Work</h3><div id="userWorksList"></div></div>
         </div>
       </section>
 
       <section id="page-deposit" class="card hidden">
         <h2>New Deposit</h2>
-        <p>Cooldown: 1 deposit allowed every 24 hours. Manual Admin approval required.</p>
+        <p>24 ghante mein 1 deposit allowed hai. Admin approval zaroori hai.</p>
         <form onsubmit="submitDeposit(event, false)">
           <div class="grid-3">
             <div><label>Plan</label><select id="depPlan"><option value="Basic|1000">Basic - 1,000</option><option value="Standard|3000">Standard - 3,000</option><option value="Pro|7000">Pro - 7,000</option></select></div>
             <div><label>Method</label><select id="depMethod"><option value="EasyPaisa">EasyPaisa</option><option value="JazzCash">JazzCash</option><option value="Bank">Bank Transfer</option></select></div>
             <div><label>Transaction ID</label><input id="depTxId" type="text" required placeholder="e.g. TXN987654" /></div>
           </div>
-          <div style="margin-top:10px;">
-            <label>Deposit Screenshot</label>
-            <input id="depProof" type="file" accept="image/*" required />
-          </div>
+          <div style="margin-top:10px;"><label>Deposit Screenshot</label><input id="depProof" type="file" accept="image/*" required /></div>
           <button type="submit" class="ok" style="margin-top:12px;">Request Deposit</button>
         </form>
       </section>
 
       <section id="page-withdraw" class="card hidden">
         <h2>Withdraw</h2>
-        <p>Limits: Max 1 pending withdrawal, max 3 per 24 hours. Manual Admin approval required.</p>
+        <p>Max 1 pending withdrawal aur 24 ghante mein max 3 withdrawals.</p>
         <form onsubmit="submitWithdrawal(event)">
           <div class="grid-3">
             <div><label>Amount</label><input id="wdAmount" type="number" min="1" required placeholder="Amount" /></div>
@@ -178,7 +168,7 @@
 
     <section id="adminPinModal" class="card hidden" style="max-width:400px;margin:20px auto;">
       <h2>Admin Access</h2>
-      <p>Enter Admin PIN to open the control panel.</p>
+      <p>Admin PIN (7860) darj karein.</p>
       <form onsubmit="verifyAdminPin(event)">
         <input id="adminPinInput" type="password" inputmode="numeric" required placeholder="Enter PIN" />
         <div class="row" style="margin-top:12px;">
@@ -190,23 +180,50 @@
 
     <section id="adminPanel" class="card hidden">
       <div class="row" style="justify-content:space-between;">
-        <h2>Admin Control Panel</h2>
-        <button class="secondary" onclick="closeAdminPanel()">Back to User View</button>
-      </div>
-      <div class="grid-3" style="margin-bottom:14px;">
-        <div class="card" style="background:var(--card-2);margin:0;"><p>Total Approved Deposits</p><div id="admTotalDeposits" class="stat-val">0</div></div>
-        <div class="card" style="background:var(--card-2);margin:0;"><p>Total Approved Withdrawals</p><div id="admTotalWithdrawals" class="stat-val">0</div></div>
-        <div class="card" style="background:var(--card-2);margin:0;"><p>Total Admin Earning (Net)</p><div id="admNetEarning" class="stat-val">0</div></div>
-      </div>
-      <div class="row" style="margin-bottom:14px;">
-        <button class="secondary" onclick="showAdminTab('admDeposits')">Deposits</button>
-        <button class="secondary" onclick="showAdminTab('admWithdrawals')">Withdrawals</button>
-        <button class="secondary" onclick="showAdminTab('admCatalog')">Add Product & Work</button>
-        <button class="secondary" onclick="showAdminTab('admUsers')">Users & Manual Balance</button>
+        <h2>Admin Dashboard</h2>
+        <div class="row">
+          <button class="secondary" onclick="loadAdminData()">Refresh</button>
+          <button class="secondary" onclick="closeAdminPanel()">Back to User View</button>
+        </div>
       </div>
 
-      <div id="admDeposits">
-        <h3>Deposits</h3>
+      <div class="grid-4" style="margin-bottom:14px;">
+        <div class="card" style="background:var(--card-2);margin:0;"><p>Total Users</p><div id="admTotalUsers" class="stat-val">0</div></div>
+        <div class="card" style="background:var(--card-2);margin:0;"><p>Total Approved Deposits</p><div id="admTotalDeposits" class="stat-val">0</div></div>
+        <div class="card" style="background:var(--card-2);margin:0;"><p>Total Approved Withdrawals</p><div id="admTotalWithdrawals" class="stat-val">0</div></div>
+        <div class="card" style="background:var(--card-2);margin:0;"><p>Total Users Earning</p><div id="admTotalUsersEarning" class="stat-val">0</div></div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div class="card" style="background:var(--card-2);margin:0;"><p>Pending Deposits</p><div id="admPendingDeposits" class="stat-val">0</div></div>
+        <div class="card" style="background:var(--card-2);margin:0;"><p>Pending Withdrawals</p><div id="admPendingWithdrawals" class="stat-val">0</div></div>
+        <div class="card" style="background:var(--card-2);margin:0;"><p>Admin Net (Dep - Wd)</p><div id="admNetEarning" class="stat-val">0</div></div>
+      </div>
+
+      <div class="row" style="margin-bottom:14px;">
+        <button class="secondary" onclick="showAdminTab('admOverview')">Overview</button>
+        <button class="secondary" onclick="showAdminTab('admDeposits')">Deposits (Approve/Reject)</button>
+        <button class="secondary" onclick="showAdminTab('admWithdrawals')">Withdrawals</button>
+        <button class="secondary" onclick="showAdminTab('admCatalog')">Add Product & Work</button>
+        <button class="secondary" onclick="showAdminTab('admUsers')">Users & Inspect</button>
+      </div>
+
+      <div id="admOverview">
+        <div class="card" style="background:var(--card-2);">
+          <h3>User Inspector (Kisi Bhi User Ki Detail Check Karein)</h3>
+          <div class="row">
+            <select id="admUserSelect" onchange="renderInspectedUser()" style="max-width:340px;"></select>
+            <button class="ok" onclick="inspectAction('approveUser')">Approve Account</button>
+            <button class="secondary" onclick="inspectAction('add')">+ Balance</button>
+            <button class="secondary" onclick="inspectAction('sub')">- Balance</button>
+            <button class="warn" onclick="inspectAction('earning')">+ Earning</button>
+          </div>
+          <div id="admUserInspectBox" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <div id="admDeposits" class="hidden">
+        <h3>Deposits & Screenshots</h3>
         <div style="overflow:auto;"><table><thead><tr><th>Proof</th><th>User</th><th>Plan</th><th>Amount</th><th>Tx ID</th><th>Status</th><th>Action</th></tr></thead><tbody id="admDepositsBody"></tbody></table></div>
       </div>
 
@@ -239,8 +256,8 @@
       </div>
 
       <div id="admUsers" class="hidden">
-        <h3>Users & Manual Adjustments</h3>
-        <div style="overflow:auto;"><table><thead><tr><th>Email</th><th>Plan</th><th>Approved</th><th>Balance</th><th>Earning</th><th>Adjust</th></tr></thead><tbody id="admUsersBody"></tbody></table></div>
+        <h3>All Users & Manual Adjustments</h3>
+        <div style="overflow:auto;"><table><thead><tr><th>Email</th><th>Plan</th><th>Approved</th><th>Balance</th><th>Total Earning</th><th>Total WD</th><th>Adjust</th></tr></thead><tbody id="admUsersBody"></tbody></table></div>
       </div>
     </section>
   </div>
@@ -264,6 +281,7 @@
     const db = getFirestore(app);
 
     let currentUser = null, currentProfile = null, adminUnlocked = false, timerInterval = null;
+    let adminCache = { users: [], deposits: [], withdrawals: [] };
     const SIX_HOURS_MS = 6 * 60 * 60 * 1000, DAY_MS = 24 * 60 * 60 * 1000;
 
     const toast = (msg) => {
@@ -271,9 +289,11 @@
       el.textContent = msg; el.classList.remove("hidden");
       clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 3500);
     };
-    const hideAllMain = () => ["authSection","depositGate","userArea","adminPinModal","adminPanel","topbar"].forEach(id => document.getElementById(id).classList.add("hidden"));
+    const hideAllMain = () => {
+      ["authSection","depositGate","userArea","adminPinModal","adminPanel","topbar","userNav"].forEach(id => document.getElementById(id).classList.add("hidden"));
+    };
 
-    function compressImage(file, maxW = 700, quality = 0.65) {
+    function compressImage(file, maxW = 640, quality = 0.6) {
       return new Promise((resolve, reject) => {
         if (!file) return resolve("");
         const reader = new FileReader();
@@ -296,10 +316,18 @@
     }
 
     window.switchAuthTab = (tab) => {
-      loginForm.classList.toggle("hidden", tab !== "login"); signupForm.classList.toggle("hidden", tab !== "signup");
-      tabLogin.className = tab === "login" ? "" : "secondary"; tabSignup.className = tab === "signup" ? "" : "secondary";
+      loginForm.classList.toggle("hidden", tab !== "login");
+      signupForm.classList.toggle("hidden", tab !== "signup");
+      tabLogin.className = tab === "login" ? "" : "secondary";
+      tabSignup.className = tab === "signup" ? "" : "secondary";
     };
-    window.handleLogin = async (e) => { e.preventDefault(); try { await signInWithEmailAndPassword(auth, loginEmail.value.trim(), loginPassword.value); toast("Logged in"); } catch (err) { toast(err.message); } };
+    window.handleLogin = async (e) => {
+      e.preventDefault();
+      try {
+        await signInWithEmailAndPassword(auth, loginEmail.value.trim(), loginPassword.value);
+        toast("Login kamyab.");
+      } catch (err) { toast(err.message); }
+    };
     window.handleSignup = async (e) => {
       e.preventDefault();
       try {
@@ -308,7 +336,7 @@
           name: signupName.value.trim(), email: signupEmail.value.trim(), plan: "None",
           balance: 0, totalEarning: 0, totalWithdrawal: 0, depositApproved: false, gateStartedAt: null, createdAt: serverTimestamp()
         });
-        toast("Account created. Complete deposit gate.");
+        toast("Account ban gaya. Pehle deposit gate mukammal karein.");
       } catch (err) { toast(err.message); }
     };
     window.logout = async () => { adminUnlocked = false; await signOut(auth); };
@@ -324,7 +352,7 @@
         const m = String(Math.floor((left % 3600000) / 60000)).padStart(2, "0");
         const s = String(Math.floor((left % 60000) / 1000)).padStart(2, "0");
         gateTimer.textContent = `${h}:${m}:${s}`;
-        gateNote.textContent = left > 0 ? "Timer running. Admin approval required." : "6 hours completed. Waiting for Admin approval.";
+        gateNote.textContent = left > 0 ? "Timer chal raha hai. Admin approval ka intezar hai." : "6 ghante poore ho gaye. Admin approval ka intezar hai.";
       };
       tick(); timerInterval = setInterval(tick, 1000);
     }
@@ -333,13 +361,14 @@
       hideAllMain();
       if (!currentUser) { authSection.classList.remove("hidden"); return; }
       const snap = await getDoc(doc(db, "users", currentUser.uid));
-      if (!snap.exists()) return;
-      currentProfile = { id: snap.id, ...snap.data() };
-      topbar.classList.remove("hidden"); userBadge.textContent = currentProfile.email;
+      currentProfile = snap.exists() ? { id: snap.id, ...snap.data() } : { email: currentUser.email, depositApproved: false };
+      topbar.classList.remove("hidden");
+      userBadge.textContent = currentProfile.email || currentUser.email;
 
       if (adminUnlocked) { adminPanel.classList.remove("hidden"); await loadAdminData(); return; }
       if (!currentProfile.depositApproved) { depositGate.classList.remove("hidden"); startTimerDisplay(currentProfile.gateStartedAt || null, false); return; }
 
+      userNav.classList.remove("hidden");
       userArea.classList.remove("hidden");
       statEarning.textContent = currentProfile.totalEarning || 0;
       statWithdrawal.textContent = currentProfile.totalWithdrawal || 0;
@@ -350,6 +379,7 @@
     window.refreshUserState = renderApp;
 
     window.showUserPage = async (page) => {
+      if (!currentUser || !currentProfile?.depositApproved) return;
       ["dashboard","work","deposit","withdraw","history"].forEach(p => document.getElementById("page-"+p).classList.toggle("hidden", p !== page));
       if (page === "history") await loadMyHistory();
       if (page === "work") await loadUserCatalog();
@@ -357,15 +387,15 @@
 
     async function loadUserCatalog() {
       const [pSnap, wSnap] = await Promise.all([getDocs(collection(db, "products")), getDocs(collection(db, "works"))]);
-      userProductsList.innerHTML = pSnap.docs.map(d => { const x = d.data(); return `<div class="card" style="background:var(--card-2);"><strong>${x.title}</strong><p>Price: ${x.price}</p><p>${x.desc || ""}</p></div>`; }).join("") || `<p>No products yet.</p>`;
-      userWorksList.innerHTML = wSnap.docs.map(d => { const x = d.data(); return `<div class="card" style="background:var(--card-2);"><strong>${x.title}</strong><p>Reward: ${x.reward}</p><p>${x.desc || ""}</p></div>`; }).join("") || `<p>No work added yet.</p>`;
+      userProductsList.innerHTML = pSnap.docs.map(d => { const x = d.data(); return `<div class="card" style="background:var(--card-2);"><strong>${x.title}</strong><p>Price: ${x.price}</p><p>${x.desc || ""}</p></div>`; }).join("") || `<p>Koi product nahi hai.</p>`;
+      userWorksList.innerHTML = wSnap.docs.map(d => { const x = d.data(); return `<div class="card" style="background:var(--card-2);"><strong>${x.title}</strong><p>Reward: ${x.reward}</p><p>${x.desc || ""}</p></div>`; }).join("") || `<p>Koi work nahi hai.</p>`;
     }
 
     window.submitDeposit = async (e, isGate) => {
       e.preventDefault();
       try {
         const snap = await getDocs(query(collection(db, "deposits"), where("uid", "==", currentUser.uid)));
-        if (snap.docs.some(d => (Date.now() - (d.data().createdAtMs || 0)) < DAY_MS)) return toast("24-hour deposit cooldown active.");
+        if (snap.docs.some(d => (Date.now() - (d.data().createdAtMs || 0)) < DAY_MS)) return toast("24 ghante mein sirf 1 deposit allowed hai.");
         const file = (isGate ? gateProof : depProof).files[0];
         const proofData = await compressImage(file);
         const [planName, amount] = (isGate ? gatePlan.value : depPlan.value).split("|");
@@ -377,23 +407,28 @@
         });
         const uRef = doc(db, "users", currentUser.uid);
         const uSnap = await getDoc(uRef);
-        if (!uSnap.data().gateStartedAt) await updateDoc(uRef, { gateStartedAt: nowMs });
-        toast("Deposit submitted with screenshot."); await renderApp();
+        if (!uSnap.exists()) {
+          await setDoc(uRef, { email: currentUser.email, plan: "None", balance: 0, totalEarning: 0, totalWithdrawal: 0, depositApproved: false, gateStartedAt: nowMs });
+        } else if (!uSnap.data().gateStartedAt) {
+          await updateDoc(uRef, { gateStartedAt: nowMs });
+        }
+        toast("Deposit screenshot ke sath submit ho gaya.");
+        await renderApp();
       } catch (err) { toast(err.message); }
     };
 
     window.submitWithdrawal = async (e) => {
       e.preventDefault();
       const amount = Number(wdAmount.value);
-      if (!amount || amount <= 0 || amount > (currentProfile.balance || 0)) return toast("Invalid or insufficient balance.");
+      if (!amount || amount <= 0 || amount > (currentProfile.balance || 0)) return toast("Balance kam hai ya amount ghalat hai.");
       const rows = (await getDocs(query(collection(db, "withdrawals"), where("uid", "==", currentUser.uid)))).docs.map(d => d.data());
-      if (rows.filter(r => r.status === "pending").length >= 1) return toast("Max 1 pending withdrawal.");
-      if (rows.filter(r => (Date.now() - (r.createdAtMs || 0)) < DAY_MS).length >= 3) return toast("Max 3 withdrawals per 24h.");
+      if (rows.filter(r => r.status === "pending").length >= 1) return toast("Pehle se 1 pending withdrawal mojood hai.");
+      if (rows.filter(r => (Date.now() - (r.createdAtMs || 0)) < DAY_MS).length >= 3) return toast("24 ghante mein 3 withdrawals ki limit poori ho gayi.");
       await addDoc(collection(db, "withdrawals"), {
         uid: currentUser.uid, email: currentUser.email, amount, method: wdMethod.value, account: wdAccount.value.trim(),
         status: "pending", createdAtMs: Date.now(), createdAt: serverTimestamp()
       });
-      wdAmount.value = ""; wdAccount.value = ""; toast("Withdrawal submitted."); await loadMyHistory();
+      wdAmount.value = ""; wdAccount.value = ""; toast("Withdrawal request submit ho gayi."); await loadMyHistory();
     };
 
     async function loadMyHistory() {
@@ -402,15 +437,53 @@
         const x = d.data();
         const img = x.proofData ? `<a href="${x.proofData}" target="_blank"><img class="proof-img" src="${x.proofData}" /></a>` : "-";
         return `<tr><td>${img}</td><td>${x.plan}</td><td>${x.amount}</td><td>${x.method}</td><td>${x.txId}</td><td>${x.status}</td></tr>`;
-      }).join("") || `<tr><td colspan="6">No deposits</td></tr>`;
+      }).join("") || `<tr><td colspan="6">Koi deposit nahi</td></tr>`;
       const wSnap = await getDocs(query(collection(db, "withdrawals"), where("uid", "==", currentUser.uid)));
-      myWithdrawalsBody.innerHTML = wSnap.docs.map(d => { const x = d.data(); return `<tr><td>${x.amount}</td><td>${x.method}</td><td>${x.account}</td><td>${x.status}</td></tr>`; }).join("") || `<tr><td colspan="4">No withdrawals</td></tr>`;
+      myWithdrawalsBody.innerHTML = wSnap.docs.map(d => { const x = d.data(); return `<tr><td>${x.amount}</td><td>${x.method}</td><td>${x.account}</td><td>${x.status}</td></tr>`; }).join("") || `<tr><td colspan="4">Koi withdrawal nahi</td></tr>`;
     }
 
-    window.openAdminGate = () => { hideAllMain(); topbar.classList.remove("hidden"); adminPinInput.value = ""; adminPinModal.classList.remove("hidden"); };
-    window.verifyAdminPin = async (e) => { e.preventDefault(); if (adminPinInput.value.trim() !== ADMIN_PIN) return toast("Invalid PIN"); adminUnlocked = true; await renderApp(); };
+    window.openAdminGate = () => {
+      if (!currentUser) return toast("Pehle login karein.");
+      hideAllMain(); topbar.classList.remove("hidden");
+      userBadge.textContent = currentUser.email;
+      adminPinInput.value = ""; adminPinModal.classList.remove("hidden");
+    };
+    window.verifyAdminPin = async (e) => {
+      e.preventDefault();
+      if (adminPinInput.value.trim() !== ADMIN_PIN) return toast("PIN ghalat hai.");
+      adminUnlocked = true; await renderApp();
+    };
     window.closeAdminPanel = async () => { adminUnlocked = false; await renderApp(); };
-    window.showAdminTab = (tab) => ["admDeposits","admWithdrawals","admCatalog","admUsers"].forEach(id => document.getElementById(id).classList.toggle("hidden", id !== tab));
+    window.showAdminTab = (tab) => ["admOverview","admDeposits","admWithdrawals","admCatalog","admUsers"].forEach(id => document.getElementById(id).classList.toggle("hidden", id !== tab));
+
+    window.renderInspectedUser = () => {
+      const uid = admUserSelect.value;
+      const u = adminCache.users.find(x => x.id === uid);
+      if (!u) { admUserInspectBox.innerHTML = "<p>Koi user select nahi hai.</p>"; return; }
+      const uDeps = adminCache.deposits.filter(d => d.uid === uid);
+      const uWds = adminCache.withdrawals.filter(w => w.uid === uid);
+      const approvedDep = uDeps.filter(d => d.status === "approved").reduce((s, d) => s + Number(d.amount || 0), 0);
+      const approvedWd = uWds.filter(w => w.status === "approved").reduce((s, w) => s + Number(w.amount || 0), 0);
+      admUserInspectBox.innerHTML = `
+        <div class="grid-4">
+          <div class="card" style="background:var(--card);margin:0;"><p>Email</p><strong>${u.email || "-"}</strong></div>
+          <div class="card" style="background:var(--card);margin:0;"><p>Balance</p><div class="stat-val">${u.balance || 0}</div></div>
+          <div class="card" style="background:var(--card);margin:0;"><p>Total Earning</p><div class="stat-val">${u.totalEarning || 0}</div></div>
+          <div class="card" style="background:var(--card);margin:0;"><p>Approved Dep / WD</p><strong>${approvedDep} / ${approvedWd}</strong></div>
+        </div>
+        <p style="margin-top:8px;">Plan: <strong>${u.plan || "None"}</strong> | Approved: <strong>${u.depositApproved ? "Yes" : "No"}</strong> | Deposits: <strong>${uDeps.length}</strong> | Withdrawals: <strong>${uWds.length}</strong></p>
+      `;
+    };
+
+    window.inspectAction = async (mode) => {
+      const uid = admUserSelect.value;
+      if (!uid) return;
+      if (mode === "approveUser") {
+        await updateDoc(doc(db, "users", uid), { depositApproved: true });
+        toast("User account approve ho gaya."); await loadAdminData(); return;
+      }
+      await manualAdjust(uid, mode);
+    };
 
     async function loadAdminData() {
       try {
@@ -419,51 +492,65 @@
           getDocs(collection(db, "users")), getDocs(collection(db, "products")), getDocs(collection(db, "works"))
         ]);
 
-        let totalDep = 0, totalWd = 0;
-        admDepositsBody.innerHTML = depSnap.docs.map(d => {
-          const x = d.data();
-          const st = (x.status || "pending").toLowerCase();
-          if (st === "approved") totalDep += Number(x.amount || 0);
-          const img = x.proofData ? `<a href="${x.proofData}" target="_blank"><img class="proof-img" src="${x.proofData}" /></a>` : "-";
-          const act = st === "pending"
-            ? `<button class="ok" onclick="decideDeposit('${d.id}','approve')">Approve</button><button class="bad" onclick="decideDeposit('${d.id}','reject')">Reject</button>`
-            : `<button class="secondary" onclick="decideDeposit('${d.id}','approve')">Approve</button>`;
-          return `<tr><td>${img}</td><td>${x.email || "-"}</td><td>${x.plan || "-"}</td><td>${x.amount || 0}</td><td>${x.txId || "-"}</td><td>${st}</td><td class="row">${act}</td></tr>`;
-        }).join("") || `<tr><td colspan="7">No deposits</td></tr>`;
+        const users = usrSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const deposits = depSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const withdrawals = wdSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        adminCache = { users, deposits, withdrawals };
 
-        admWithdrawalsBody.innerHTML = wdSnap.docs.map(d => {
-          const x = d.data();
+        const prevSelected = admUserSelect.value;
+        admUserSelect.innerHTML = users.map(u => `<option value="${u.id}">${u.email || u.id} (Bal: ${u.balance || 0})</option>`).join("");
+        if (prevSelected && users.some(u => u.id === prevSelected)) admUserSelect.value = prevSelected;
+        renderInspectedUser();
+
+        const totalDep = deposits.filter(x => x.status === "approved").reduce((s, x) => s + Number(x.amount || 0), 0);
+        const totalWd = withdrawals.filter(x => x.status === "approved").reduce((s, x) => s + Number(x.amount || 0), 0);
+        const totalUsersEarn = users.reduce((s, x) => s + Number(x.totalEarning || 0), 0);
+        const pendingDep = deposits.filter(x => (x.status || "pending") === "pending").length;
+        const pendingWd = withdrawals.filter(x => (x.status || "pending") === "pending").length;
+
+        admTotalUsers.textContent = users.length;
+        admTotalDeposits.textContent = totalDep;
+        admTotalWithdrawals.textContent = totalWd;
+        admTotalUsersEarning.textContent = totalUsersEarn;
+        admPendingDeposits.textContent = pendingDep;
+        admPendingWithdrawals.textContent = pendingWd;
+        admNetEarning.textContent = totalDep - totalWd;
+
+        admDepositsBody.innerHTML = deposits.map(x => {
           const st = (x.status || "pending").toLowerCase();
-          if (st === "approved") totalWd += Number(x.amount || 0);
+          const img = x.proofData ? `<a href="${x.proofData}" target="_blank"><img class="proof-img" src="${x.proofData}" /></a>` : "No image";
+          const act = `<button class="ok" onclick="decideDeposit('${x.id}','approve')">Approve</button><button class="bad" onclick="decideDeposit('${x.id}','reject')">Reject</button>`;
+          return `<tr><td>${img}</td><td>${x.email || "-"}</td><td>${x.plan || "-"}</td><td>${x.amount || 0}</td><td>${x.txId || "-"}</td><td>${st}</td><td class="row">${act}</td></tr>`;
+        }).join("") || `<tr><td colspan="7">Koi deposit nahi</td></tr>`;
+
+        admWithdrawalsBody.innerHTML = withdrawals.map(x => {
+          const st = (x.status || "pending").toLowerCase();
           const act = st === "pending"
-            ? `<button class="ok" onclick="decideWithdrawal('${d.id}','approve')">Approve</button><button class="bad" onclick="decideWithdrawal('${d.id}','reject')">Reject</button>`
+            ? `<button class="ok" onclick="decideWithdrawal('${x.id}','approve')">Approve</button><button class="bad" onclick="decideWithdrawal('${x.id}','reject')">Reject</button>`
             : "-";
           return `<tr><td>${x.email || "-"}</td><td>${x.amount || 0}</td><td>${x.method || "-"}</td><td>${x.account || "-"}</td><td>${st}</td><td class="row">${act}</td></tr>`;
-        }).join("") || `<tr><td colspan="6">No withdrawals</td></tr>`;
+        }).join("") || `<tr><td colspan="6">Koi withdrawal nahi</td></tr>`;
 
-        admProductsList.innerHTML = prodSnap.docs.map(d => { const x = d.data(); return `<div class="card row" style="background:var(--card-2);justify-content:space-between;"><div><strong>${x.title}</strong> — ${x.price}<p>${x.desc || ""}</p></div><button class="bad" onclick="deleteItem('products','${d.id}')">Delete</button></div>`; }).join("") || `<p>No products</p>`;
-        admWorksList.innerHTML = workSnap.docs.map(d => { const x = d.data(); return `<div class="card row" style="background:var(--card-2);justify-content:space-between;"><div><strong>${x.title}</strong> — ${x.reward}<p>${x.desc || ""}</p></div><button class="bad" onclick="deleteItem('works','${d.id}')">Delete</button></div>`; }).join("") || `<p>No work</p>`;
+        admProductsList.innerHTML = prodSnap.docs.map(d => { const x = d.data(); return `<div class="card row" style="background:var(--card-2);justify-content:space-between;"><div><strong>${x.title}</strong> — ${x.price}<p>${x.desc || ""}</p></div><button class="bad" onclick="deleteItem('products','${d.id}')">Delete</button></div>`; }).join("") || `<p>Koi product nahi</p>`;
+        admWorksList.innerHTML = workSnap.docs.map(d => { const x = d.data(); return `<div class="card row" style="background:var(--card-2);justify-content:space-between;"><div><strong>${x.title}</strong> — ${x.reward}<p>${x.desc || ""}</p></div><button class="bad" onclick="deleteItem('works','${d.id}')">Delete</button></div>`; }).join("") || `<p>Koi work nahi</p>`;
 
-        admUsersBody.innerHTML = usrSnap.docs.map(d => {
-          const x = d.data();
-          return `<tr><td>${x.email}</td><td>${x.plan||"None"}</td><td>${x.depositApproved?"Yes":"No"}</td><td>${x.balance||0}</td><td>${x.totalEarning||0}</td><td class="row"><button class="secondary" onclick="manualAdjust('${d.id}','add')">+Bal</button><button class="secondary" onclick="manualAdjust('${d.id}','sub')">-Bal</button><button class="warn" onclick="manualAdjust('${d.id}','earning')">+Earn</button></td></tr>`;
+        admUsersBody.innerHTML = users.map(x => {
+          return `<tr><td>${x.email}</td><td>${x.plan||"None"}</td><td>${x.depositApproved?"Yes":"No"}</td><td>${x.balance||0}</td><td>${x.totalEarning||0}</td><td>${x.totalWithdrawal||0}</td><td class="row"><button class="secondary" onclick="manualAdjust('${x.id}','add')">+Bal</button><button class="secondary" onclick="manualAdjust('${x.id}','sub')">-Bal</button><button class="warn" onclick="manualAdjust('${x.id}','earning')">+Earn</button></td></tr>`;
         }).join("");
-
-        admTotalDeposits.textContent = totalDep; admTotalWithdrawals.textContent = totalWd; admNetEarning.textContent = totalDep - totalWd;
       } catch (err) { toast("Admin load error: " + err.message); }
     }
 
     window.addProduct = async (e) => {
       e.preventDefault();
       await addDoc(collection(db, "products"), { title: prodTitle.value.trim(), price: Number(prodPrice.value), desc: prodDesc.value.trim(), createdAt: serverTimestamp() });
-      prodTitle.value = ""; prodPrice.value = ""; prodDesc.value = ""; toast("Product added."); await loadAdminData();
+      prodTitle.value = ""; prodPrice.value = ""; prodDesc.value = ""; toast("Product add ho gaya."); await loadAdminData();
     };
     window.addWork = async (e) => {
       e.preventDefault();
       await addDoc(collection(db, "works"), { title: workTitle.value.trim(), reward: Number(workReward.value), desc: workDesc.value.trim(), createdAt: serverTimestamp() });
-      workTitle.value = ""; workReward.value = ""; workDesc.value = ""; toast("Work added."); await loadAdminData();
+      workTitle.value = ""; workReward.value = ""; workDesc.value = ""; toast("Work add ho gaya."); await loadAdminData();
     };
-    window.deleteItem = async (col, id) => { await deleteDoc(doc(db, col, id)); toast("Deleted."); await loadAdminData(); };
+    window.deleteItem = async (col, id) => { await deleteDoc(doc(db, col, id)); toast("Delete ho gaya."); await loadAdminData(); };
 
     window.decideDeposit = async (id, decision) => {
       try {
@@ -480,7 +567,7 @@
             tx.update(depRef, { status: "rejected", decidedAt: serverTimestamp() });
           }
         });
-        toast(`Deposit ${decision}d`); await loadAdminData();
+        toast(`Deposit ${decision} ho gaya.`); await loadAdminData();
       } catch (err) { toast(err.message); }
     };
 
@@ -491,22 +578,29 @@
           if (!wdSnap.exists() || wdSnap.data().status !== "pending") return;
           const wd = wdSnap.data(), uRef = doc(db, "users", wd.uid), bal = Number((await tx.get(uRef)).data().balance || 0), amt = Number(wd.amount || 0);
           if (decision === "approve") {
-            if (bal < amt) throw new Error("Insufficient balance");
+            if (bal < amt) throw new Error("Balance kam hai.");
+            tx.update(wdRef, { status: "approved", decidedAt: serverTimestamp() });
+            tx.update(uRef, { balance: bal - amt, totalWithdrawal:         await runTransaction(db, async (tx) => {
+          const wdRef = doc(db, "withdrawals", id); const wdSnap = await tx.get(wdRef);
+          if (!wdSnap.exists() || wdSnap.data().status !== "pending") return;
+          const wd = wdSnap.data(), uRef = doc(db, "users", wd.uid), bal = Number((await tx.get(uRef)).data().balance || 0), amt = Number(wd.amount || 0);
+          if (decision === "approve") {
+            if (bal < amt) throw new Error("Balance kam hai.");
             tx.update(wdRef, { status: "approved", decidedAt: serverTimestamp() });
             tx.update(uRef, { balance: bal - amt, totalWithdrawal: increment(amt) });
           } else tx.update(wdRef, { status: "rejected", decidedAt: serverTimestamp() });
         });
-        toast(`Withdrawal ${decision}d`); await loadAdminData();
+        toast(`Withdrawal ${decision} ho gaya.`); await loadAdminData();
       } catch (err) { toast(err.message); }
     };
 
     window.manualAdjust = async (uid, mode) => {
-      const val = Number(prompt("Enter amount:")); if (!val || val <= 0) return;
+      const val = Number(prompt("Amount likhein:")); if (!val || val <= 0) return;
       const uRef = doc(db, "users", uid);
       if (mode === "add") await updateDoc(uRef, { balance: increment(val), depositApproved: true });
       else if (mode === "sub") { const cur = Number((await getDoc(uRef)).data().balance || 0); await updateDoc(uRef, { balance: Math.max(0, cur - val) }); }
       else await updateDoc(uRef, { totalEarning: increment(val), balance: increment(val) });
-      toast("Updated"); await loadAdminData();
+      toast("Update ho gaya."); await loadAdminData();
     };
 
     onAuthStateChanged(auth, async (user) => { currentUser = user; await renderApp(); });
