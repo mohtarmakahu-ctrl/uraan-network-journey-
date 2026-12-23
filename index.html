@@ -8,7 +8,7 @@
     :root {
       --bg: #070b14; --card: #111827; --card-2: #192236; --text: #f8fafc;
       --muted: #94a3b8; --accent: #3b82f6; --ok: #16a34a; --warn: #d97706;
-      --bad: #dc2626; --border: rgba(255,255,255,0.1);
+      --bad: #dc2626; --border: rgba(255,255,255,0.12);
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
@@ -30,11 +30,11 @@
     button.warn { background: var(--warn); }
     .topbar {
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-      padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10;
+      padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20;
     }
     .dash-banner {
       background: linear-gradient(135deg, #1d4ed8, #312e81);
-      border-radius: 12px; padding: 12px 16px; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 12px;
+      border-radius: 12px; padding: 12px 16px; font-weight: 700; margin-bottom: 12px;
     }
     .icon-card {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 14px;
@@ -52,19 +52,19 @@
   </style>
 </head>
 <body>
-  <div id="topbar" class="topbar hidden">
-    <div class="row"><strong>SUCCESS RIDER</strong><span id="userBadge" style="color:var(--muted);font-size:13px;"></span></div>
+  <div id="topbar" class="topbar">
+    <div class="row"><strong>SUCCESS RIDER</strong><span id="userBadge" style="color:var(--muted);font-size:13px;">Guest</span></div>
     <div class="row">
       <button class="sec" onclick="openDashboardHome()">Dashboard</button>
       <button class="warn" onclick="openAdminGate()">Admin</button>
-      <button class="bad" onclick="logout()">Logout</button>
+      <button id="logoutBtn" class="bad hidden" onclick="logout()">Logout</button>
     </div>
   </div>
 
   <div class="wrap">
-    <section id="authSection" class="card" style="max-width:420px;margin:32px auto;">
+    <section id="authSection" class="card" style="max-width:420px;margin:28px auto;">
       <h2>SUCCESS RIDER</h2>
-      <p style="color:var(--muted);">Dashboard aur options kholne ke liye pehle login ya account create karein.</p>
+      <p style="color:var(--muted);">Login karein, account banayein ya Admin PIN se panel kholein.</p>
       <div class="row" style="margin:10px 0;">
         <button id="tabLogin" onclick="switchAuthTab('login')">Login</button>
         <button id="tabSignup" class="sec" onclick="switchAuthTab('signup')">Create Account</button>
@@ -80,6 +80,7 @@
         <input id="signupPassword" type="password" minlength="6" required placeholder="Password (6+ chars)" style="margin-bottom:10px;" />
         <button type="submit" class="ok" style="width:100%;">Create Account</button>
       </form>
+      <button type="button" class="warn" style="width:100%;margin-top:10px;" onclick="openAdminGate()">Admin Panel (PIN)</button>
     </section>
 
     <section id="depositGate" class="card hidden">
@@ -165,7 +166,7 @@
       </section>
     </div>
 
-    <section id="adminPinModal" class="card hidden" style="max-width:380px;margin:24px auto;">
+    <section id="adminPinModal" class="card hidden" style="max-width:380px;margin:28px auto;">
       <h2>Admin PIN</h2>
       <form onsubmit="verifyAdminPin(event)">
         <input id="adminPinInput" type="password" inputmode="numeric" required placeholder="Enter PIN" style="margin-bottom:10px;" />
@@ -278,13 +279,13 @@
     let adminCache = { users: [], deposits: [], withdrawals: [] };
     const SIX_HOURS_MS = 6 * 60 * 60 * 1000, DAY_MS = 24 * 60 * 60 * 1000;
 
-    const userLabel = (u) => u?.email || u?.name || u?.uid || "User";
+    const userLabel = (u) => u?.email || u?.name || u?.uid || "Guest";
     const toast = (msg) => {
       const el = document.getElementById("toast");
       el.textContent = msg; el.classList.remove("hidden");
       clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 3500);
     };
-    const hideAll = () => ["authSection","depositGate","userArea","adminPinModal","adminPanel","topbar"].forEach(id => document.getElementById(id).classList.add("hidden"));
+    const hideAll = () => ["authSection","depositGate","userArea","adminPinModal","adminPanel"].forEach(id => document.getElementById(id).classList.add("hidden"));
 
     function makeGameIconDataUrl(label) {
       const c = document.createElement("canvas"); c.width = 160; c.height = 160;
@@ -320,7 +321,11 @@
       loginForm.classList.toggle("hidden", t !== "login"); signupForm.classList.toggle("hidden", t !== "signup");
       tabLogin.className = t === "login" ? "" : "sec"; tabSignup.className = t === "signup" ? "" : "sec";
     };
-    window.handleLogin = async (e) => { e.preventDefault(); try { await signInWithEmailAndPassword(auth, loginEmail.value.trim(), loginPassword.value); toast("Login kamyab."); } catch (err) { toast(err.message); } };
+    window.handleLogin = async (e) => {
+      e.preventDefault();
+      try { await signInWithEmailAndPassword(auth, loginEmail.value.trim(), loginPassword.value); toast("Login kamyab."); }
+      catch (err) { toast(err.message); }
+    };
     window.handleSignup = async (e) => {
       e.preventDefault();
       try {
@@ -350,7 +355,18 @@
 
     async function renderApp() {
       hideAll();
-      if (!currentUser) { authSection.classList.remove("hidden"); return; }
+      logoutBtn.classList.toggle("hidden", !currentUser);
+      if (adminUnlocked) {
+        userBadge.textContent = "Admin";
+        adminPanel.classList.remove("hidden");
+        await loadAdminData();
+        return;
+      }
+      if (!currentUser) {
+        userBadge.textContent = "Guest";
+        authSection.classList.remove("hidden");
+        return;
+      }
       const uRef = doc(db, "users", currentUser.uid);
       const snap = await getDoc(uRef);
       currentProfile = snap.exists() ? { id: snap.id, ...snap.data() } : { email: currentUser.email, depositApproved: false };
@@ -358,11 +374,13 @@
         currentProfile.refCode = "SR" + currentUser.uid.slice(0, 6).toUpperCase();
         if (snap.exists()) await updateDoc(uRef, { refCode: currentProfile.refCode });
       }
-      topbar.classList.remove("hidden"); userBadge.textContent = userLabel(currentProfile);
+      userBadge.textContent = userLabel(currentProfile);
 
-      if (adminUnlocked) { adminPanel.classList.remove("hidden"); await loadAdminData(); return; }
-      if (!currentProfile.depositApproved) { depositGate.classList.remove("hidden"); startTimer(currentProfile.gateStartedAt || null, false); return; }
-
+      if (!currentProfile.depositApproved) {
+        depositGate.classList.remove("hidden");
+        startTimer(currentProfile.gateStartedAt || null, false);
+        return;
+      }
       userArea.classList.remove("hidden");
       statBalance.textContent = currentProfile.balance || 0;
       statEarning.textContent = currentProfile.totalEarning || 0;
@@ -372,7 +390,13 @@
       openDashboardHome();
     }
     window.refreshUserState = renderApp;
-    window.openDashboardHome = () => { if (!currentUser || !currentProfile?.depositApproved) return; featurePage.classList.add("hidden"); dashHome.classList.remove("hidden"); };
+    window.openDashboardHome = () => {
+      if (!currentUser || !currentProfile?.depositApproved) {
+        if (!currentUser) { hideAll(); authSection.classList.remove("hidden"); }
+        return;
+      }
+      featurePage.classList.add("hidden"); dashHome.classList.remove("hidden");
+    };
     window.copyReferLink = () => {
       const link = `${location.origin}${location.pathname}?ref=${currentProfile.refCode}`;
       navigator.clipboard?.writeText(link); toast("Refer link copy ho gaya.");
@@ -446,8 +470,17 @@
       wdAmount.value = ""; wdAccount.value = ""; toast("Withdrawal submit ho gayi.");
     };
 
-    window.openAdminGate = () => { if (!currentUser) return toast("Pehle login karein."); hideAll(); topbar.classList.remove("hidden"); userBadge.textContent = userLabel(currentProfile || currentUser); adminPinInput.value = ""; adminPinModal.classList.remove("hidden"); };
-    window.verifyAdminPin = async (e) => { e.preventDefault(); if (adminPinInput.value.trim() !== ADMIN_PIN) return toast("PIN ghalat hai."); adminUnlocked = true; await renderApp(); };
+    window.openAdminGate = () => {
+      hideAll();
+      adminPinInput.value = "";
+      adminPinModal.classList.remove("hidden");
+    };
+    window.verifyAdminPin = async (e) => {
+      e.preventDefault();
+      if (adminPinInput.value.trim() !== ADMIN_PIN) return toast("PIN ghalat hai.");
+      adminUnlocked = true;
+      await renderApp();
+    };
     window.closeAdminPanel = async () => { adminUnlocked = false; await renderApp(); };
     window.showAdminTab = (tab) => ["admOverview","admDeposits","admWithdrawals","admSelling","admGames","admUsers"].forEach(id => document.getElementById(id).classList.toggle("hidden", id !== tab));
 
@@ -515,13 +548,13 @@
       const imageData = await compressImage(prodImageFile.files[0], 540, 0.65);
       await addDoc(collection(db, "products"), { title: prodTitle.value.trim(), price: Number(prodPrice.value), commission: Number(prodCommission.value || 0), desc: prodDesc.value.trim(), imageData, createdAt: serverTimestamp() });
       prodTitle.value = prodPrice.value = prodCommission.value = prodDesc.value = prodImageFile.value = "";
-      toast("Product saved."); await loadAdminData();
+      to      toast("Product saved."); await loadAdminData();
     };
     window.addGame = async (e) => {
       e.preventDefault();
       const name = gameName.value.trim();
       const file = gameIconFile.files[0];
-      cons      const iconData = file ? await compressImage(file, 200, 0.75) : makeGameIconDataUrl(name);
+      const iconData = file ? await compressImage(file, 200, 0.75) : makeGameIconDataUrl(name);
       await addDoc(collection(db, "games"), { name, url: gameUrl.value.trim(), note: gameNote.value.trim(), iconData, createdAt: serverTimestamp() });
       gameName.value = gameUrl.value = gameNote.value = gameIconFile.value = "";
       toast("Game saved."); await loadAdminData();
@@ -570,6 +603,7 @@
   </script>
 </body>
 </html>
+
 
 
 
