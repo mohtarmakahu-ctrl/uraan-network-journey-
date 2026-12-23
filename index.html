@@ -9,7 +9,7 @@
     *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
     body{margin:0;background:radial-gradient(circle at top,#223b5e 0%,var(--navy) 55%,#0c1624 100%);color:var(--ivory);min-height:100vh}
     .hidden{display:none!important}.wrap{max-width:1160px;margin:0 auto;padding:14px}
-    .card{background:rgba(20,36,58,.92);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 10px 26px rgba(0,0,0,.28)}
+    .card{background:rgba(20,36,58,.94);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 10px 26px rgba(0,0,0,.28)}
     .gold-line{color:var(--gold);letter-spacing:.4px}.muted{color:var(--muted);font-size:13px}
     .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.between{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
     .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
@@ -18,15 +18,18 @@
     input,select,textarea,button{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--navy-2);color:var(--ivory);font-size:14px}
     button{width:auto;cursor:pointer;font-weight:700;border:none;background:var(--gold);color:var(--navy)}
     button.sec{background:#263d5e;color:var(--ivory);border:1px solid var(--border)}button.ok{background:var(--ok);color:#fff}button.warn{background:var(--warn);color:#fff}button.bad{background:var(--bad);color:#fff}
-    .topbar{position:sticky;top:0;z-index:30;background:rgba(12,22,36,.95);border-bottom:1px solid var(--border);padding:12px 16px}
+    .topbar{position:sticky;top:0;z-index:30;background:rgba(12,22,36,.96);border-bottom:1px solid var(--border);padding:10px 14px}
     .brand{display:flex;align-items:center;gap:10px}.logo-badge{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold),#f3dfad);color:var(--navy);font-weight:900}
+    .admin-mini{padding:6px 10px;font-size:12px;border-radius:9px;background:rgba(214,179,106,.16);color:var(--gold);border:1px solid var(--border)}
     .plan-card{background:var(--navy-2);border:1px solid var(--border);border-radius:14px;padding:14px}.plan-card.active{border-color:var(--gold);outline:2px solid rgba(214,179,106,.35)}
-    .menu-btn{width:100%;text-align:left;background:var(--navy-2);color:var(--ivory);border:1px solid var(--border);padding:10px 12px;border-radius:10px}
+    .menu-btn{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:var(--navy-2);color:var(--ivory);border:1px solid var(--border);padding:10px 12px;border-radius:12px}
+    .menu-btn .ico{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(214,179,106,.14);font-size:15px;flex-shrink:0}
     .menu-btn.active{background:var(--gold);color:var(--navy)}
+    .menu-btn.active .ico{background:rgba(20,36,58,.18)}
     .stat{font-size:22px;font-weight:800;color:var(--gold);margin-top:4px}.pill{padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(214,179,106,.18);color:var(--gold)}
     .thumb{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--border)}
     table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
-    .layout{display:grid;grid-template-columns:250px 1fr;gap:14px}@media(max-width:860px){.layout{grid-template-columns:1fr}}
+    .layout{display:grid;grid-template-columns:265px 1fr;gap:14px}@media(max-width:860px){.layout{grid-template-columns:1fr}}
     #toast{position:fixed;bottom:14px;right:14px;background:#09111c;color:var(--ivory);border:1px solid var(--gold);padding:10px 14px;border-radius:10px;z-index:99}
   </style>
 </head>
@@ -39,28 +42,28 @@
       </div>
       <div class="row">
         <span id="hdrBadge" class="pill">Guest</span>
-        <button id="hdrAdmin" class="sec" style="padding:7px 11px;font-size:12px;" onclick="openAdminGate()">Admin</button>
-        <button id="hdrLogout" class="bad hidden" onclick="logout()">Logout</button>
+        <button id="hdrAdmin" class="admin-mini" onclick="openAdminGate()">🛡️ Admin</button>
+        <button id="hdrLogout" class="bad hidden" style="padding:6px 10px;font-size:12px;" onclick="logout()">Logout</button>
       </div>
     </div>
   </header>
 
   <main class="wrap">
     <section id="authView" class="card" style="max-width:640px;margin:18px auto;">
-      <h2 class="gold-line" style="margin:0 0 4px;">Membership Plans</h2>
-      <p class="muted">Basic Rs.500, Standard Rs.1,000, Pro Rs.1,500 — payment approval ke baad dashboard khulega.</p>
+      <h2 class="gold-line" style="margin:0 0 4px;">👑 Membership Plans</h2>
+      <p class="muted">Basic Rs.500, Standard Rs.1,000, Pro Rs.1,500 — payment approval unlocks your dashboard.</p>
       <div class="g3" style="margin-bottom:14px;">
-        <div class="plan-card active" data-plan="Basic|500" onclick="pickPlan(this)"><strong>Basic</strong><div class="stat">Rs.500</div><div class="muted">Starter access</div></div>
-        <div class="plan-card" data-plan="Standard|1000" onclick="pickPlan(this)"><strong>Standard</strong><div class="stat">Rs.1,000</div><div class="muted">Growth access</div></div>
-        <div class="plan-card" data-plan="Pro|1500" onclick="pickPlan(this)"><strong>Pro</strong><div class="stat">Rs.1,500</div><div class="muted">Full access</div></div>
+        <div class="plan-card active" data-plan="Basic|500" onclick="pickPlan(this)"><strong>🥉 Basic</strong><div class="stat">Rs.500</div><div class="muted">Starter access</div></div>
+        <div class="plan-card" data-plan="Standard|1000" onclick="pickPlan(this)"><strong>🥈 Standard</strong><div class="stat">Rs.1,000</div><div class="muted">Growth access</div></div>
+        <div class="plan-card" data-plan="Pro|1500" onclick="pickPlan(this)"><strong>🥇 Pro</strong><div class="stat">Rs.1,500</div><div class="muted">Full access</div></div>
       </div>
       <div class="row" style="margin-bottom:10px;">
-        <button id="tabLogin" onclick="switchAuth('login')">Login</button>
-        <button id="tabReg" class="sec" onclick="switchAuth('reg')">Create Account</button>
+        <button id="tabLogin" onclick="switchAuth('login')">🔐 Login</button>
+        <button id="tabReg" class="sec" onclick="switchAuth('reg')">✨ Create Account</button>
       </div>
       <form id="loginForm" onsubmit="handleLogin(event)">
         <div class="g2"><input id="loginEmail" type="email" required placeholder="Email Address" /><input id="loginPass" type="password" required placeholder="Password" /></div>
-        <button type="submit" style="width:100%;margin-top:10px;">Login</button>
+        <button type="submit" style="width:100%;margin-top:10px;">🚀 Login</button>
       </form>
       <form id="regForm" class="hidden" onsubmit="handleRegister(event)">
         <div class="g2">
@@ -74,15 +77,15 @@
           <select id="regPlan"><option value="Basic|500">Basic - Rs.500</option><option value="Standard|1000">Standard - Rs.1,000</option><option value="Pro|1500">Pro - Rs.1,500</option></select>
         </div>
         <label class="row muted" style="margin-top:10px;"><input id="regTerms" type="checkbox" required style="width:auto;" /> I accept Terms and Conditions</label>
-        <button type="submit" class="ok" style="width:100%;margin-top:10px;">Sign Up & Go to Payment</button>
+        <button type="submit" class="ok" style="width:100%;margin-top:10px;">✅ Sign Up & Go to Payment</button>
       </form>
     </section>
 
     <section id="payGateView" class="card hidden" style="max-width:720px;margin:18px auto;">
-      <div class="between"><h2 class="gold-line" style="margin:0;">Membership Payment Gate</h2><span id="gateStatus" class="pill">Pending</span></div>
-      <p id="gateMsg" class="muted">Dashboard approval ke baad open hoga. Reject hone par dobara submit kar sakte hain.</p>
+      <div class="between"><h2 class="gold-line" style="margin:0;">💳 Membership Payment Gate</h2><span id="gateStatus" class="pill">Pending</span></div>
+      <p id="gateMsg" class="muted">Waiting for payment approval. You can resubmit if rejected.</p>
       <div class="plan-card" style="margin:12px 0;border-color:var(--gold);">
-        <strong class="gold-line">JazzCash Payment Details</strong>
+        <strong class="gold-line">🏦 JazzCash Payment Details</strong>
         <p style="margin:6px 0 0;">Account Title: <strong>Muhammad Rizwan</strong><br>Account Number: <strong>03709209740</strong></p>
       </div>
       <form onsubmit="submitPayment(event,true)">
@@ -94,75 +97,76 @@
           <input id="gateTx" required placeholder="Transaction ID" />
           <input id="gateProof" type="file" accept="image/*" required />
         </div>
-        <div class="row" style="margin-top:12px;"><button type="submit" class="ok">Submit Payment</button><button type="button" class="sec" onclick="renderApp()">Refresh Status</button></div>
+        <div class="row" style="margin-top:12px;"><button type="submit" class="ok">📤 Submit Payment</button><button type="button" class="sec" onclick="renderApp()">🔄 Refresh Status</button></div>
       </form>
     </section>
+
     <section id="memberView" class="hidden">
       <div class="card between">
         <div class="brand"><div class="logo-badge">SR</div><div><strong id="mWelcome">Welcome</strong><div id="mMeta" class="muted"></div></div></div>
         <div class="row">
-          <div class="pill">Available: Rs.<span id="mAvail">0</span></div>
-          <div class="pill">Total: Rs.<span id="mTotal">0</span></div>
-          <div class="pill">Ref: <span id="mRef">-</span></div>
+          <div class="pill">💰 Available: Rs.<span id="mAvail">0</span></div>
+          <div class="pill">📈 Total: Rs.<span id="mTotal">0</span></div>
+          <div class="pill">🔗 Ref: <span id="mRef">-</span></div>
         </div>
       </div>
-      <div class="card"><strong class="gold-line">Announcements:</strong> <span id="mAnn" class="muted">No active announcements.</span></div>
+      <div class="card"><strong class="gold-line">📢 Announcements:</strong> <span id="mAnn" class="muted">No active announcements.</span></div>
       <div class="layout">
         <aside class="card" style="height:fit-content;">
           <div class="row" style="flex-direction:column;align-items:stretch;">
-            <button class="menu-btn active" data-tab="profile" onclick="openMemberTab('profile',this)">1. My Profile</button>
-            <button class="menu-btn" data-tab="membership" onclick="openMemberTab('membership',this)">2. My Membership</button>
-            <button class="menu-btn" data-tab="upgrade" onclick="openMemberTab('upgrade',this)">3. Upgrade Membership</button>
-            <button class="menu-btn" data-tab="review" onclick="openMemberTab('review',this)">4. Review Work</button>
-            <button class="menu-btn" data-tab="gmail" onclick="openMemberTab('gmail',this)">5. Gmail Work</button>
-            <button class="menu-btn" data-tab="soon" onclick="openMemberTab('soon',this)">6. Coming Soon Work</button>
-            <button class="menu-btn" data-tab="gaming" onclick="openMemberTab('gaming',this)">7. Gaming Section</button>
-            <button class="menu-btn" data-tab="selling" onclick="openMemberTab('selling',this)">8. Product Selling</button>
-            <button class="menu-btn" data-tab="earnings" onclick="openMemberTab('earnings',this)">9. My Earnings</button>
-            <button class="menu-btn" data-tab="withdrawals" onclick="openMemberTab('withdrawals',this)">10. Withdrawal History</button>
-            <button class="menu-btn" data-tab="team" onclick="openMemberTab('team',this)">11. My Team</button>
-            <button class="menu-btn" data-tab="courses" onclick="openMemberTab('courses',this)">12. Training & Courses</button>
-            <button class="menu-btn" data-tab="announcements" onclick="openMemberTab('announcements',this)">13. Announcements</button>
-            <button class="menu-btn" data-tab="support" onclick="openMemberTab('support',this)">14. Help & Support</button>
-            <button class="menu-btn bad" style="color:#fff;" onclick="logout()">15. Logout</button>
+            <button class="menu-btn active" data-tab="profile" onclick="openMemberTab('profile',this)"><span class="ico">👤</span><span>1. My Profile</span></button>
+            <button class="menu-btn" data-tab="membership" onclick="openMemberTab('membership',this)"><span class="ico">🏅</span><span>2. My Membership</span></button>
+            <button class="menu-btn" data-tab="upgrade" onclick="openMemberTab('upgrade',this)"><span class="ico">⬆️</span><span>3. Upgrade Membership</span></button>
+            <button class="menu-btn" data-tab="review" onclick="openMemberTab('review',this)"><span class="ico">📝</span><span>4. Review Work</span></button>
+            <button class="menu-btn" data-tab="gmail" onclick="openMemberTab('gmail',this)"><span class="ico">📧</span><span>5. Gmail Work</span></button>
+            <button class="menu-btn" data-tab="soon" onclick="openMemberTab('soon',this)"><span class="ico">⏳</span><span>6. Coming Soon Work</span></button>
+            <button class="menu-btn" data-tab="gaming" onclick="openMemberTab('gaming',this)"><span class="ico">🎮</span><span>7. Gaming Section</span></button>
+            <button class="menu-btn" data-tab="selling" onclick="openMemberTab('selling',this)"><span class="ico">🛍️</span><span>8. Product Selling</span></button>
+            <button class="menu-btn" data-tab="earnings" onclick="openMemberTab('earnings',this)"><span class="ico">💵</span><span>9. My Earnings</span></button>
+            <button class="menu-btn" data-tab="withdrawals" onclick="openMemberTab('withdrawals',this)"><span class="ico">🏦</span><span>10. Withdrawal History</span></button>
+            <button class="menu-btn" data-tab="team" onclick="openMemberTab('team',this)"><span class="ico">👥</span><span>11. My Team</span></button>
+            <button class="menu-btn" data-tab="courses" onclick="openMemberTab('courses',this)"><span class="ico">🎓</span><span>12. Training & Courses</span></button>
+            <button class="menu-btn" data-tab="announcements" onclick="openMemberTab('announcements',this)"><span class="ico">📣</span><span>13. Announcements</span></button>
+            <button class="menu-btn" data-tab="support" onclick="openMemberTab('support',this)"><span class="ico">🎧</span><span>14. Help & Support</span></button>
+            <button class="menu-btn bad" style="color:#fff;" onclick="logout()"><span class="ico">🚪</span><span>15. Logout</span></button>
           </div>
         </aside>
-        <div id="memberPage" class="card"></div>
+        <div id="memberPage" class="card" tabindex="-1"></div>
       </div>
     </section>
     <section id="adminPinView" class="card hidden" style="max-width:380px;margin:24px auto;">
-      <h2 class="gold-line">Admin Access</h2>
+      <h2 class="gold-line">🔐 Admin Access</h2>
       <form onsubmit="unlockAdmin(event)">
         <input id="adminPin" type="password" inputmode="numeric" required placeholder="Enter Admin PIN" style="margin-bottom:10px;" />
-        <div class="row"><button type="submit">Unlock</button><button type="button" class="sec" onclick="renderApp()">Cancel</button></div>
+        <div class="row"><button type="submit">🔓 Unlock</button><button type="button" class="sec" onclick="renderApp()">✖ Cancel</button></div>
       </form>
     </section>
 
     <section id="adminView" class="hidden">
-      <div class="card between"><h2 class="gold-line" style="margin:0;">SUCCESS RIDER — Admin Panel</h2><div class="row"><button class="sec" onclick="loadAdmin()">Refresh</button><button class="sec" onclick="closeAdmin()">Back</button></div></div>
+      <div class="card between"><h2 class="gold-line" style="margin:0;">🛡️ SUCCESS RIDER — Admin Panel</h2><div class="row"><button class="sec" onclick="loadAdmin()">🔄 Refresh</button><button class="sec" onclick="closeAdmin()">↩ Back</button></div></div>
       <div class="layout">
         <aside class="card" style="height:fit-content;">
           <div class="row" style="flex-direction:column;align-items:stretch;">
-            <button class="menu-btn active" data-atab="overview" onclick="openAdminTab('overview',this)">1. Dashboard Overview</button>
-            <button class="menu-btn" data-atab="members" onclick="openAdminTab('members',this)">2. Member Management</button>
-            <button class="menu-btn" data-atab="payments" onclick="openAdminTab('payments',this)">3. Payment Approvals</button>
-            <button class="menu-btn" data-atab="plans" onclick="openAdminTab('plans',this)">4. Membership Management</button>
-            <button class="menu-btn" data-atab="tasks" onclick="openAdminTab('tasks',this)">5. Work Management</button>
-            <button class="menu-btn" data-atab="submissions" onclick="openAdminTab('submissions',this)">6. Work Submission Review</button>
-            <button class="menu-btn" data-atab="gmailAdm" onclick="openAdminTab('gmailAdm',this)">7. Gmail Work Management</button>
-            <button class="menu-btn" data-atab="gamesAdm" onclick="openAdminTab('gamesAdm',this)">8. Gaming Links Management</button>
-            <button class="menu-btn" data-atab="productsAdm" onclick="openAdminTab('productsAdm',this)">9. Product Management</button>
-            <button class="menu-btn" data-atab="ordersAdm" onclick="openAdminTab('ordersAdm',this)">10. Order Management</button>
-            <button class="menu-btn" data-atab="earningsAdm" onclick="openAdminTab('earningsAdm',this)">11. Earnings Management</button>
-            <button class="menu-btn" data-atab="withdrawAdm" onclick="openAdminTab('withdrawAdm',this)">12. Withdrawal Management</button>
-            <button class="menu-btn" data-atab="refAdm" onclick="openAdminTab('refAdm',this)">13. Referral Management</button>
-            <button class="menu-btn" data-atab="coursesAdm" onclick="openAdminTab('coursesAdm',this)">14. Training & Courses</button>
-            <button class="menu-btn" data-atab="annAdm" onclick="openAdminTab('annAdm',this)">15. Announcements</button>
-            <button class="menu-btn" data-atab="supportAdm" onclick="openAdminTab('supportAdm',this)">16. Help & Support</button>
-            <button class="menu-btn" data-atab="logsAdm" onclick="openAdminTab('logsAdm',this)">17. Activity & Audit Logs</button>
+            <button class="menu-btn active" data-atab="overview" onclick="openAdminTab('overview',this)"><span class="ico">📊</span><span>1. Dashboard Overview</span></button>
+            <button class="menu-btn" data-atab="members" onclick="openAdminTab('members',this)"><span class="ico">👥</span><span>2. Member Management</span></button>
+            <button class="menu-btn" data-atab="payments" onclick="openAdminTab('payments',this)"><span class="ico">💳</span><span>3. Payment Approvals</span></button>
+            <button class="menu-btn" data-atab="plans" onclick="openAdminTab('plans',this)"><span class="ico">🏅</span><span>4. Membership Management</span></button>
+            <button class="menu-btn" data-atab="tasks" onclick="openAdminTab('tasks',this)"><span class="ico">📋</span><span>5. Work Management</span></button>
+            <button class="menu-btn" data-atab="submissions" onclick="openAdminTab('submissions',this)"><span class="ico">✅</span><span>6. Work Submission Review</span></button>
+            <button class="menu-btn" data-atab="gmailAdm" onclick="openAdminTab('gmailAdm',this)"><span class="ico">✉️</span><span>7. Gmail Work Management</span></button>
+            <button class="menu-btn" data-atab="gamesAdm" onclick="openAdminTab('gamesAdm',this)"><span class="ico">🕹️</span><span>8. Gaming Links Management</span></button>
+            <button class="menu-btn" data-atab="productsAdm" onclick="openAdminTab('productsAdm',this)"><span class="ico">📦</span><span>9. Product Management</span></button>
+            <button class="menu-btn" data-atab="ordersAdm" onclick="openAdminTab('ordersAdm',this)"><span class="ico">🚚</span><span>10. Order Management</span></button>
+            <button class="menu-btn" data-atab="earningsAdm" onclick="openAdminTab('earningsAdm',this)"><span class="ico">💹</span><span>11. Earnings Management</span></button>
+            <button class="menu-btn" data-atab="withdrawAdm" onclick="openAdminTab('withdrawAdm',this)"><span class="ico">🏧</span><span>12. Withdrawal Management</span></button>
+            <button class="menu-btn" data-atab="refAdm" onclick="openAdminTab('refAdm',this)"><span class="ico">🤝</span><span>13. Referral Management</span></button>
+            <button class="menu-btn" data-atab="coursesAdm" onclick="openAdminTab('coursesAdm',this)"><span class="ico">🎥</span><span>14. Training & Courses</span></button>
+            <button class="menu-btn" data-atab="annAdm" onclick="openAdminTab('annAdm',this)"><span class="ico">📢</span><span>15. Announcements</span></button>
+            <button class="menu-btn" data-atab="supportAdm" onclick="openAdminTab('supportAdm',this)"><span class="ico">🛠️</span><span>16. Help & Support</span></button>
+            <button class="menu-btn" data-atab="logsAdm" onclick="openAdminTab('logsAdm',this)"><span class="ico">📜</span><span>17. Activity & Audit Logs</span></button>
           </div>
         </aside>
-        <div id="adminPage" class="card"></div>
+        <div id="adminPage" class="card" tabindex="-1"></div>
       </div>
     </section>
   </main>
@@ -176,6 +180,7 @@
     let user=null,profile=null,adminOk=false,A={users:[],payments:[],tasks:[],subs:[],games:[],products:[],orders:[],ledger:[],withdrawals:[],courses:[],anns:[],support:[],logs:[],plans:{Basic:500,Standard:1000,Pro:1500}};
     const toast=m=>{const e=document.getElementById("toast");e.textContent=m;e.classList.remove("hidden");clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.add("hidden"),3200)};
     const hideAll=()=>["authView","payGateView","memberView","adminPinView","adminView"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+    const jumpToPage=el=>{if(!el)return;const top=el.getBoundingClientRect().top+window.scrollY-76;window.scrollTo({top:Math.max(0,top),behavior:"smooth"});el.focus({preventScroll:true})};
     const compress=f=>new Promise((res,rej)=>{if(!f)return res("");const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,540/i.width),c=document.createElement("canvas");c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext("2d").drawImage(i,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.65))};i.onerror=rej;i.src=r.result};r.onerror=rej;r.readAsDataURL(f)});
     const logAudit=async(action,detail)=>{try{await addDoc(collection(db,"audit_logs"),{action,detail,by:adminOk?"Admin":(user?.email||"System"),atMs:Date.now(),createdAt:serverTimestamp()})}catch{}};
     window.pickPlan=el=>{document.querySelectorAll(".plan-card").forEach(x=>x.classList.remove("active"));el.classList.add("active");regPlan.value=el.dataset.plan};
@@ -185,33 +190,55 @@
     window.handleRegister=async e=>{e.preventDefault();if(regPass.value!==regPass2.value)return toast("Passwords do not match");try{const c=await createUserWithEmailAndPassword(auth,regEmail.value.trim(),regPass.value);const[plan]=regPlan.value.split("|");await setDoc(doc(db,"users",c.user.uid),{fullName:regName.value.trim(),username:regUser.value.trim(),email:regEmail.value.trim(),phone:regPhone.value.trim(),refCode:"SR"+c.user.uid.slice(0,6).toUpperCase(),referredBy:regRef.value.trim(),plan,membershipStatus:"Pending",approved:false,depositApproved:false,suspended:false,balance:0,totalEarning:0,pendingEarning:0,createdAt:serverTimestamp()});await logAudit("REGISTER",regEmail.value.trim());toast("Registered — complete payment")}catch(err){toast(err.message)}};
     window.logout=async()=>{adminOk=false;await signOut(auth)};
     async function creditLedger(uid,source,amount,status="approved",note=""){const amt=Number(amount||0);await addDoc(collection(db,"earnings_ledger"),{uid,source,amount:amt,status,note,createdAtMs:Date.now(),createdAt:serverTimestamp()});const u=doc(db,"users",uid);if(status==="approved")await updateDoc(u,{balance:increment(amt),totalEarning:increment(amt)});else if(status==="pending")await updateDoc(u,{pendingEarning:increment(amt)})}
-    window.openMemberTab=async(tab,btn)=>{document.querySelectorAll("#memberView .menu-btn").forEach(b=>b.classList.remove("active"));if(btn)btn.classList.add("active");const p=memberPage;if(tab==="profile"){p.innerHTML=`<h3 class="gold-line">My Profile</h3><p>Name: ${profile.fullName||"-"} | Username: ${profile.username||"-"}</p><p>Email: ${profile.email||"-"} | Phone: ${profile.phone||"-"}</p>`}else if(tab==="membership"){p.innerHTML=`<h3 class="gold-line">My Membership</h3><p>Plan: <strong>${profile.plan||"None"}</strong> | Status: <strong>${profile.membershipStatus||"Active"}</strong></p>`}else if(tab==="upgrade"){p.innerHTML=`<h3 class="gold-line">Upgrade Membership</h3><div class="plan-card" style="margin-bottom:12px;border-color:var(--gold);"><strong class="gold-line">JazzCash Payment Details</strong><p style="margin:6px 0 0;">Account Title: <strong>Muhammad Rizwan</strong><br>Account Number: <strong>03709209740</strong></p></div><form onsubmit="submitPayment(event,false)"><div class="g3"><select id="upPlan" onchange="syncAmount('upPlan','upAmt')"><option value="Basic|500">Basic</option><option value="Standard|1000">Standard</option><option value="Pro|1500">Pro</option></select><input id="upAmt" readonly value="500"/><select id="upMethod"><option>JazzCash</option></select><input id="upSender" required placeholder="Sender Account"/><input id="upTx" required placeholder="Transaction ID"/><input id="upProof" type="file" accept="image/*" required/></div><button class="ok" style="margin-top:10px;">Submit Upgrade</button></form>`}else if(tab==="review"||tab==="gmail"){const kind=tab==="review"?"review":"gmail";const s=await getDocs(collection(db,"tasks"));const tasks=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.active!==false&&x.category===kind);p.innerHTML=`<h3 class="gold-line">${kind==="review"?"Review Work":"Gmail Work"}</h3>`+(kind==="gmail"?`<p class="muted">Never share passwords or OTPs.</p>`:"")+tasks.map(t=>`<div class="plan-card" style="margin-bottom:10px;"><strong>${t.title}</strong><p class="muted">${t.desc||""}</p><div class="row"><input id="pr_${t.id}" placeholder="Completion proof link/text"/><button class="ok" onclick="sendProof('${t.id}','${kind}')">Submit Proof</button></div></div>`).join("")||"<p class='muted'>No tasks yet.</p>"}else if(tab==="soon"){p.innerHTML=`<h3 class="gold-line">Coming Soon Work</h3><div class="g2"><div class="plan-card"><strong>Ads Watching</strong><div class="pill" style="margin-top:6px;">Coming Soon</div></div><div class="plan-card"><strong>Social Media Engagement</strong><div class="pill" style="margin-top:6px;">Coming Soon</div></div></div>`}else if(tab==="gaming"){const s=await getDocs(collection(db,"games"));p.innerHTML=`<h3 class="gold-line">Gaming Section</h3><div class="g2">`+s.docs.map(d=>{const x=d.data();return`<div class="plan-card between"><div><strong>${x.name}</strong><div class="muted">${x.note||""}</div></div><a href="${x.url}" target="_blank" rel="noopener"><button>Open</button></a></div>`}).join("")+`</div>`}else if(tab==="selling"){const s=await getDocs(collection(db,"products"));p.innerHTML=`<h3 class="gold-line">Product Selling</h3><div class="g2">`+s.docs.map(d=>{const x=d.data();if(x.available===false)return"";return`<div class="plan-card">${x.image?`<img class="thumb" src="${x.image}"/>`:""}<div><strong>${x.name}</strong><div class="muted">${x.desc||""}</div><div>Price: Rs.${x.price} • Bonus: Rs.${x.bonus||0}</div><div class="row" style="margin-top:8px;"><input id="ord_${d.id}" placeholder="Customer name & address"/><button class="ok" onclick="placeOrder('${d.id}','${x.name}',${x.bonus||0})">Order</button></div></div></div>`}).join("")+`</div>`}else if(tab==="earnings"){const s=await getDocs(query(collection(db,"earnings_ledger"),where("uid","==",user.uid)));const rows=s.docs.map(d=>d.data());p.innerHTML=`<h3 class="gold-line">My Earnings</h3><p>Total: Rs.${profile.totalEarning||0} • Pending: Rs.${profile.pendingEarning||0} • Available: Rs.${profile.balance||0}</p><table><thead><tr><th>Source</th><th>Amount</th><th>Status</th></tr></thead><tbody>`+rows.map(r=>`<tr><td>${r.source}</td><td>Rs.${r.amount}</td><td>${r.status}</td></tr>`).join("")+`</tbody></table>`}else if(tab==="withdrawals"){const s=await getDocs(query(collection(db,"withdrawals"),where("uid","==",user.uid)));const rows=s.docs.map(d=>d.data());p.innerHTML=`<h3 class="gold-line">Withdraw (Min Rs.100 • No Fee • 1–3 Days)</h3><form onsubmit="reqWithdraw(event)"><div class="g4"><input id="wdAmt" type="number" min="100" required placeholder="Amount (min 100)"/><select id="wdM"><option>JazzCash</option><option>EasyPaisa</option></select><input id="wdAcc" required placeholder="Account Number"/><input id="wdHolder" required placeholder="Account Holder Name"/></div><button class="ok" style="margin-top:10px;">Submit Request</button></form><table style="margin-top:12px;"><thead><tr><th>Amt</th><th>Method</th><th>Status</th><th>Tx Ref</th></tr></thead><tbody>`+rows.map(r=>`<tr><td>Rs.${r.amount}</td><td>${r.method}</td><td>${r.status}</td><td>${r.txRef||"-"}</td></tr>`).join("")+`</tbody></table>`}else if(tab==="team"){const s=await getDocs(collection(db,"users"));const team=s.docs.map(d=>d.data()).filter(x=>x.referredBy===profile.refCode);const link=`${location.origin}${location.pathname}?ref=${profile.refCode}`;p.innerHTML=`<h3 class="gold-line">My Team</h3><p>Code: <strong>${profile.refCode}</strong> • Link: <code>${link}</code></p><p>Joined: ${team.length} • Approved: ${team.filter(x=>x.approved||x.depositApproved).length}</p>`}else if(tab==="courses"){const s=await getDocs(collection(db,"courses"));const list=s.docs.map(d=>d.data());p.innerHTML=`<h3 class="gold-line">Training & Courses</h3><p class="pill">Daily Online Class: 11:00 AM</p>`+(list.map(c=>`<div class="plan-card" style="margin-top:10px;"><strong>${c.title}</strong><p class="muted">${c.details||""}</p></div>`).join("")||`<div class="g3" style="margin-top:10px;"><div class="plan-card"><strong>Poster & Logo Designing</strong></div><div class="plan-card"><strong>Video Editing</strong></div><div class="plan-card"><strong>Website Working</strong></div></div>`)}else if(tab==="announcements"){const s=await getDocs(collection(db,"announcements"));p.innerHTML=`<h3 class="gold-line">Announcements</h3>`+s.docs.map(d=>`<div class="plan-card" style="margin-bottom:8px;">${d.data().text}</div>`).join("")}else if(tab==="support"){p.innerHTML=`<h3 class="gold-line">Help & Support</h3><textarea id="supMsg" rows="3" placeholder="Write your message..."></textarea><button class="ok" style="margin-top:8px;" onclick="sendSupport()">Send Message</button>`}};
+    window.openMemberTab=async(tab,btn,shouldJump=true)=>{
+      document.querySelectorAll("#memberView .menu-btn").forEach(b=>b.classList.remove("active"));
+      if(btn)btn.classList.add("active");
+      const p=memberPage;
+      if(tab==="profile"){p.innerHTML=`<h3 class="gold-line">👤 My Profile</h3><p>Name: ${profile.fullName||"-"} | Username: ${profile.username||"-"}</p><p>Email: ${profile.email||"-"} | Phone: ${profile.phone||"-"}</p>`}
+      else if(tab==="membership"){p.innerHTML=`<h3 class="gold-line">🏅 My Membership</h3><p>Plan: <strong>${profile.plan||"None"}</strong> | Status: <strong>${profile.membershipStatus||"Active"}</strong></p>`}
+      else if(tab==="upgrade"){p.innerHTML=`<h3 class="gold-line">⬆️ Upgrade Membership</h3><div class="plan-card" style="margin-bottom:12px;border-color:var(--gold);"><strong class="gold-line">🏦 JazzCash Payment Details</strong><p style="margin:6px 0 0;">Account Title: <strong>Muhammad Rizwan</strong><br>Account Number: <strong>03709209740</strong></p></div><form onsubmit="submitPayment(event,false)"><div class="g3"><select id="upPlan" onchange="syncAmount('upPlan','upAmt')"><option value="Basic|500">Basic</option><option value="Standard|1000">Standard</option><option value="Pro|1500">Pro</option></select><input id="upAmt" readonly value="500"/><select id="upMethod"><option>JazzCash</option></select><input id="upSender" required placeholder="Sender Account"/><input id="upTx" required placeholder="Transaction ID"/><input id="upProof" type="file" accept="image/*" required/></div><button class="ok" style="margin-top:10px;">📤 Submit Upgrade</button></form>`}
+      else if(tab==="review"||tab==="gmail"){const kind=tab==="review"?"review":"gmail";const s=await getDocs(collection(db,"tasks"));const tasks=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.active!==false&&x.category===kind);p.innerHTML=`<h3 class="gold-line">${kind==="review"?"📝 Review Work":"📧 Gmail Work"}</h3>`+(kind==="gmail"?`<p class="muted">Never share passwords or OTPs.</p>`:"")+tasks.map(t=>`<div class="plan-card" style="margin-bottom:10px;"><strong>${t.title}</strong><p class="muted">${t.desc||""}</p><div class="row"><input id="pr_${t.id}" placeholder="Completion proof link/text"/><button class="ok" onclick="sendProof('${t.id}','${kind}')">Submit Proof</button></div></div>`).join("")||"<p class='muted'>No tasks yet.</p>"}
+      else if(tab==="soon"){p.innerHTML=`<h3 class="gold-line">⏳ Coming Soon Work</h3><div class="g2"><div class="plan-card"><strong>🎬 Ads Watching</strong><div class="pill" style="margin-top:6px;">Coming Soon</div></div><div class="plan-card"><strong>📱 Social Media Engagement</strong><div class="pill" style="margin-top:6px;">Coming Soon</div></div></div>`}
+      else if(tab==="gaming"){const s=await getDocs(collection(db,"games"));p.innerHTML=`<h3 class="gold-line">🎮 Gaming Section</h3><div class="g2">`+s.docs.map(d=>{const x=d.data();return`<div class="plan-card between"><div><strong>${x.name}</strong><div class="muted">${x.note||""}</div></div><a href="${x.url}" target="_blank" rel="noopener"><button>▶ Open</button></a></div>`}).join("")+`</div>`}
+      else if(tab==="selling"){const s=await getDocs(collection(db,"products"));p.innerHTML=`<h3 class="gold-line">🛍️ Product Selling</h3><div class="g2">`+s.docs.map(d=>{const x=d.data();if(x.available===false)return"";return`<div class="plan-card">${x.image?`<img class="thumb" src="${x.image}"/>`:""}<div><strong>${x.name}</strong><div class="muted">${x.desc||""}</div><div>Price: Rs.${x.price} • Bonus: Rs.${x.bonus||0}</div><div class="row" style="margin-top:8px;"><input id="ord_${d.id}" placeholder="Customer name & address"/><button class="ok" onclick="placeOrder('${d.id}','${x.name}',${x.bonus||0})">🛒 Order</button></div></div></div>`}).join("")+`</div>`}
+      else if(tab==="earnings"){const s=await getDocs(query(collection(db,"earnings_ledger"),where("uid","==",user.uid)));const rows=s.docs.map(d=>d.data());p.innerHTML=`<h3 class="gold-line">💵 My Earnings</h3><p>Total: Rs.${profile.totalEarning||0} • Pending: Rs.${profile.pendingEarning||0} • Available: Rs.${profile.balance||0}</p><table><thead><tr><th>Source</th><th>Amount</th><th>Status</th></tr></thead><tbody>`+rows.map(r=>`<tr><td>${r.source}</td><td>Rs.${r.amount}</td><td>${r.status}</td></tr>`).join("")+`</tbody></table>`}
+      else if(tab==="withdrawals"){const s=await getDocs(query(collection(db,"withdrawals"),where("uid","==",user.uid)));const rows=s.docs.map(d=>d.data());p.innerHTML=`<h3 class="gold-line">🏦 Withdraw (Min Rs.100 • No Fee • 1–3 Days)</h3><form onsubmit="reqWithdraw(event)"><div class="g4"><input id="wdAmt" type="number" min="100" required placeholder="Amount (min 100)"/><select id="wdM"><option>JazzCash</option><option>EasyPaisa</option></select><input id="wdAcc" required placeholder="Account Number"/><input id="wdHolder" required placeholder="Account Holder Name"/></div><button class="ok" style="margin-top:10px;">💸 Submit Request</button></form><table style="margin-top:12px;"><thead><tr><th>Amt</th><th>Method</th><th>Status</th><th>Tx Ref</th></tr></thead><tbody>`+rows.map(r=>`<tr><td>Rs.${r.amount}</td><td>${r.method}</td><td>${r.status}</td><td>${r.txRef||"-"}</td></tr>`).join("")+`</tbody></table>`}
+      else if(tab==="team"){const s=await getDocs(collection(db,"users"));const team=s.docs.map(d=>d.data()).filter(x=>x.referredBy===profile.refCode);const link=`${location.origin}${location.pathname}?ref=${profile.refCode}`;p.innerHTML=`<h3 class="gold-line">👥 My Team</h3><p>Code: <strong>${profile.refCode}</strong> • Link: <code>${link}</code></p><p>Joined: ${team.length} • Approved: ${team.filter(x=>x.approved||x.depositApproved).length}</p>`}
+      else if(tab==="courses"){const s=await getDocs(collection(db,"courses"));const list=s.docs.map(d=>d.data());p.innerHTML=`<h3 class="gold-line">🎓 Training & Courses</h3><p class="pill">🕒 Daily Online Class: 11:00 AM</p>`+(list.map(c=>`<div class="plan-card" style="margin-top:10px;"><strong>${c.title}</strong><p class="muted">${c.details||""}</p></div>`).join("")||`<div class="g3" style="margin-top:10px;"><div class="plan-card"><strong>🎨 Poster & Logo Designing</strong></div><div class="plan-card"><strong>🎬 Video Editing</strong></div><div class="plan-card"><strong>💻 Website Working</strong></div></div>`)}
+      else if(tab==="announcements"){const s=await getDocs(collection(db,"announcements"));p.innerHTML=`<h3 class="gold-line">📣 Announcements</h3>`+s.docs.map(d=>`<div class="plan-card" style="margin-bottom:8px;">${d.data().text}</div>`).join("")}
+      else if(tab==="support"){p.innerHTML=`<h3 class="gold-line">🎧 Help & Support</h3><textarea id="supMsg" rows="3" placeholder="Write your message..."></textarea><button class="ok" style="margin-top:8px;" onclick="sendSupport()">✉️ Send Message</button>`}
+      if(shouldJump)jumpToPage(p);
+    };
     window.sendProof=async(taskId,category)=>{const proof=document.getElementById("pr_"+taskId).value.trim();if(!proof)return toast("Enter proof");await addDoc(collection(db,"submissions"),{uid:user.uid,email:user.email,taskId,category,proof,status:"pending",createdAt:serverTimestamp()});toast("Proof submitted")};
     window.placeOrder=async(productId,productName,bonus)=>{const cust=document.getElementById("ord_"+productId).value.trim();if(!cust)return toast("Enter customer info");await addDoc(collection(db,"orders"),{uid:user.uid,email:user.email,productId,productName,bonus:Number(bonus||0),customer:cust,status:"pending",createdAt:serverTimestamp()});toast("Order submitted")};
-    window.reqWithdraw=async e=>{e.preventDefault();const amt=Number(wdAmt.value);if(amt<100)return toast("Minimum Rs.100");if(amt>(profile.balance||0))return toast("Insufficient balance");await addDoc(collection(db,"withdrawals"),{uid:user.uid,email:user.email,amount:amt,method:wdM.value,account:wdAcc.value.trim(),holder:wdHolder.value.trim(),status:"pending",txRef:"",createdAtMs:Date.now(),createdAt:serverTimestamp()});toast("Withdrawal requested");openMemberTab("withdrawals")};
+    window.reqWithdraw=async e=>{e.preventDefault();const amt=Number(wdAmt.value);if(amt<100)return toast("Minimum Rs.100");if(amt>(profile.balance||0))return toast("Insufficient balance");await addDoc(collection(db,"withdrawals"),{uid:user.uid,email:user.email,amount:amt,method:wdM.value,account:wdAcc.value.trim(),holder:wdHolder.value.trim(),status:"pending",txRef:"",createdAtMs:Date.now(),createdAt:serverTimestamp()});toast("Withdrawal requested");openMemberTab("withdrawals",document.querySelector('[data-tab="withdrawals"]'))};
     window.sendSupport=async()=>{const t=supMsg.value.trim();if(!t)return;await addDoc(collection(db,"support"),{uid:user.uid,email:user.email,message:t,reply:"",status:"open",createdAt:serverTimestamp()});supMsg.value="";toast("Sent")};
 
-    window.openAdminGate=()=>{hideAll();hdrAdmin.classList.remove("hidden");hdrLogout.classList.add("hidden");adminPin.value="";adminPinView.classList.remove("hidden")};
+    window.openAdminGate=()=>{hideAll();hdrAdmin.classList.remove("hidden");hdrLogout.classList.toggle("hidden",!user);adminPin.value="";adminPinView.classList.remove("hidden")};
     window.unlockAdmin=async e=>{e.preventDefault();if(adminPin.value.trim()!==ADMIN_PIN)return toast("Invalid PIN");adminOk=true;await renderApp()};
     window.closeAdmin=async()=>{adminOk=false;await renderApp()};
-    async function loadAdmin(){const[u,p,t,s,g,pr,o,l,w,c,a,sp,lg]=await Promise.all([getDocs(collection(db,"users")),getDocs(collection(db,"payments")),getDocs(collection(db,"tasks")),getDocs(collection(db,"submissions")),getDocs(collection(db,"games")),getDocs(collection(db,"products")),getDocs(collection(db,"orders")),getDocs(collection(db,"earnings_ledger")),getDocs(collection(db,"withdrawals")),getDocs(collection(db,"courses")),getDocs(collection(db,"announcements")),getDocs(collection(db,"support")),getDocs(collection(db,"audit_logs"))]);A={users:u.docs.map(d=>({id:d.id,...d.data()})),payments:p.docs.map(d=>({id:d.id,...d.data()})),tasks:t.docs.map(d=>({id:d.id,...d.data()})),subs:s.docs.map(d=>({id:d.id,...d.data()})),games:g.docs.map(d=>({id:d.id,...d.data()})),products:pr.docs.map(d=>({id:d.id,...d.data()})),orders:o.docs.map(d=>({id:d.id,...d.data()})),ledger:l.docs.map(d=>({id:d.id,...d.data()})),withdrawals:w.docs.map(d=>({id:d.id,...d.data()})),courses:c.docs.map(d=>({id:d.id,...d.data()})),anns:a.docs.map(d=>({id:d.id,...d.data()})),support:sp.docs.map(d=>({id:d.id,...d.data()})),logs:lg.docs.map(d=>({id:d.id,...d.data()})),plans:A.plans};openAdminTab("overview",document.querySelector('[data-atab="overview"]'))}
-    window.openAdminTab=(tab,btn)=>{document.querySelectorAll("#adminView .menu-btn").forEach(b=>b.classList.remove("active"));if(btn)btn.classList.add("active");const p=adminPage;
-      if(tab==="overview"){const paid=A.payments.filter(x=>x.status==="approved").reduce((s,x)=>s+(+x.amount||0),0);const pendP=A.payments.filter(x=>x.status==="pending").length;const earn=A.users.reduce((s,x)=>s+(+x.totalEarning||0),0);const pendW=A.withdrawals.filter(x=>x.status==="pending").length;const paidW=A.withdrawals.filter(x=>x.status==="paid").length;p.innerHTML=`<h3 class="gold-line">Dashboard Overview</h3><div class="g4"><div class="plan-card"><small>Total Members</small><div class="stat">${A.users.length}</div></div><div class="plan-card"><small>Active</small><div class="stat">${A.users.filter(x=>(x.approved||x.depositApproved)&&!x.suspended).length}</div></div><div class="plan-card"><small>Pending Members</small><div class="stat">${A.users.filter(x=>!(x.approved||x.depositApproved)).length}</div></div><div class="plan-card"><small>Total Payments</small><div class="stat">Rs.${paid}</div></div><div class="plan-card"><small>Pending Payments</small><div class="stat">${pendP}</div></div><div class="plan-card"><small>Total Earnings</small><div class="stat">Rs.${earn}</div></div><div class="plan-card"><small>Pending Withdrawals</small><div class="stat">${pendW}</div></div><div class="plan-card"><small>Completed Withdrawals</small><div class="stat">${paidW}</div></div></div>`}
-      else if(tab==="members"){p.innerHTML=`<h3 class="gold-line">Member Management</h3><input id="mSearch" placeholder="Search name/email..." oninput="filterMembers()" style="margin-bottom:10px;"/><div id="mList">`+renderMemberRows(A.users)+`</div>`}
-      else if(tab==="payments"){p.innerHTML=`<h3 class="gold-line">Payment Approvals</h3><table><thead><tr><th>Proof</th><th>Member</th><th>Plan</th><th>Tx</th><th>Status</th><th>Action</th></tr></thead><tbody>`+A.payments.map(x=>`<tr><td>${x.proof?`<img class="thumb" src="${x.proof}"/>`:"-"}</td><td>${x.email}</td><td>${x.plan} (Rs.${x.amount})</td><td>${x.txId}</td><td>${x.status}</td><td class="row"><button class="ok" onclick="decidePay('${x.id}','${x.uid}','${x.plan}','approved')">Approve</button><button class="bad" onclick="decidePay('${x.id}','${x.uid}','${x.plan}','rejected')">Reject</button></td></tr>`).join("")+`</tbody></table>`}
-      else if(tab==="plans"){p.innerHTML=`<h3 class="gold-line">Membership Management</h3><p>Basic: Rs.${A.plans.Basic} • Standard: Rs.${A.plans.Standard} • Pro: Rs.${A.plans.Pro}</p>`}
-      else if(tab==="tasks"||tab==="gmailAdm"){const cat=tab==="tasks"?"review":"gmail";p.innerHTML=`<h3 class="gold-line">${cat==="review"?"Work Management":"Gmail Work Management"}</h3><div class="g3"><input id="tTitle" placeholder="Task Title"/><input id="tDesc" placeholder="Instructions"/><button class="ok" onclick="addTask('${cat}')">Add Task</button></div>`+A.tasks.filter(x=>x.category===cat).map(x=>`<div class="plan-card between" style="margin-top:8px;"><div><strong>${x.title}</strong><div class="muted">${x.desc||""}</div></div><button class="sec" onclick="toggleTask('${x.id}',${x.active!==false})">${x.active!==false?"Disable":"Enable"}</button></div>`).join("")}
-      else if(tab==="submissions"){p.innerHTML=`<h3 class="gold-line">Work Submission Review</h3>`+A.subs.map(x=>`<div class="plan-card between" style="margin-bottom:8px;"><div><strong>${x.email}</strong> (${x.category}) — ${x.proof} [${x.status}]</div><div class="row"><button class="ok" onclick="reviewSub('${x.id}','${x.uid}','${x.category}','approved')">Approve +Rs.50</button><button class="bad" onclick="reviewSub('${x.id}','${x.uid}','${x.category}','rejected')">Reject</button></div></div>`).join("")}
-      else if(tab==="gamesAdm"){p.innerHTML=`<h3 class="gold-line">Gaming Links Management</h3><div class="g3"><input id="gName" placeholder="Name"/><input id="gUrl" placeholder="https://..."/><button class="ok" onclick="addGame()">Save</button></div>`+A.games.map(x=>`<div class="plan-card" style="margin-top:8px;">${x.name} — ${x.url}</div>`).join("")}
-      else if(tab==="productsAdm"){p.innerHTML=`<h3 class="gold-line">Product Management</h3><div class="g4"><input id="pName" placeholder="Name"/><input id="pPrice" type="number" placeholder="Price"/><input id="pBonus" type="number" placeholder="Bonus"/><input id="pImg" type="file" accept="image/*"/></div><button class="ok" style="margin-top:8px;" onclick="addProd()">Add Product</button>`+A.products.map(x=>`<div class="plan-card" style="margin-top:8px;">${x.name} • Rs.${x.price} • Bonus Rs.${x.bonus||0}</div>`).join("")}
-      else if(tab==="ordersAdm"){p.innerHTML=`<h3 class="gold-line">Order Management</h3>`+A.orders.map(x=>`<div class="plan-card between" style="margin-bottom:8px;"><div>${x.productName} — ${x.customer} [${x.status}]</div><button class="ok" onclick="deliverOrder('${x.id}','${x.uid}',${x.bonus||0})">Confirm Delivered & Bonus</button></div>`).join("")}
-      else if(tab==="earningsAdm"){p.innerHTML=`<h3 class="gold-line">Earnings Management</h3><div class="g3"><select id="eUid">`+A.users.map(u=>`<option value="${u.id}">${u.email}</option>`).join("")+`</select><input id="eAmt" type="number" placeholder="Amount"/><input id="eReason" placeholder="Reason"/></div><button class="ok" style="margin-top:8px;" onclick="adjEarn()">Credit Approved Earning</button>`}
-      else if(tab==="withdrawAdm"){p.innerHTML=`<h3 class="gold-line">Withdrawal Management</h3>`+A.withdrawals.map(x=>`<div class="plan-card" style="margin-bottom:8px;"><div><strong>${x.email}</strong> • Rs.${x.amount} • ${x.method} (${x.account} / ${x.holder}) • <strong>${x.status}</strong></div><div class="row" style="margin-top:6px;"><input id="tx_${x.id}" placeholder="Tx Ref" value="${x.txRef||""}"/><button class="sec" onclick="setWd('${x.id}','${x.uid}',${x.amount},'processing')">Processing</button><button class="ok" onclick="setWd('${x.id}','${x.uid}',${x.amount},'paid')">Paid</button><button class="bad" onclick="setWd('${x.id}','${x.uid}',${x.amount},'rejected')">Reject</button></div></div>`).join("")}
-      else if(tab==="refAdm"){p.innerHTML=`<h3 class="gold-line">Referral Management</h3>`+A.users.filter(u=>u.referredBy).map(u=>`<div class="plan-card" style="margin-bottom:6px;">${u.email} referred by <strong>${u.referredBy}</strong></div>`).join("")}
-      else if(tab==="coursesAdm"){p.innerHTML=`<h3 class="gold-line">Training & Courses (11:00 AM)</h3><div class="g2"><input id="cTitle" placeholder="Course Title"/><input id="cDet" placeholder="Schedule / Details"/></div><button class="ok" style="margin-top:8px;" onclick="addCourse()">Publish</button>`+A.courses.map(c=>`<div class="plan-card" style="margin-top:8px;"><strong>${c.title}</strong> — ${c.details||""}</div>`).join("")}
-      else if(tab==="annAdm"){p.innerHTML=`<h3 class="gold-line">Announcements</h3><div class="row"><input id="aText" placeholder="Announcement..." style="flex:1;"/><button class="ok" onclick="addAnn()">Publish</button></div>`+A.anns.map(a=>`<div class="plan-card" style="margin-top:8px;">${a.text}</div>`).join("")}
-      else if(tab==="supportAdm"){p.innerHTML=`<h3 class="gold-line">Help & Support</h3>`+A.support.map(s=>`<div class="plan-card" style="margin-bottom:8px;"><strong>${s.email}</strong>: ${s.message}<div class="row" style="margin-top:6px;"><input id="rp_${s.id}" placeholder="Reply..." value="${s.reply||""}"/><button class="ok" onclick="replySup('${s.id}')">Reply</button></div></div>`).join("")}
-      else if(tab==="logsAdm"){p.innerHTML=`<h3 class="gold-line">Activity & Audit Logs</h3>`+A.logs.slice(0,40).map(l=>`<div class="muted" style="padding:4px 0;border-bottom:1px solid var(--border);">[${l.action}] ${l.detail} — ${l.by}</div>`).join("")}
+    async function loadAdmin(){const[u,p,t,s,g,pr,o,l,w,c,a,sp,lg]=await Promise.all([getDocs(collection(db,"users")),getDocs(collection(db,"payments")),getDocs(collection(db,"tasks")),getDocs(collection(db,"submissions")),getDocs(collection(db,"games")),getDocs(collection(db,"products")),getDocs(collection(db,"orders")),getDocs(collection(db,"earnings_ledger")),getDocs(collection(db,"withdrawals")),getDocs(collection(db,"courses")),getDocs(collection(db,"announcements")),getDocs(collection(db,"support")),getDocs(collection(db,"audit_logs"))]);A={users:u.docs.map(d=>({id:d.id,...d.data()})),payments:p.docs.map(d=>({id:d.id,...d.data()})),tasks:t.docs.map(d=>({id:d.id,...d.data()})),subs:s.docs.map(d=>({id:d.id,...d.data()})),games:g.docs.map(d=>({id:d.id,...d.data()})),products:pr.docs.map(d=>({id:d.id,...d.data()})),orders:o.docs.map(d=>({id:d.id,...d.data()})),ledger:l.docs.map(d=>({id:d.id,...d.data()})),withdrawals:w.docs.map(d=>({id:d.id,...d.data()})),courses:c.docs.map(d=>({id:d.id,...d.data()})),anns:a.docs.map(d=>({id:d.id,...d.data()})),support:sp.docs.map(d=>({id:d.id,...d.data()})),logs:lg.docs.map(d=>({id:d.id,...d.data()})),plans:A.plans};openAdminTab("overview",document.querySelector('[data-atab="overview"]'),false)}
+    window.openAdminTab=(tab,btn,shouldJump=true)=>{
+      document.querySelectorAll("#adminView .menu-btn").forEach(b=>b.classList.remove("active"));
+      if(btn)btn.classList.add("active");
+      const p=adminPage;
+      if(tab==="overview"){const paid=A.payments.filter(x=>x.status==="approved").reduce((s,x)=>s+(+x.amount||0),0);const pendP=A.payments.filter(x=>x.status==="pending").length;const earn=A.users.reduce((s,x)=>s+(+x.totalEarning||0),0);const pendW=A.withdrawals.filter(x=>x.status==="pending").length;const paidW=A.withdrawals.filter(x=>x.status==="paid").length;p.innerHTML=`<h3 class="gold-line">📊 Dashboard Overview</h3><div class="g4"><div class="plan-card"><small>Total Members</small><div class="stat">${A.users.length}</div></div><div class="plan-card"><small>Active</small><div class="stat">${A.users.filter(x=>(x.approved||x.depositApproved)&&!x.suspended).length}</div></div><div class="plan-card"><small>Pending Members</small><div class="stat">${A.users.filter(x=>!(x.approved||x.depositApproved)).length}</div></div><div class="plan-card"><small>Total Payments</small><div class="stat">Rs.${paid}</div></div><div class="plan-card"><small>Pending Payments</small><div class="stat">${pendP}</div></div><div class="plan-card"><small>Total Earnings</small><div class="stat">Rs.${earn}</div></div><div class="plan-card"><small>Pending Withdrawals</small><div class="stat">${pendW}</div></div><div class="plan-card"><small>Completed Withdrawals</small><div class="stat">${paidW}</div></div></div>`}
+      else if(tab==="members"){p.innerHTML=`<h3 class="gold-line">👥 Member Management</h3><input id="mSearch" placeholder="Search name/email..." oninput="filterMembers()" style="margin-bottom:10px;"/><div id="mList">`+renderMemberRows(A.users)+`</div>`}
+      else if(tab==="payments"){p.innerHTML=`<h3 class="gold-line">💳 Payment Approvals</h3><table><thead><tr><th>Proof</th><th>Member</th><th>Plan</th><th>Tx</th><th>Status</th><th>Action</th></tr></thead><tbody>`+A.payments.map(x=>`<tr><td>${x.proof?`<img class="thumb" src="${x.proof}"/>`:"-"}</td><td>${x.email}</td><td>${x.plan} (Rs.${x.amount})</td><td>${x.txId}</td><td>${x.status}</td><td class="row"><button class="ok" onclick="decidePay('${x.id}','${x.uid}','${x.plan}','approved')">Approve</button><button class="bad" onclick="decidePay('${x.id}','${x.uid}','${x.plan}','rejected')">Reject</button></td></tr>`).join("")+`</tbody></table>`}
+      else if(tab==="plans"){p.innerHTML=`<h3 class="gold-line">🏅 Membership Management</h3><p>Basic: Rs.${A.plans.Basic} • Standard: Rs.${A.plans.Standard} • Pro: Rs.${A.plans.Pro}</p>`}
+      else if(tab==="tasks"||tab==="gmailAdm"){const cat=tab==="tasks"?"review":"gmail";p.innerHTML=`<h3 class="gold-line">${cat==="review"?"📋 Work Management":"✉️ Gmail Work Management"}</h3><div class="g3"><input id="tTitle" placeholder="Task Title"/><input id="tDesc" placeholder="Instructions"/><button class="ok" onclick="addTask('${cat}')">Add Task</button></div>`+A.tasks.filter(x=>x.category===cat).map(x=>`<div class="plan-card between" style="margin-top:8px;"><div><strong>${x.title}</strong><div class="muted">${x.desc||""}</div></div><button class="sec" onclick="toggleTask('${x.id}',${x.active!==false})">${x.active!==false?"Disable":"Enable"}</button></div>`).join("")}
+      else if(tab==="submissions"){p.innerHTML=`<h3 class="gold-line">✅ Work Submission Review</h3>`+A.subs.map(x=>`<div class="plan-card between" style="margin-bottom:8px;"><div><strong>${x.email}</strong> (${x.category}) — ${x.proof} [${x.status}]</div><div class="row"><button class="ok" onclick="reviewSub('${x.id}','${x.uid}','${x.category}','approved')">Approve +Rs.50</button><button class="bad" onclick="reviewSub('${x.id}','${x.uid}','${x.category}','rejected')">Reject</button></div></div>`).join("")}
+      else if(tab==="gamesAdm"){p.innerHTML=`<h3 class="gold-line">🕹️ Gaming Links Management</h3><div class="g3"><input id="gName" placeholder="Name"/><input id="gUrl" placeholder="https://..."/><button class="ok" onclick="addGame()">Save</button></div>`+A.games.map(x=>`<div class="plan-card" style="margin-top:8px;">${x.name} — ${x.url}</div>`).join("")}
+      else if(tab==="productsAdm"){p.innerHTML=`<h3 class="gold-line">📦 Product Management</h3><div class="g4"><input id="pName" placeholder="Name"/><input id="pPrice" type="number" placeholder="Price"/><input id="pBonus" type="number" placeholder="Bonus"/><input id="pImg" type="file" accept="image/*"/></div><button class="ok" style="margin-top:8px;" onclick="addProd()">Add Product</button>`+A.products.map(x=>`<div class="plan-card" style="margin-top:8px;">${x.name} • Rs.${x.price} • Bonus Rs.${x.bonus||0}</div>`).join("")}
+      else if(tab==="ordersAdm"){p.innerHTML=`<h3 class="gold-line">🚚 Order Management</h3>`+A.orders.map(x=>`<div class="plan-card between" style="margin-bottom:8px;"><div>${x.productName} — ${x.customer} [${x.status}]</div><button class="ok" onclick="deliverOrder('${x.id}','${x.uid}',${x.bonus||0})">Confirm Delivered & Bonus</button></div>`).join("")}
+      else if(tab==="earningsAdm"){p.innerHTML=`<h3 class="gold-line">💹 Earnings Management</h3><div class="g3"><select id="eUid">`+A.users.map(u=>`<option value="${u.id}">${u.email}</option>`).join("")+`</select><input id="eAmt" type="number" placeholder="Amount"/><input id="eReason" placeholder="Reason"/></div><button class="ok" style="margin-top:8px;" onclick="adjEarn()">Credit Approved Earning</button>`}
+      else if(tab==="withdrawAdm"){p.innerHTML=`<h3 class="gold-line">🏧 Withdrawal Management</h3>`+A.withdrawals.map(x=>`<div class="plan-card" style="margin-bottom:8px;"><div><strong>${x.email}</strong> • Rs.${x.amount} • ${x.method} (${x.account} / ${x.holder}) • <strong>${x.status}</strong><div><div class="row" style="margin-top:6px;"><input id="tx_${x.id}" placeholder="Tx Ref" value="${x.txRef||""}"/><button class="sec" onclick="setWd('${x.id}','${x.uid}',${x.amount},'processing')">Processing</button><button class="ok" onclick="setWd('${x.id}','${x.uid}',${x.amount},'paid')">Paid</button><button class="bad" onclick="setWd('${x.id}','${x.uid}',${x.amount},'rejected')">Reject</button></div></div>`).join("")}
+      else if(tab==="refAdm"){p.innerHTML=`<h3 class="gold-line">🤝 Referral Management</h3>`+A.users.filter(u=>u.referredBy).map(u=>`<div class="plan-card" style="margin-bottom:6px;">${u.email} referred by <strong>${u.referredBy}</strong></div>`).join("")}
+      else if(tab==="coursesAdm"){p.innerHTML=`<h3 class="gold-line">🎥 Training & Courses (11:00 AM)</h3><div class="g2"><input id="cTitle" placeholder="Course Title"/><input id="cDet" placeholder="Schedule / Details"/></div><button class="ok" style="margin-top:8px;" onclick="addCourse()">Publish</button>`+A.courses.map(c=>`<div class="plan-card" style="margin-top:8px;"><strong>${c.title}</strong> — ${c.details||""}</div>`).join("")}
+      else if(tab==="annAdm"){p.innerHTML=`<h3 class="gold-line">📢 Announcements</h3><div class="row"><input id="aText" placeholder="Announcement..." style="flex:1;"/><button class="ok" onclick="addAnn()">Publish</button></div>`+A.anns.map(a=>`<div class="plan-card" style="margin-top:8px;">${a.text}</div>`).join("")}
+      else if(tab==="supportAdm"){p.innerHTML=`<h3 class="gold-line">🛠️ Help & Support</h3>`+A.support.map(s=>`<div class="plan-card" style="margin-bottom:8px;"><strong>${s.email}</strong>: ${s.message}<div class="row" style="margin-top:6px;"><input id="rp_${s.id}" placeholder="Reply..." value="${s.reply||""}"/><button class="ok" onclick="replySup('${s.id}')">Reply</button></div></div>`).join("")}
+      else if(tab==="logsAdm"){p.innerHTML=`<h3 class="gold-line">📜 Activity & Audit Logs</h3>`+A.logs.slice(0,40).map(l=>`<div class="muted" style="padding:4px 0;border-bottom:1px solid var(--border);">[${l.action}] ${l.detail} — ${l.by}</div>`).join("")}
+      if(shouldJump)jumpToPage(p);
     };
     const renderMemberRows=list=>list.map(u=>`<div class="plan-card between" style="margin-bottom:8px;"><div><strong>${u.fullName||u.email}</strong> • ${u.plan||"None"} • ${u.suspended?"Suspended":((u.approved||u.depositApproved)?"Active":"Pending")}</div><div class="row"><button class="ok" onclick="setMem('${u.id}',true,false)">Approve</button><button class="bad" onclick="setMem('${u.id}',false,true)">Suspend</button></div></div>`).join("");
     window.filterMembers=()=>{const q=mSearch.value.toLowerCase();mList.innerHTML=renderMemberRows(A.users.filter(u=>(u.email+u.fullName).toLowerCase().includes(q)))};
@@ -229,68 +256,51 @@
     window.addAnn=async()=>{await addDoc(collection(db,"announcements"),{text:aText.value.trim(),active:true});toast("Published");loadAdmin()};
     window.replySup=async id=>{await updateDoc(doc(db,"support",id),{reply:document.getElementById("rp_"+id).value.trim(),status:"replied"});toast("Replied");loadAdmin()};
     async function renderApp(){
-  hideAll();
-  hdrAdmin.classList.toggle("hidden",Boolean(user)||adminOk);
-  hdrLogout.classList.toggle("hidden",!user);
-  if(adminOk){hdrBadge.textContent="Admin";adminView.classList.remove("hidden");await loadAdmin();return;}
-  if(!user){hdrBadge.textContent="Guest";authView.classList.remove("hidden");return;}
-  const snap=await getDoc(doc(db,"users",user.uid));
-  profile=snap.exists()?{id:snap.id,...snap.data()}:{email:user.email,approved:false,depositApproved:false,membershipStatus:"Pending"};
-  hdrBadge.textContent=profile.fullName||profile.username||user.email;
-  if(profile.suspended){payGateView.classList.remove("hidden");gateStatus.textContent="Suspended";gateMsg.textContent="Your account has been suspended by admin.";return;}
-  const pSnap=await getDocs(query(collection(db,"payments"),where("uid","==",user.uid)));
-  const mine=pSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAtMs||0)-(a.createdAtMs||0));
-  const last=mine[0];
-  const isApproved=profile.approved===true||profile.depositApproved===true||last?.status==="approved";
-  if(!isApproved){
-    payGateView.classList.remove("hidden");
-    gateStatus.textContent=last?.status||"Pending";
-    gateMsg.textContent=last?.status==="rejected"?"Payment was rejected. Please submit again.":"Waiting for payment approval.";
-    return;
-  }
-  memberView.classList.remove("hidden");
-  mWelcome.textContent="Welcome, "+(profile.fullName||profile.username||user.email);
-  mMeta.textContent=`Plan: ${profile.plan||"Basic"} • Status: Active • ${profile.phone||""}`;
-  mAvail.textContent=profile.balance||0;
-  mTotal.textContent=profile.totalEarning||0;
-  mRef.textContent=profile.refCode||"-";
-  try{
-    const aS=await getDocs(collection(db,"announcements"));
-    const anns=aS.docs.map(d=>d.data()).filter(x=>x.active!==false);
-    mAnn.textContent=anns[0]?.text||"No active announcements.";
-  }catch{}
-  openMemberTab("profile",document.querySelector('[data-tab="profile"]'));
-}
-window.submitPayment=async(e,isGate)=>{
-  e.preventDefault();
-  try{
-    if(isGate){
-      const exSnap=await getDocs(query(collection(db,"payments"),where("uid","==",user.uid)));
-      if(exSnap.docs.some(d=>d.data().status==="pending"))return toast("You already have a pending payment request.");
+      hideAll();
+      hdrAdmin.classList.remove("hidden");
+      hdrLogout.classList.toggle("hidden",!user);
+      if(adminOk){hdrBadge.textContent="Admin";adminView.classList.remove("hidden");await loadAdmin();return;}
+      if(!user){hdrBadge.textContent="Guest";authView.classList.remove("hidden");return;}
+      const snap=await getDoc(doc(db,"users",user.uid));
+      profile=snap.exists()?{id:snap.id,...snap.data()}:{email:user.email,approved:false,depositApproved:false,membershipStatus:"Pending"};
+      hdrBadge.textContent=profile.fullName||profile.username||user.email;
+      if(profile.suspended){payGateView.classList.remove("hidden");gateStatus.textContent="Suspended";gateMsg.textContent="Your account has been suspended by admin.";return;}
+      const pSnap=await getDocs(query(collection(db,"payments"),where("uid","==",user.uid)));
+      const mine=pSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAtMs||0)-(a.createdAtMs||0));
+      const last=mine[0];
+      const isApproved=profile.approved===true||profile.depositApproved===true||last?.status==="approved";
+      if(!isApproved){
+        payGateView.classList.remove("hidden");
+        gateStatus.textContent=last?.status||"Pending";
+        gateMsg.textContent=last?.status==="rejected"?"Payment was rejected. Please submit again.":"Waiting for payment approval.";
+        return;
+      }
+      memberView.classList.remove("hidden");
+      mWelcome.textContent="Welcome, "+(profile.fullName||profile.username||user.email);
+      mMeta.textContent=`Plan: ${profile.plan||"Basic"} • Status: Active • ${profile.phone||""}`;
+      mAvail.textContent=profile.balance||0;
+      mTotal.textContent=profile.totalEarning||0;
+      mRef.textContent=profile.refCode||"-";
+      try{
+        const aS=await getDocs(collection(db,"announcements"));
+        const anns=aS.docs.map(d=>d.data()).filter(x=>x.active!==false);
+        mAnn.textContent=anns[0]?.text||"No active announcements.";
+      }catch{}
+      openMemberTab("profile",document.querySelector('[data-tab="profile"]'),false);
     }
-    const proof=await compress((isGate?gateProof:upProof).files[0]);
-    const[plan,amt]=(isGate?gatePlan:upPlan).value.split("|");
-    await addDoc(collection(db,"payments"),{uid:user.uid,email:user.email,name:profile.fullName||"",plan,amount:Number(amt),method:"JazzCash",sender:(isGate?gateSender:upSender).value.trim(),txId:(isGate?gateTx:upTx).value.trim(),proof,status:"pending",createdAtMs:Date.now(),createdAt:serverTimestamp()});
-    await updateDoc(doc(db,"users",user.uid),{membershipStatus:"Pending"});
-    await logAudit("PAYMENT_SUBMIT",`${user.email} - ${plan} - Rs.${amt}`);
-    toast("Payment submitted.");
-    await renderApp();
-  }catch(err){toast(err.message);}
-};
-
-
+    window.submitPayment=async(e,isGate)=>{
       e.preventDefault();
       try{
         if(isGate){
           const exSnap=await getDocs(query(collection(db,"payments"),where("uid","==",user.uid)));
-          if(exSnap.docs.some(d=>d.data().status==="pending"))return toast("आपकी एक रिक्वेस्ट पहले से पेंडिंग है।");
+          if(exSnap.docs.some(d=>d.data().status==="pending"))return toast("You already have a pending payment request.");
         }
         const proof=await compress((isGate?gateProof:upProof).files[0]);
         const[plan,amt]=(isGate?gatePlan:upPlan).value.split("|");
         await addDoc(collection(db,"payments"),{uid:user.uid,email:user.email,name:profile.fullName||"",plan,amount:Number(amt),method:"JazzCash",sender:(isGate?gateSender:upSender).value.trim(),txId:(isGate?gateTx:upTx).value.trim(),proof,status:"pending",createdAtMs:Date.now(),createdAt:serverTimestamp()});
         await updateDoc(doc(db,"users",user.uid),{membershipStatus:"Pending"});
         await logAudit("PAYMENT_SUBMIT",`${user.email} - ${plan} - Rs.${amt}`);
-        toast("पेमेंट सबमिट हो गई है।");
+        toast("Payment submitted.");
         await renderApp();
       }catch(err){toast(err.message);}
     };
