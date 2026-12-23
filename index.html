@@ -171,19 +171,20 @@
     const firebaseConfig={apiKey:"AIzaSyCEVPyXI6Y965wEd8z2nRDAgGbm2SlFkoo",authDomain:"uraan-network.firebaseapp.com",projectId:"uraan-network",storageBucket:"uraan-network.firebasestorage.app",messagingSenderId:"707178526803",appId:"1:707178526803:web:653441220a58302cd4aea6"};
     const ADMIN_PIN="7860",REVIEW_TIMER_MS=428*3600*1000,app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
     let user=null,profile=null,adminOk=false,timerInt=null,A={users:[],payments:[],tasks:[],subs:[],games:[],products:[],orders:[],ledger:[],withdrawals:[],courses:[],anns:[],support:[],logs:[],plans:{Basic:500,Standard:1000,Pro:1500}};
-    const toast=m=>{const e=document.getElementById("toast");e.textContent=m;e.classList.remove("hidden");clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.add("hidden"),3200)};
+    const toast=m=>{const e=document.getElementById("toast");e.textContent=m;e.classList.remove("hidden");clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.add("hidden"),3400)};
     const hideAll=()=>["authView","payGateView","memberView","adminPinView","adminView"].forEach(id=>document.getElementById(id).classList.add("hidden"));
     const jumpToPage=el=>{if(!el)return;const top=el.getBoundingClientRect().top+window.scrollY-76;window.scrollTo({top:Math.max(0,top),behavior:"smooth"});el.focus({preventScroll:true})};
     const fmtTimer=ms=>{const left=Math.max(0,ms);const h=Math.floor(left/3600000);const m=Math.floor((left%3600000)/60000);const s=Math.floor((left%60000)/1000);return `${h}h ${m}m ${s}s`};
+    const normMail=v=>(v||"").trim().toLowerCase();
     const compress=f=>new Promise((res,rej)=>{if(!f)return res("");const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,540/i.width),c=document.createElement("canvas");c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext("2d").drawImage(i,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.65))};i.onerror=rej;i.src=r.result};r.onerror=rej;r.readAsDataURL(f)});
     const logAudit=async(action,detail)=>{try{await addDoc(collection(db,"audit_logs"),{action,detail,by:adminOk?"Admin":(user?.email||"System"),atMs:Date.now(),createdAt:serverTimestamp()})}catch{}};
     window.pickPlan=el=>{document.querySelectorAll(".plan-card").forEach(x=>x.classList.remove("active"));el.classList.add("active");regPlan.value=el.dataset.plan};
     window.switchAuth=t=>{loginForm.classList.toggle("hidden",t!=="login");regForm.classList.toggle("hidden",t!=="reg");tabLogin.className=t==="login"?"":"sec";tabReg.className=t==="reg"?"":"sec"};
     window.syncAmount=(selId,outId)=>{const[,amt]=document.getElementById(selId).value.split("|");document.getElementById(outId).value=amt};
-    window.handleLogin=async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,loginEmail.value.trim(),loginPass.value);toast("Logged in")}catch(err){toast(err.message)}};
-    window.handleRegister=async e=>{e.preventDefault();if(regPass.value!==regPass2.value)return toast("Passwords do not match");try{const c=await createUserWithEmailAndPassword(auth,regEmail.value.trim(),regPass.value);const[plan]=regPlan.value.split("|");await setDoc(doc(db,"users",c.user.uid),{fullName:regName.value.trim(),username:regUser.value.trim(),email:regEmail.value.trim(),phone:regPhone.value.trim(),refCode:"SR"+c.user.uid.slice(0,6).toUpperCase(),referredBy:regRef.value.trim(),plan,membershipStatus:"Pending",approved:false,depositApproved:false,suspended:false,balance:0,totalEarning:0,pendingEarning:0,createdAt:serverTimestamp()});await logAudit("REGISTER",regEmail.value.trim());toast("Registered — complete payment")}catch(err){toast(err.message)}};
+    window.handleLogin=async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,normMail(loginEmail.value),loginPass.value);toast("Logged in")}catch(err){toast(err.message)}};
+    window.handleRegister=async e=>{e.preventDefault();if(regPass.value!==regPass2.value)return toast("Passwords do not match");try{const mail=normMail(regEmail.value);const c=await createUserWithEmailAndPassword(auth,mail,regPass.value);const[plan]=regPlan.value.split("|");await setDoc(doc(db,"users",c.user.uid),{fullName:regName.value.trim(),username:regUser.value.trim(),email:mail,phone:regPhone.value.trim(),refCode:"SR"+c.user.uid.slice(0,6).toUpperCase(),referredBy:regRef.value.trim(),plan,membershipStatus:"Pending",approved:false,depositApproved:false,suspended:false,balance:0,totalEarning:0,pendingEarning:0,createdAt:serverTimestamp()});await logAudit("REGISTER",mail);toast("Registered — complete payment")}catch(err){toast(err.message)}};
     window.logout=async()=>{adminOk=false;clearInterval(timerInt);await signOut(auth)};
-    async function creditLedger(uid,source,amount,status="approved",note=""){const amt=Number(amount||0);await addDoc(collection(db,"earnings_ledger"),{uid,source,amount:amt,status,note,createdAtMs:Date.now(),createdAt:serverTimestamp()});const u=doc(db,"users",uid);if(status==="approved")await updateDoc(u,{balance:increment(amt),totalEarning:increment(amt)});else if(status==="pending")await updateDoc(u,{pendingEarning:increment(amt)})}
+    async function creditLedger(uid,source,amount,status="approved",note="",email=""){const amt=Number(amount||0);await addDoc(collection(db,"earnings_ledger"),{uid,email,source,amount:amt,status,note,createdAtMs:Date.now(),createdAt:serverTimestamp()});const u=doc(db,"users",uid);const patch=status==="approved"?{email,balance:increment(amt),totalEarning:increment(amt)}:{email,pendingEarning:increment(amt)};await setDoc(u,patch,{merge:true})}
     function startReviewTimers(){clearInterval(timerInt);const tick=()=>{document.querySelectorAll("[data-deadline]").forEach(el=>{const dl=Number(el.dataset.deadline||0);el.textContent=dl>Date.now()?fmtTimer(dl-Date.now()):"Review Window Expired"})};tick();timerInt=setInterval(tick,1000)}
     window.openMemberTab=async(tab,btn,shouldJump=true)=>{
       document.querySelectorAll("#memberView .menu-btn").forEach(b=>b.classList.remove("active"));
@@ -204,20 +205,26 @@
       else if(tab==="support"){p.innerHTML=`<h3 class="gold-line">🎧 Help & Support</h3><textarea id="supMsg" rows="3" placeholder="Write your message..."></textarea><button class="ok" style="margin-top:8px;" onclick="sendSupport()">✉️ Send Message</button>`}
       if(shouldJump)jumpToPage(p);
     };
-    window.sendProof=async(taskId,category)=>{const proof=document.getElementById("pr_"+taskId).value.trim();if(!proof)return toast("Enter proof");const now=Date.now();await addDoc(collection(db,"submissions"),{uid:user.uid,email:user.email,taskId,category,proof,status:"pending",submittedAtMs:now,reviewDeadlineMs:now+REVIEW_TIMER_MS,createdAt:serverTimestamp()});toast("Submitted — 428h review timer started");openMemberTab(category==="gmail"?"gmail":"review",document.querySelector(`[data-tab="${category==="gmail"?"gmail":"review"}"]`),false)};
-    window.placeOrder=async(productId,productName,bonus)=>{const cust=document.getElementById("ord_"+productId).value.trim();if(!cust)return toast("Enter customer info");await addDoc(collection(db,"orders"),{uid:user.uid,email:user.email,productId,productName,bonus:Number(bonus||0),customer:cust,status:"pending",createdAt:serverTimestamp()});toast("Order submitted")};
-    window.reqWithdraw=async e=>{e.preventDefault();const amt=Number(wdAmt.value);if(amt<100)return toast("Minimum Rs.100");if(amt>(profile.balance||0))return toast("Insufficient balance");await addDoc(collection(db,"withdrawals"),{uid:user.uid,email:user.email,amount:amt,method:wdM.value,account:wdAcc.value.trim(),holder:wdHolder.value.trim(),status:"pending",txRef:"",createdAtMs:Date.now(),createdAt:serverTimestamp()});toast("Withdrawal requested");openMemberTab("withdrawals",document.querySelector('[data-tab="withdrawals"]'))};
-    window.sendSupport=async()=>{const t=supMsg.value.trim();if(!t)return;await addDoc(collection(db,"support"),{uid:user.uid,email:user.email,message:t,reply:"",status:"open",createdAt:serverTimestamp()});supMsg.value="";toast("Sent")};
+    window.sendProof=async(taskId,category)=>{const proof=document.getElementById("pr_"+taskId).value.trim();if(!proof)return toast("Enter proof");const now=Date.now();await addDoc(collection(db,"submissions"),{uid:user.uid,email:normMail(user.email),taskId,category,proof,status:"pending",submittedAtMs:now,reviewDeadlineMs:now+REVIEW_TIMER_MS,createdAt:serverTimestamp()});toast("Submitted — 428h review timer started");openMemberTab(category==="gmail"?"gmail":"review",document.querySelector(`[data-tab="${category==="gmail"?"gmail":"review"}"]`),false)};
+    window.placeOrder=async(productId,productName,bonus)=>{const cust=document.getElementById("ord_"+productId).value.trim();if(!cust)return toast("Enter customer info");await addDoc(collection(db,"orders"),{uid:user.uid,email:normMail(user.email),productId,productName,bonus:Number(bonus||0),customer:cust,status:"pending",createdAt:serverTimestamp()});toast("Order submitted")};
+    window.reqWithdraw=async e=>{e.preventDefault();const amt=Number(wdAmt.value);if(amt<100)return toast("Minimum Rs.100");if(amt>(profile.balance||0))return toast("Insufficient balance");await addDoc(collection(db,"withdrawals"),{uid:user.uid,email:normMail(user.email),amount:amt,method:wdM.value,account:wdAcc.value.trim(),holder:wdHolder.value.trim(),status:"pending",txRef:"",createdAtMs:Date.now(),createdAt:serverTimestamp()});toast("Withdrawal requested");openMemberTab("withdrawals",document.querySelector('[data-tab="withdrawals"]'))};
+    window.sendSupport=async()=>{const t=supMsg.value.trim();if(!t)return;await addDoc(collection(db,"support"),{uid:user.uid,email:normMail(user.email),message:t,reply:"",status:"open",createdAt:serverTimestamp()});supMsg.value="";toast("Sent")};
     window.openAdminGate=()=>{hideAll();hdrAdmin.classList.remove("hidden");hdrLogout.classList.toggle("hidden",!user);adminPin.value="";adminPinView.classList.remove("hidden")};
     window.unlockAdmin=async e=>{e.preventDefault();if(adminPin.value.trim()!==ADMIN_PIN)return toast("Invalid PIN");adminOk=true;await renderApp()};
     window.closeAdmin=async()=>{adminOk=false;await renderApp()};
-    async function loadAdmin(){const[u,p,t,s,g,pr,o,l,w,c,a,sp,lg]=await Promise.all([getDocs(collection(db,"users")),getDocs(collection(db,"payments")),getDocs(collection(db,"tasks")),getDocs(collection(db,"submissions")),getDocs(collection(db,"games")),getDocs(collection(db,"products")),getDocs(collection(db,"orders")),getDocs(collection(db,"earnings_ledger")),getDocs(collection(db,"withdrawals")),getDocs(collection(db,"courses")),getDocs(collection(db,"announcements")),getDocs(collection(db,"support")),getDocs(collection(db,"audit_logs"))]);A={users:u.docs.map(d=>({id:d.id,...d.data()})),payments:p.docs.map(d=>({id:d.id,...d.data()})),tasks:t.docs.map(d=>({id:d.id,...d.data()})),subs:s.docs.map(d=>({id:d.id,...d.data()})),games:g.docs.map(d=>({id:d.id,...d.data()})),products:pr.docs.map(d=>({id:d.id,...d.data()})),orders:o.docs.map(d=>({id:d.id,...d.data()})),ledger:l.docs.map(d=>({id:d.id,...d.data()})),withdrawals:w.docs.map(d=>({id:d.id,...d.data()})),courses:c.docs.map(d=>({id:d.id,...d.data()})),anns:a.docs.map(d=>({id:d.id,...d.data()})),support:sp.docs.map(d=>({id:d.id,...d.data()})),logs:lg.docs.map(d=>({id:d.id,...d.data()})),plans:A.plans};openAdminTab("overview",document.querySelector('[data-atab="overview"]'),false)}
+    const safeCol=async name=>{try{const s=await getDocs(collection(db,name));return s.docs.map(d=>({id:d.id,...d.data()}))}catch(err){console.warn("Read failed:",name,err.message);return[]}};
+    async function loadAdmin(){
+      const[u,p,t,s,g,pr,o,l,w,c,a,sp,lg]=await Promise.all([safeCol("users"),safeCol("payments"),safeCol("tasks"),safeCol("submissions"),safeCol("games"),safeCol("products"),safeCol("orders"),safeCol("earnings_ledger"),safeCol("withdrawals"),safeCol("courses"),safeCol("announcements"),safeCol("support"),safeCol("audit_logs")]);
+      A={users:u,payments:p,tasks:t,subs:s,games:g,products:pr,orders:o,ledger:l,withdrawals:w,courses:c,anns:a,support:sp,logs:lg,plans:A.plans};
+      if(!u.length)toast("Note: No users docs readable in Firestore");
+      openAdminTab("overview",document.querySelector('[data-atab="overview"]'),false);
+    }
     window.openAdminTab=(tab,btn,shouldJump=true)=>{
       document.querySelectorAll("#adminView .menu-btn").forEach(b=>b.classList.remove("active"));
       if(btn)btn.classList.add("active");
       const p=adminPage;
       if(tab==="overview"){const paid=A.payments.filter(x=>x.status==="approved").reduce((s,x)=>s+(+x.amount||0),0);const pendP=A.payments.filter(x=>x.status==="pending").length;const earn=A.users.reduce((s,x)=>s+(+x.totalEarning||0),0);const pendW=A.withdrawals.filter(x=>x.status==="pending").length;const paidW=A.withdrawals.filter(x=>x.status==="paid").length;p.innerHTML=`<h3 class="gold-line">📊 Dashboard Overview</h3><div class="g4"><div class="plan-card"><small>Total Members</small><div class="stat">${A.users.length}</div></div><div class="plan-card"><small>Active</small><div class="stat">${A.users.filter(x=>(x.approved||x.depositApproved)&&!x.suspended).length}</div></div><div class="plan-card"><small>Pending Members</small><div class="stat">${A.users.filter(x=>!(x.approved||x.depositApproved)).length}</div></div><div class="plan-card"><small>Total Payments</small><div class="stat">Rs.${paid}</div></div><div class="plan-card"><small>Pending Payments</small><div class="stat">${pendP}</div></div><div class="plan-card"><small>Total Earnings</small><div class="stat">Rs.${earn}</div></div><div class="plan-card"><small>Pending Withdrawals</small><div class="stat">${pendW}</div></div><div class="plan-card"><small>Completed Withdrawals</small><div class="stat">${paidW}</div></div></div>`}
-      else if(tab==="members"){p.innerHTML=`<h3 class="gold-line">👥 Member Management</h3><input id="mSearch" placeholder="Search name/email..." oninput="filterMembers()" style="margin-bottom:10px;"/><div id="mList">`+renderMemberRows(A.users)+`</div>`}
+      else if(tab==="members"){p.innerHTML=`<h3 class="gold-line">👥 Member Management</h3><input id="mSearch" placeholder="Search name/email..." oninput="filterMembers()" style="margin-bottom:10px;"/><div id="mList">`+(renderMemberRows(A.users)||"<p class='muted'>No members found in Firestore users collection.</p>")+`</div>`}
       else if(tab==="payments"){p.innerHTML=`<h3 class="gold-line">💳 Payment Approvals</h3><table><thead><tr><th>Proof</th><th>Member</th><th>Plan</th><th>Tx</th><th>Status</th><th>Action</th></tr></thead><tbody>`+A.payments.map(x=>`<tr><td>${x.proof?`<img class="thumb" src="${x.proof}"/>`:"-"}</td><td>${x.email}</td><td>${x.plan} (Rs.${x.amount})</td><td>${x.txId}</td><td>${x.status}</td><td class="row"><button class="ok" onclick="decidePay('${x.id}','${x.uid}','${x.plan}','approved')">Approve</button><button class="bad" onclick="decidePay('${x.id}','${x.uid}','${x.plan}','rejected')">Reject</button></td></tr>`).join("")+`</tbody></table>`}
       else if(tab==="plans"){p.innerHTML=`<h3 class="gold-line">🏅 Membership Management</h3><p>Basic: Rs.${A.plans.Basic} • Standard: Rs.${A.plans.Standard} • Pro: Rs.${A.plans.Pro}</p>`}
       else if(tab==="tasks"||tab==="gmailAdm"){const cat=tab==="tasks"?"review":"gmail";p.innerHTML=`<h3 class="gold-line">${cat==="review"?"📋 Work Management":"✉️ Gmail Work Management"}</h3><div class="g3"><input id="tTitle" placeholder="Task Title"/><input id="tDesc" placeholder="Instructions"/><button class="ok" onclick="addTask('${cat}')">Add Task</button></div>`+A.tasks.filter(x=>x.category===cat).map(x=>`<div class="plan-card between" style="margin-top:8px;"><div><strong>${x.title}</strong><div class="muted">${x.desc||""}</div></div><button class="sec" onclick="toggleTask('${x.id}',${x.active!==false})">${x.active!==false?"Disable":"Enable"}</button></div>`).join("")}
@@ -234,17 +241,28 @@
       else if(tab==="logsAdm"){p.innerHTML=`<h3 class="gold-line">📜 Activity & Audit Logs</h3>`+A.logs.slice(0,40).map(l=>`<div class="muted" style="padding:4px 0;border-bottom:1px solid var(--border);">[${l.action}] ${l.detail} — ${l.by}</div>`).join("")}
       if(shouldJump)jumpToPage(p);
     };
-    const renderMemberRows=list=>list.map(u=>`<div class="plan-card between" style="margin-bottom:8px;"><div><strong>${u.fullName||u.email}</strong> • ${u.plan||"None"} • ${u.suspended?"Suspended":((u.approved||u.depositApproved)?"Active":"Pending")}</div><div class="row"><button class="ok" onclick="setMem('${u.id}',true,false)">Approve</button><button class="bad" onclick="setMem('${u.id}',false,true)">Suspend</button></div></div>`).join("");
-    window.filterMembers=()=>{const q=mSearch.value.toLowerCase();mList.innerHTML=renderMemberRows(A.users.filter(u=>(u.email+u.fullName).toLowerCase().includes(q)))};
-    window.setMem=async(id,approved,suspended)=>{await updateDoc(doc(db,"users",id),{approved,depositApproved:approved,suspended,membershipStatus:suspended?"Suspended":(approved?"Active":"Pending")});await logAudit("MEMBER_STATUS",id);toast("Updated");loadAdmin()};
-    window.decidePay=async(id,uid,plan,status)=>{await updateDoc(doc(db,"payments",id),{status});if(status==="approved"){await updateDoc(doc(db,"users",uid),{approved:true,depositApproved:true,plan,membershipStatus:"Active"})}await logAudit("PAYMENT_"+status.toUpperCase(),uid);toast("Payment "+status);loadAdmin()};
+    const renderMemberRows=list=>list.map(u=>`<div class="plan-card between" style="margin-bottom:8px;"><div><strong>${u.fullName||u.email||u.id}</strong> • ${u.email||"-"} • ${u.plan||"None"} • ${u.suspended?"Suspended":((u.approved||u.depositApproved)?"Active":"Pending")}</div><div class="row"><button class="ok" onclick="setMem('${u.id}',true,false)">Approve</button><button class="bad" onclick="setMem('${u.id}',false,true)">Suspend</button></div></div>`).join("");
+    window.filterMembers=()=>{const q=normMail(mSearch.value);mList.innerHTML=renderMemberRows(A.users.filter(u=>(normMail(u.email)+normMail(u.fullName)).includes(q)))};
+    window.setMem=async(id,approved,suspended)=>{await setDoc(doc(db,"users",id),{approved,depositApproved:approved,suspended,membershipStatus:suspended?"Suspended":(approved?"Active":"Pending")},{merge:true});await logAudit("MEMBER_STATUS",id);toast("Updated");loadAdmin()};
+    window.decidePay=async(id,uid,plan,status)=>{await updateDoc(doc(db,"payments",id),{status});if(status==="approved"){await setDoc(doc(db,"users",uid),{approved:true,depositApproved:true,plan,membershipStatus:"Active"},{merge:true})}await logAudit("PAYMENT_"+status.toUpperCase(),uid);toast("Payment "+status);loadAdmin()};
     window.addTask=async cat=>{await addDoc(collection(db,"tasks"),{title:tTitle.value.trim(),desc:tDesc.value.trim(),category:cat,active:true});toast("Added");loadAdmin()};
     window.toggleTask=async(id,cur)=>{await updateDoc(doc(db,"tasks",id),{active:!cur});loadAdmin()};
     window.reviewSub=async(id,uid,cat,status)=>{await updateDoc(doc(db,"submissions",id),{status,reviewedAtMs:Date.now()});if(status==="approved")await creditLedger(uid,cat+" work",50,"approved","Verified proof");await logAudit("SUBMISSION_"+status.toUpperCase(),uid);toast("Reviewed");loadAdmin()};
     window.addGame=async()=>{await addDoc(collection(db,"games"),{name:gName.value.trim(),url:gUrl.value.trim()});toast("Saved");loadAdmin()};
     window.addProd=async()=>{const image=await compress(pImg.files[0]);await addDoc(collection(db,"products"),{name:pName.value.trim(),price:+pPrice.value,bonus:+pBonus.value||0,available:true,image});toast("Saved");loadAdmin()};
     window.deliverOrder=async(id,uid,bonus)=>{await updateDoc(doc(db,"orders",id),{status:"delivered"});if(bonus>0)await creditLedger(uid,"Product bonus",bonus,"approved","Delivered order");toast("Delivered");loadAdmin()};
-    window.adjEarn=async()=>{const mail=(document.getElementById("eEmail")?.value||"").trim().toLowerCase();const amt=Number(document.getElementById("eAmt")?.value||0);const reason=(document.getElementById("eReason")?.value||"").trim()||"Manual Bonus / Earning";if(!mail)return toast("Enter member Gmail");if(!amt||amt<=0)return toast("Enter valid amount");const target=A.users.find(u=>(u.email||"").toLowerCase()===mail);if(!target)return toast("Member Gmail not found");try{await creditLedger(target.id,reason,amt,"approved","Admin manual credit");toast("Credited to "+mail);await loadAdmin()}catch(err){toast(err.message)}};
+    window.adjEarn=async()=>{
+      const mail=normMail(document.getElementById("eEmail")?.value);
+      const amt=Number(document.getElementById("eAmt")?.value||0);
+      const reason=(document.getElementById("eReason")?.value||"").trim()||"Manual Bonus / Earning";
+      if(!mail)return toast("Enter member Gmail");
+      if(!amt||amt<=0)return toast("Enter valid amount");
+      let target=A.users.find(u=>normMail(u.email)===mail);
+      if(!target){const qSnap=await getDocs(query(collection(db,"users"),where("email","==",mail)));if(!qSnap.empty){const d=qSnap.docs[0];target={id:d.id,...d.data()}}}
+      if(!target){const pSnap=A.payments.find(x=>normMail(x.email)===mail&&x.uid);if(pSnap)target={id:pSnap.uid,email:mail}}
+      if(!target)return toast("Member Gmail not found");
+      try{await creditLedger(target.id,reason,amt,"approved","Admin manual credit",mail);toast("Credited to "+mail);await loadAdmin()}catch(err){toast(err.message)}
+    };
     window.setWd=async(id,uid,amt,status)=>{const txRef=document.getElementById("tx_"+id)?.value.trim()||"";await runTransaction(db,async tx=>{const r=doc(db,"withdrawals",id),s=await tx.get(r);if(!s.exists())return;const prev=s.data().status;tx.update(r,{status,txRef});if(status==="paid"&&prev!=="paid")tx.update(doc(db,"users",uid),{balance:increment(-Number(amt))})});await logAudit("WITHDRAW_"+status.toUpperCase(),id);toast("Updated");loadAdmin()};
     window.addCourse=async()=>{await addDoc(collection(db,"courses"),{title:cTitle.value.trim(),details:cDet.value.trim()});toast("Published");loadAdmin()};
     window.addAnn=async()=>{await addDoc(collection(db,"announcements"),{text:aText.value.trim(),active:true});toast("Published");loadAdmin()};
@@ -255,9 +273,11 @@
       hdrLogout.classList.toggle("hidden",!user);
       if(adminOk){hdrBadge.textContent="Admin";adminView.classList.remove("hidden");await loadAdmin();return;}
       if(!user){hdrBadge.textContent="Guest";authView.classList.remove("hidden");return;}
+      const mail=normMail(user.email);
       const snap=await getDoc(doc(db,"users",user.uid));
-      profile=snap.exists()?{id:snap.id,...snap.data()}:{email:user.email,approved:false,depositApproved:false,membershipStatus:"Pending"};
-      hdrBadge.textContent=profile.fullName||profile.username||user.email;
+      profile=snap.exists()?{id:snap.id,...snap.data()}:{id:user.uid,email:mail,approved:false,depositApproved:false,membershipStatus:"Pending"};
+      await setDoc(doc(db,"users",user.uid),{email:mail},{merge:true});
+      hdrBadge.textContent=profile.fullName||profile.username||mail;
       if(profile.suspended){payGateView.classList.remove("hidden");gateStatus.textContent="Suspended";gateMsg.textContent="Your account has been suspended by admin.";return;}
       const pSnap=await getDocs(query(collection(db,"payments"),where("uid","==",user.uid)));
       const mine=pSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAtMs||0)-(a.createdAtMs||0));
@@ -270,7 +290,7 @@
         return;
       }
       memberView.classList.remove("hidden");
-      mWelcome.textContent="Welcome, "+(profile.fullName||profile.username||user.email);
+      mWelcome.textContent="Welcome, "+(profile.fullName||profile.username||mail);
       mMeta.textContent=`Plan: ${profile.plan||"Basic"} • Status: Active • ${profile.phone||""}`;
       mAvail.textContent=profile.balance||0;
       mTotal.textContent=profile.totalEarning||0;
@@ -291,9 +311,9 @@
         }
         const proof=await compress((isGate?gateProof:upProof).files[0]);
         const[plan,amt]=(isGate?gatePlan:upPlan).value.split("|");
-        await addDoc(collection(db,"payments"),{uid:user.uid,email:user.email,name:profile.fullName||"",plan,amount:Number(amt),method:"JazzCash",sender:(isGate?gateSender:upSender).value.trim(),txId:(isGate?gateTx:upTx).value.trim(),proof,status:"pending",createdAtMs:Date.now(),createdAt:serverTimestamp()});
-        await updateDoc(doc(db,"users",user.uid),{membershipStatus:"Pending"});
-        await logAudit("PAYMENT_SUBMIT",`${user.email} - ${plan} - Rs.${amt}`);
+        await addDoc(collection(db,"payments"),{uid:user.uid,email:normMail(user.email),name:profile.fullName||"",plan,amount:Number(amt),method:"JazzCash",sender:(isGate?gateSender:upSender).value.trim(),txId:(isGate?gateTx:upTx).value.trim(),proof,status:"pending",createdAtMs:Date.now(),createdAt:serverTimestamp()});
+        await setDoc(doc(db,"users",user.uid),{membershipStatus:"Pending"},{merge:true});
+        await logAudit("PAYMENT_SUBMIT",`${normMail(user.email)} - ${plan} - Rs.${amt}`);
         toast("Payment submitted.");
         await renderApp();
       }catch(err){toast(err.message);}
@@ -302,6 +322,7 @@
   </script>
 </body>
 </html>
+
 
 
 
